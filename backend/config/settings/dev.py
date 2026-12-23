@@ -1,0 +1,13 @@
+from .base import *  # noqa
+
+DEBUG = True
+# أثناء التطوير: الـ OTP بيتطبع في التيرمنال بدل ما يتبعت واتساب
+OTP_CONSOLE_ONLY = True
+# بدون Redis: Celery بينفذ التاسكات فورًا لو CELERY_ALWAYS_EAGER=1
+CELERY_TASK_ALWAYS_EAGER = env.bool("CELERY_ALWAYS_EAGER", default=False)
+
+import sys  # noqa: E402
+
+if "test" in sys.argv:  # الاختبارات من غير Redis
+    CELERY_TASK_ALWAYS_EAGER = True
+    CACHES = {"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}}

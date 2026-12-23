@@ -1,0 +1,107 @@
+from datetime import timedelta
+from decimal import Decimal
+
+from django.test import TestCase
+from django.utils import timezone
+
+from apps.catalog.models import Collection, Color, Product, Size, Variant
+from apps.catalog.services import stock
+from apps.customers.models import Customer
+from apps.orders.models import Order
+from apps.orders.services.create_order import create_order
+from apps.orders.services.transitions import move
+from apps.promotions.engine import price_cart
+from apps.promotions.models import Promotion
+
+
+def make_variant(price, slug, color, size, stock_qty=10, cost=0):
+    coll, _ = Collection.objects.get_or_create(slug="winter", defaults={"name_ar": "الشتاء"})
+    p = Product.objects.create(slug=slug, name_ar=slug, collection=coll, base_price=price)
+    return Variant.objects.create(product=p, color=color, size=size, sku=slug,
+                                  stock_qty=stock_qty, cost_price=cost)
+
+
+class Base(TestCase):
+    def setUp(self):
+        self.color = Color.objects.create(name_ar="بيج", slug="beige", hex="#d9c3a0")
+        self.size = Size.objects.create(label="L", kind="adult", sort=1)
+
+    def promo(self, **kw):
+        now = timezone.now()
+        d = dict(name="p", slug=kw.get("slug", "p"), start_at=now - timedelta(days=1),
+                 end_at=now + timedelta(days=1), type="percentage")
+        d.update(kw)
+        return Promotion.objects.create(**d)
+
+
+class BundleTests(Base):
+    def test_seven_for_two_pays_top_two(self):
+        prices = [950, 900, 800, 700, 600, 400, 300]
+        items = [(make_variant(p, f"v{p}", self.color, self.size), 1) for p in prices]
+        self.promo(type="bundle", bundle_qty=7, bundle_pay=2)
+        res = price_cart(items)
+        paid = sum(l.line_total for l in res.lines if not l.is_gift)
+        gifts = [l for l in res.lines if l.is_gift]
+        self.assertEqual(paid, Decimal("1850"))
+        self.assertEqual(len(gifts), 5)
+        self.assertTrue(all(g.unit_price == 0 for g in gifts))
+
+    def test_eight_pieces_one_bundle_plus_extra(self):
+        v = make_variant(100, "same", self.color, self.size)
+        self.promo(type="bundle", bundle_qty=7, bundle_pay=2)
+        res = price_cart([(v, 8)])
+        paid_qty = sum(l.qty for l in res.lines if not l.is_gift)
+        free_qty = sum(l.qty for l in res.lines if l.is_gift)
+        self.assertEqual((paid_qty, free_qty), (3, 5))
+
+    def test_percentage_on_collection(self):
+        v = make_variant(1000, "coat", self.color, self.size)
+        self.promo(type="percentage", value=70, scope="collection", scope_ids=[v.product.collection_id])
+        res = price_cart([(v, 1)])
+        self.assertEqual(res.lines[0].unit_price, Decimal("300.00"))
+        self.assertEqual(res.lines[0].original_unit_price, Decimal("1000.00"))
+
+    def test_cost_floor(self):
+        v = make_variant(1000, "floor", self.color, self.size, cost=600)
+        self.promo(type="percentage", value=70)
+        res = price_cart([(v, 1)])
+        self.assertGreaterEqual(res.lines[0].unit_price, Decimal("600"))
+
+
+class OrderTests(Base):
+    addr = {"governorate": "القاهرة", "city": "مدينة نصر", "street": "شارع 1"}
+
+    def test_first_order_deposit_and_stock(self):
+        v = make_variant(1000, "shirt", self.color, self.size, stock_qty=3)
+        c = Customer.objects.create(phone="+201000000000")
+        o = create_order(c, [{"variant_id": v.id, "qty": 2}], self.addr, "instapay")
+        self.assertTrue(o.is_first_order)
+        self.assertEqual(o.deposit_amount, Decimal("200"))  # 10% من 2000
+        v.refresh_from_db()
+        self.assertEqual(v.reserved_qty, 2)
+        with self.assertRaises(stock.OutOfStock):
+            create_order(c, [{"variant_id": v.id, "qty": 2}], self.addr, "cod")
+
+    def test_idempotency(self):
+        v = make_variant(500, "hat", self.color, self.size)
+        c = Customer.objects.create(phone="+201000000001")
+        a = create_order(c, [{"variant_id": v.id, "qty": 1}], self.addr, "cod", idempotency_key="k1")
+        b = create_order(c, [{"variant_id": v.id, "qty": 1}], self.addr, "cod", idempotency_key="k1")
+        self.assertEqual(a.pk, b.pk)
+        self.assertEqual(Order.objects.count(), 1)
+
+    def test_cancel_releases_and_delivery_counts(self):
+        v = make_variant(500, "cap", self.color, self.size, stock_qty=5)
+        c = Customer.objects.create(phone="+201000000002")
+        o = create_order(c, [{"variant_id": v.id, "qty": 2}], self.addr, "cod")
+        move(o, "cancelled")
+        v.refresh_from_db(); c.refresh_from_db()
+        self.assertEqual((v.reserved_qty, c.orders_completed_count), (0, 0))
+        o2 = create_order(c, [{"variant_id": v.id, "qty": 1}], self.addr, "cod")
+        for to in ("paid", "ready", "shipped", "delivered"):
+            move(o2, to)
+        v.refresh_from_db(); c.refresh_from_db()
+        self.assertEqual((v.stock_qty, v.reserved_qty, c.orders_completed_count), (4, 0, 1))
+        o3 = create_order(c, [{"variant_id": v.id, "qty": 1}], self.addr, "cod")
+        self.assertFalse(o3.is_first_order)
+        self.assertEqual(o3.deposit_amount, 0)

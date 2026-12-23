@@ -1,0 +1,8 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root { --navy: #464763; --yellow: #F3C045; --ink: #232438; }
+html { direction: rtl; }
+body { color: var(--ink); background: #fff; font-family: var(--font-plex), sans-serif; }
+h1, h2, h3 { font-family: var(--font-alexandria), sans-serif; font-weight: 800; }

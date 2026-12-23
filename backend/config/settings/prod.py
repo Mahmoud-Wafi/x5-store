@@ -1,0 +1,7 @@
+from .base import *  # noqa
+
+DEBUG = False
+OTP_CONSOLE_ONLY = False
+SESSION_COOKIE_SECURE = True
+CSRF_COOKIE_SECURE = True
+SECURE_SSL_REDIRECT = True

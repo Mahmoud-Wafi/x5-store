@@ -1,0 +1,67 @@
+from django.contrib import admin
+from django.conf import settings
+from django.conf.urls.static import static
+from django.urls import include, path
+from rest_framework.routers import DefaultRouter
+
+from apps.accounts.views import OTPRequest, OTPVerify
+from apps.catalog.views import BannerList, CollectionDetail, CollectionList, Filters, ProductDetail, ProductList
+from apps.dashboard_api import admin_views as adm
+from apps.dashboard_api import views as dash
+from apps.orders.views import CartPrice, OrderCreate, OrderDetail
+from apps.payments.views import ConfirmPayment, ProofUpload, RejectPayment
+
+router = DefaultRouter(trailing_slash=False)
+router.trailing_slash = "/?"  # يقبل بـslash وبدونه (Next بيشيله)
+router.register("products", adm.ProductVS, basename="adm-products")
+router.register("images", adm.ImageVS, basename="adm-images")
+router.register("collections", adm.CollectionVS, basename="adm-collections")
+router.register("colors", adm.ColorVS, basename="adm-colors")
+router.register("sizes", adm.SizeVS, basename="adm-sizes")
+router.register("banners", adm.BannerVS, basename="adm-banners")
+router.register("shipping-rates", adm.ShippingVS, basename="adm-shipping")
+router.register("promotions", adm.PromotionVS, basename="adm-promotions")
+
+urlpatterns = [
+    path("django-admin/", admin.site.urls),
+    # المتجر (عام)
+    path("api/collections", CollectionList.as_view()),
+    path("api/collections/<slug:slug>", CollectionDetail.as_view()),
+    path("api/banners", BannerList.as_view()),
+    path("api/products", ProductList.as_view()),
+    path("api/products/<slug:slug>", ProductDetail.as_view()),
+    path("api/filters", Filters.as_view()),
+    path("api/cart/price", CartPrice.as_view()),
+    path("api/auth/otp/request", OTPRequest.as_view()),
+    path("api/auth/otp/verify", OTPVerify.as_view()),
+    path("api/orders", OrderCreate.as_view()),
+    path("api/orders/<int:number>", OrderDetail.as_view()),
+    path("api/orders/<int:number>/proof", ProofUpload.as_view()),
+    # الأدمن
+    path("admin/api/orders", dash.OrderList.as_view()),
+    path("admin/api/auth/csrf", adm.csrf),
+    path("admin/api/auth/login", adm.admin_login),
+    path("admin/api/auth/logout", adm.admin_logout),
+    path("admin/api/auth/me", adm.admin_me),
+    path("admin/api/payments", adm.PaymentQueueFull.as_view()),
+    path("admin/api/proofs/<int:pk>/image", adm.ProofImage.as_view()),
+    path("admin/api/orders/<int:pk>", adm.OrderAdminDetail.as_view()),
+    path("admin/api/inventory", adm.InventoryList.as_view()),
+    path("admin/api/variants/<int:pk>/movements", adm.MovementList.as_view()),
+    path("admin/api/customers", adm.CustomerList.as_view()),
+    path("admin/api/settings", adm.SettingsView.as_view()),
+    path("admin/api/reports/summary", adm.ReportSummary.as_view()),
+    path("admin/api/products/import", adm.ProductImport.as_view()),
+    path("admin/api/", include(router.urls)),
+    path("admin/api/orders/<int:pk>/confirm-payment", ConfirmPayment.as_view()),
+    path("admin/api/orders/<int:pk>/reject-payment", RejectPayment.as_view()),
+    path("admin/api/orders/<int:pk>/status", dash.OrderStatus.as_view()),
+    path("admin/api/variants/<int:pk>/stock", dash.VariantStock.as_view()),
+]
+
+if settings.DEBUG:
+    # صور المنتجات بس (صور التحويل خاصة ومش بتتقدم من هنا)
+    from django.views.static import serve
+    from django.urls import re_path
+
+    urlpatterns += [re_path(r"^media/(?P<path>products/.*)$", serve, {"document_root": settings.MEDIA_ROOT})]
