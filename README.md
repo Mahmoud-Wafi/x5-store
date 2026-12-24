@@ -14,7 +14,7 @@ cp .env.example .env                                  # عدّل DATABASE_URL
 createdb x5store                                      # أو من pgAdmin
 python manage.py migrate
 python manage.py createsuperuser
-python manage.py seed_demo                            # 20 منتج تجريبي
+python manage.py seed_demo --reset                    # ديمو: 18 منتج عربي + صور ديمو مرسومة
 python manage.py runserver                            # http://localhost:8000
 ```
 في تيرمنالين تانيين (اختياري لحد ما تحتاج الواتساب والتقفيل التلقائي):
@@ -36,6 +36,10 @@ npm run dev                                           # http://localhost:3000
 
 ## الاختبارات
 `cd backend && python manage.py test apps`
+
+## بيانات الديمو
+`seed_demo --reset` بيعمل 18 منتج (رجالي وأطفال، شتا وصيف) بأسماء وأسعار وألوان ومقاسات ومخزون، وصور **مرسومة بالكود** (مش صور حقيقية)، وبانرات وشحن لـ12 محافظة، وبيكتب `docs/demo-products.csv` (293 صف) تقدر تستورده من شاشة المنتجات.
+لما تجهّز منتجاتك الحقيقية: اعمل CSV بنفس الأعمدة (`name, collection, color, size, stock, price`) واستورده، وارفع صورك من شاشة تعديل المنتج.
 
 ## الأدمن
 - ادخل على `http://localhost:3000/admin` بحساب `createsuperuser` (لازم is_staff).
