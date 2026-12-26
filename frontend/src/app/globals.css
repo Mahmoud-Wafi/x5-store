@@ -2,7 +2,75 @@
 @tailwind components;
 @tailwind utilities;
 
-:root { --navy: #464763; --yellow: #F3C045; --ink: #232438; }
-html { direction: rtl; }
-body { color: var(--ink); background: #fff; font-family: var(--font-plex), sans-serif; }
-h1, h2, h3 { font-family: var(--font-alexandria), sans-serif; font-weight: 800; }
+:root {
+  /* حركة: منحنيات ومدد مشتركة (نفس القيم في src/lib/motion.ts) */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --dur-fast: 160ms;
+  --dur-base: 240ms;
+  --dur-slow: 400ms;
+
+  /* إيقاع الأقسام: 56px موبايل، 96px ديسكتوب */
+  --section-y: 3.5rem;
+  --gutter: 1rem;
+  --header-h: 4rem;
+}
+@media (min-width: 768px) { :root { --section-y: 6rem; --gutter: 1.5rem; --header-h: 4.5rem; } }
+
+@layer base {
+  html {
+    direction: rtl;
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: calc(var(--header-h) + 1rem);
+  }
+  body {
+    @apply bg-surface font-body text-base text-ink antialiased;
+    letter-spacing: 0; /* العربي مفيهوش تباعد حروف */
+    overflow-x: hidden;
+  }
+  h1, h2, h3, h4 { @apply font-display font-extrabold text-ink; letter-spacing: 0; text-wrap: balance; line-height: 1.3; }
+  h1 { @apply text-3xl md:text-4xl; line-height: 1.25; }
+  h2 { @apply text-2xl md:text-3xl; }
+  h3 { @apply text-xl; }
+  p, li { text-wrap: pretty; }
+  /* الأسعار والأرقام بعرض ثابت عشان متتهزش */
+  .num, .price { font-variant-numeric: tabular-nums lining-nums; }
+  ::selection { background: #F3C045; color: #232438; }
+  img { @apply max-w-full; }
+  /* حلقة تركيز ظاهرة على أي عنصر تفاعلي */
+  :where(a, button, input, select, textarea, summary, [role="button"], [tabindex]):focus-visible {
+    outline: none;
+    box-shadow: theme("boxShadow.focus");
+    border-radius: theme("borderRadius.sm");
+  }
+  .on-dark :where(a, button, input, select, textarea, [tabindex]):focus-visible { box-shadow: theme("boxShadow.focus-dark"); }
+}
+
+@layer utilities {
+  .hide-scrollbar { scrollbar-width: none; }
+  .hide-scrollbar::-webkit-scrollbar { display: none; }
+  .safe-bottom { padding-bottom: env(safe-area-inset-bottom); }
+  /* الشيمر: لمعة تعدّي على بلوك رمادي */
+  .skeleton { position: relative; overflow: hidden; background: theme("colors.neutral.100"); }
+  .skeleton::after {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.65), transparent);
+    animation: shimmer 1.6s var(--ease-in-out) infinite;
+  }
+  /* الهوفر على الأجهزة اللي فيها ماوس بس */
+  @media (hover: none) { .hover-only { transition: none !important; transform: none !important; } }
+}
+
+/* تقليل الحركة: كل الانتقالات والـtransforms تتحوّل لتغيير شفافية أو لا شيء */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .skeleton::after { animation: none; }
+}
