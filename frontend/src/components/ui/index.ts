@@ -11,3 +11,4 @@ export * from "./Controls";
 export * from "./Pagination";
 export * from "./icons";
 export { Picture } from "./Picture";
+export * from "./Dialog";

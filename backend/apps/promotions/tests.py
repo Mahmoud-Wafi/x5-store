@@ -144,3 +144,14 @@ class CheckoutTotalsTests(Base):
         r = self.client.post("/api/cart/price", body, content_type="application/json").json()
         self.assertIsNone(r["total"])
         self.assertNotIn("total", self.client.post("/api/cart/price", {"items": body["items"]}, content_type="application/json").json())
+
+
+class RecipientTests(Base):
+    def test_recipient_fields_kept_in_serializer_and_snapshot(self):
+        from apps.customers.serializers import AddressInput
+        s = AddressInput(data={"governorate": "القاهرة", "city": "مدينة نصر", "street": "شارع 1", "recipient_name": "أحمد", "recipient_phone": "01012345678"})
+        self.assertTrue(s.is_valid(), s.errors)
+        v = make_variant(300, "cap", self.color, self.size)
+        c = Customer.objects.create(phone="+201000000012")
+        o = create_order(c, [{"variant_id": v.id, "qty": 1}], dict(s.validated_data), "cod")
+        self.assertEqual((o.address_snapshot["recipient_name"], o.address_snapshot["recipient_phone"]), ("أحمد", "01012345678"))

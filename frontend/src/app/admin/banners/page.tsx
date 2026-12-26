@@ -1,22 +1,27 @@
 "use client";
 import Link from "next/link";
-import { Badge, Err, Title } from "@/components/admin/ui";
+import { Badge, Btn, Err, ResponsiveTable, Title, useDialogs } from "@/components/admin/ui";
+import { useToast } from "@/components/ui";
 import { send, useAdminData } from "@/hooks/useAdmin";
 
 export default function Banners() {
   const list = useAdminData<any[]>("/admin/api/banners/");
+  const toast = useToast();
+  const { confirm } = useDialogs();
+  async function del(b: any) {
+    if (!(await confirm({ title: "حذف البانر؟", message: `هيتحذف «${b.title}» نهائيًا من الهيرو.`, confirmLabel: "حذف", danger: true }))) return;
+    try { await send(`/admin/api/banners/${b.id}/`, "DELETE"); toast.success("اتحذف البانر"); list.reload(); } catch (e: any) { toast.error(e.message); }
+  }
   return (
     <div>
-      <Title right={<Link href="/admin/banners/new" className="rounded bg-brand-yellow px-4 py-2 text-sm font-bold text-brand-navy">+ بانر</Link>}>بانرات الهيرو</Title>
+      <Title right={<Link href="/admin/banners/new" className="rounded-md bg-yellow-400 px-4 py-2.5 text-sm font-bold text-navy-600">+ بانر</Link>}>بانرات الهيرو</Title>
       <Err msg={list.error} />
-      <table className="w-full text-sm">
-        <thead><tr className="text-right text-gray-500"><th>العنوان</th><th>المصدر</th><th>ترتيب</th><th>حالة</th><th /></tr></thead>
-        <tbody>{list.data?.map((b) => (
-          <tr key={b.id} className="border-t"><td className="py-2">{b.title}</td><td>{b.source}</td><td>{b.sort}</td>
-            <td>{b.is_active ? <Badge tone="green">شغّال</Badge> : <Badge>متوقف</Badge>}</td>
-            <td className="space-x-2 space-x-reverse"><Link href={`/admin/banners/${b.id}`} className="underline">تعديل</Link>
-              <button className="text-red-600" onClick={() => confirm("حذف؟") && send(`/admin/api/banners/${b.id}/`, "DELETE").then(list.reload)}>حذف</button></td></tr>))}</tbody>
-      </table>
+      <ResponsiveTable rows={list.data} rowKey={(b) => b.id} empty="مفيش بانرات"
+        columns={[
+          { key: "title", label: "العنوان" }, { key: "source", label: "المصدر" }, { key: "sort", label: "ترتيب" },
+          { key: "is_active", label: "حالة", render: (b) => (b.is_active ? <Badge tone="green">شغّال</Badge> : <Badge>متوقف</Badge>) },
+        ]}
+        actions={(b) => <><Link href={`/admin/banners/${b.id}`} className="inline-flex min-h-10 items-center rounded-md border border-line-strong px-4 text-sm font-bold">تعديل</Link> <Btn kind="danger" onClick={() => del(b)}>حذف</Btn></>} />
     </div>
   );
 }

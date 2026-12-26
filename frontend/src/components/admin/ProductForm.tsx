@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import { send, useAdminData } from "@/hooks/useAdmin";
 import { Picture } from "@/components/ui/Picture";
+import { useToast } from "@/components/ui";
 import { Btn, Err, Field, fromLocalInput, inp, toLocalInput } from "./ui";
 
 type Row = { color: number; size: number; stock_qty: number; cost_price: string };
@@ -18,6 +19,7 @@ export function ProductForm({ id }: { id?: string }) {
     base_price: "", sale_price: "", sale_start: "", sale_end: "", is_active: true });
   const [rows, setRows] = useState<Row[]>([]);
   const [err, setErr] = useState("");
+  const toast = useToast();
   const [msg, setMsg] = useState("");
 
   useEffect(() => {
@@ -34,14 +36,14 @@ export function ProductForm({ id }: { id?: string }) {
     if (rows.length) body.variants_input = rows.map((r) => ({ ...r, color: Number(r.color), size: Number(r.size) }));
     try {
       const saved: any = id ? await send(`/admin/api/products/${id}/`, "PATCH", body) : await send("/admin/api/products/", "POST", body);
-      if (!id) router.replace(`/admin/products/${saved.id}`); else { setMsg("اتحفظ ✓"); setRows([]); prod.reload(); }
-    } catch (e: any) { setErr(e.message); }
+      if (!id) { toast.success("اتضاف المنتج"); router.replace(`/admin/products/${saved.id}`); } else { setMsg("اتحفظ ✓"); toast.success("اتحفظ المنتج"); setRows([]); prod.reload(); }
+    } catch (e: any) { setErr(e.message); toast.error(e.message); }
   }
   async function upload(files: FileList | null) {
     if (!files || !id) return;
     const fd = new FormData();
     Array.from(files).forEach((x) => fd.append("images", x));
-    try { await api(`/admin/api/products/${id}/images/`, { method: "POST", body: fd }); prod.reload(); } catch (e: any) { setErr(e.message); }
+    try { await api(`/admin/api/products/${id}/images/`, { method: "POST", body: fd }); prod.reload(); toast.success("اترفعت الصور"); } catch (e: any) { setErr(e.message); toast.error(e.message); }
   }
   const set = (k: string) => (e: any) => setF({ ...f, [k]: e.target.type === "checkbox" ? e.target.checked : e.target.value });
 

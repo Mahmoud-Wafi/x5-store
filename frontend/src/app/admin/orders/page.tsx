@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
-import { Badge, Btn, Err, STATUS_AR, Title, inp } from "@/components/admin/ui";
+import { Badge, Btn, Err, ResponsiveTable, STATUS_AR, Title, inp, useDialogs } from "@/components/admin/ui";
+import { Sheet, useToast } from "@/components/ui";
 import { send, useAdminData } from "@/hooks/useAdmin";
 import { egp } from "@/lib/format";
 
@@ -9,6 +10,42 @@ const NEXT: Record<string, string[]> = {
   shipped: ["delivered", "returned", "cancelled"], delivered: [], cancelled: [], returned: [],
 };
 
+function Detail({ d, onMove, err }: { d: any; onMove: (to: string) => void; err: string }) {
+  const a = d.address || {};
+  return (
+    <div className="space-y-3 text-sm">
+      <div className="flex items-center justify-between">
+        <h2 className="text-lg font-bold">أوردر #{d.number}</h2><Badge>{STATUS_AR[d.status]}</Badge>
+      </div>
+      <div className="rounded-md bg-neutral-50 p-3">
+        <div className="mb-1 text-xs text-ink-muted">صاحب الحساب</div>
+        <p dir="ltr" className="text-start">{d.phone}</p>
+        {(a.recipient_name || a.recipient_phone) && (
+          <>
+            <div className="mb-1 mt-3 text-xs text-ink-muted">المستلم</div>
+            <p>{a.recipient_name || "—"} {a.recipient_phone && <span dir="ltr" className="ms-2 inline-block">{a.recipient_phone}</span>}</p>
+          </>
+        )}
+        <div className="mb-1 mt-3 text-xs text-ink-muted">العنوان</div>
+        <p>{[a.governorate, a.city, a.area, a.street, a.building && `عمارة ${a.building}`, a.landmark && `بجوار ${a.landmark}`].filter(Boolean).join(" - ")}</p>
+        {a.notes && <p className="mt-1 text-ink-muted">ملاحظات: {a.notes}</p>}
+      </div>
+      <table className="w-full"><tbody>{d.items.map((i: any, n: number) => (
+        <tr key={n} className="border-t border-line"><td className="py-1.5">{i.name} ({i.variant}){i.is_gift && " 🎁"}</td><td>×{i.qty}</td>
+          <td className="text-end">{i.is_gift ? "ببلاش" : egp(i.unit_price)}{i.promotion && <span className="me-1 text-xs text-ink-muted"> ({i.promotion})</span>}</td></tr>))}</tbody></table>
+      <div>المجموع {egp(d.subtotal)} · الخصم {egp(d.discount_total)} · الشحن {egp(d.shipping)}</div>
+      <div className="font-bold">الإجمالي {egp(d.total)} · العربون {egp(d.deposit_amount)} · عند الاستلام {egp(d.amount_due_on_delivery)}</div>
+      {d.tracking_no && <div>تتبع: {d.tracking_no}</div>}
+      <div className="flex flex-wrap gap-2">
+        {NEXT[d.status].map((to) => <Btn key={to} kind={to === "cancelled" ? "danger" : "primary"} onClick={() => onMove(to)}>← {STATUS_AR[to]}</Btn>)}
+      </div>
+      <Err msg={err} />
+      <ol className="space-y-1 border-t border-line pt-2 text-xs text-ink-muted">{d.events.map((e: any, n: number) => (
+        <li key={n}>{new Date(e.at).toLocaleString("ar-EG")} — {STATUS_AR[e.to]} ({e.actor}){e.note && ` · ${e.note}`}</li>))}</ol>
+    </div>
+  );
+}
+
 export default function Orders() {
   const [status, setStatus] = useState("");
   const [q, setQ] = useState("");
@@ -16,55 +53,39 @@ export default function Orders() {
   const [open, setOpen] = useState<number | null>(null);
   const det = useAdminData<any>(open ? `/admin/api/orders/${open}` : null);
   const [err, setErr] = useState("");
+  const toast = useToast();
+  const { confirm } = useDialogs();
 
   async function move(id: number, to: string) {
+    if (to === "cancelled" && !(await confirm({ title: "إلغاء الأوردر؟", message: "المخزون المحجوز هيرجع، والعميل هيتبلّغ.", confirmLabel: "إلغاء الأوردر", danger: true }))) return;
     setErr("");
-    try { await send(`/admin/api/orders/${id}/status`, "POST", { to }); list.reload(); det.reload(); }
-    catch (e: any) { setErr(e.message); }
+    try { await send(`/admin/api/orders/${id}/status`, "POST", { to }); toast.success(`الحالة بقت: ${STATUS_AR[to]}`); list.reload(); det.reload(); }
+    catch (e: any) { setErr(e.message); toast.error(e.message); }
   }
   return (
-    <div className="grid gap-6 lg:grid-cols-2">
-      <div>
-        <Title>الطلبات</Title>
-        <div className="mb-3 flex gap-2">
-          <select value={status} onChange={(e) => setStatus(e.target.value)} className={inp + " w-40"}>
-            <option value="">كل الحالات</option>
-            {Object.entries(STATUS_AR).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-          </select>
-          <input placeholder="بحث بالموبايل" value={q} onChange={(e) => setQ(e.target.value)} className={inp} dir="ltr" />
-        </div>
-        <table className="w-full text-sm">
-          <thead><tr className="text-right text-gray-500"><th>#</th><th>الحالة</th><th>الإجمالي</th><th>الموبايل</th></tr></thead>
-          <tbody>{list.data?.map((o) => (
-            <tr key={o.id} onClick={() => setOpen(o.id)} className={`cursor-pointer border-t hover:bg-gray-50 ${open === o.id ? "bg-brand-yellow/20" : ""}`}>
-              <td className="py-2">{o.number}</td><td><Badge>{STATUS_AR[o.status]}</Badge></td><td>{egp(o.total)}</td><td dir="ltr">{o.phone}</td>
-            </tr>))}</tbody>
-        </table>
-        <Err msg={list.error} />
+    <div>
+      <Title>الطلبات</Title>
+      <div className="mb-3 flex flex-wrap gap-2">
+        <select aria-label="الحالة" value={status} onChange={(e) => setStatus(e.target.value)} className={inp + " w-40"}>
+          <option value="">كل الحالات</option>
+          {Object.entries(STATUS_AR).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+        </select>
+        <input aria-label="بحث" placeholder="بحث بالموبايل" value={q} onChange={(e) => setQ(e.target.value)} className={inp + " max-w-xs"} dir="ltr" />
       </div>
-      <div>
-        {det.data && (
-          <div className="space-y-3 rounded border p-4 text-sm">
-            <div className="flex items-center justify-between">
-              <h2 className="text-lg font-bold">أوردر #{det.data.number}</h2><Badge>{STATUS_AR[det.data.status]}</Badge>
-            </div>
-            <p dir="ltr" className="text-right">{det.data.phone}</p>
-            <p>{det.data.address.governorate} - {det.data.address.city} - {det.data.address.street}</p>
-            <table className="w-full"><tbody>{det.data.items.map((i: any, n: number) => (
-              <tr key={n} className="border-t"><td>{i.name} ({i.variant}){i.is_gift && " 🎁"}</td><td>×{i.qty}</td>
-                <td>{i.is_gift ? "ببلاش" : egp(i.unit_price)}{i.promotion && <span className="mr-1 text-xs text-gray-500">({i.promotion})</span>}</td></tr>))}</tbody></table>
-            <div>المجموع {egp(det.data.subtotal)} · الخصم {egp(det.data.discount_total)} · الشحن {egp(det.data.shipping)}</div>
-            <div className="font-bold">الإجمالي {egp(det.data.total)} · العربون {egp(det.data.deposit_amount)} · عند الاستلام {egp(det.data.amount_due_on_delivery)}</div>
-            {det.data.tracking_no && <div>تتبع: {det.data.tracking_no}</div>}
-            <div className="flex flex-wrap gap-2">
-              {NEXT[det.data.status].map((to: string) => (
-                <Btn key={to} kind={to === "cancelled" ? "danger" : "primary"} onClick={() => move(det.data.id, to)}>→ {STATUS_AR[to]}</Btn>))}
-            </div>
-            <Err msg={err} />
-            <ol className="space-y-1 border-t pt-2 text-xs text-gray-600">{det.data.events.map((e: any, n: number) => (
-              <li key={n}>{new Date(e.at).toLocaleString("ar-EG")} — {STATUS_AR[e.to]} ({e.actor}){e.note && ` · ${e.note}`}</li>))}</ol>
-          </div>
-        )}
+      <Err msg={list.error} />
+      <div className="grid gap-6 lg:grid-cols-[1fr_26rem]">
+        <ResponsiveTable rows={list.data} rowKey={(o) => o.id} selectedKey={open} onRowClick={(o) => setOpen(o.id)} empty="مفيش أوردرات"
+          columns={[
+            { key: "number", label: "#" }, { key: "status", label: "الحالة", render: (o) => <Badge>{STATUS_AR[o.status]}</Badge> },
+            { key: "total", label: "الإجمالي", render: (o) => egp(o.total) }, { key: "phone", label: "الموبايل", render: (o) => <span dir="ltr">{o.phone}</span> },
+          ]} />
+        {/* ديسكتوب: التفاصيل جنب الجدول. موبايل: Sheet */}
+        <div className="hidden lg:block">{det.data && <div className="rounded-md border border-line p-4"><Detail d={det.data} onMove={(to) => move(det.data.id, to)} err={err} /></div>}</div>
+      </div>
+      <div className="lg:hidden">
+        <Sheet open={!!open && !!det.data} onClose={() => setOpen(null)} title={`أوردر #${det.data?.number ?? ""}`}>
+          {det.data && <Detail d={det.data} onMove={(to) => move(det.data.id, to)} err={err} />}
+        </Sheet>
       </div>
     </div>
   );
