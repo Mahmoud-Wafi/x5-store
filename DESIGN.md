@@ -70,9 +70,39 @@ Alexandria (عناوين، 800/900) + IBM Plex Sans Arabic (نص، 400/500/700).
 | `Skeleton.tsx` | `Skeleton` |
 | `Layout.tsx` | `Container`، `Section`، `Breadcrumbs` |
 | `EmptyState.tsx` | `EmptyState` |
+| `Dialog.tsx` | `Dialog` (مودال متوسّط: حبس فوكس، Escape، قفل سكرول، رجوع الفوكس) |
 | `Sheet.tsx` | `Sheet` (bottom sheet موبايل / panel جانبي من 768px، قفل سكرول، حبس فوكس، Escape، رجوع الفوكس) |
 | `Toast.tsx` | `ToastProvider`، `useToast()` (`aria-live`) |
 | `Controls.tsx` | `QuantityStepper`، `ColorSwatch`، `SizePicker` |
 | `Pagination.tsx` | `Pagination` (على next/previous بتوع DRF) |
 | `Picture.tsx` | صورة بـ`srcset` 400/800/1600 |
 | `icons.tsx` | مجموعة أيقونات SVG |
+
+## جرد الحركة الفعلي (Section 4)
+
+| الحركة | المكان | تحت reduced-motion |
+|---|---|---|
+| دخول الصفحة (fade + translateY) | `PageEnter` في `components/motion` | بتبقى بدون transform |
+| كشف عند السكرول | `Reveal`، `Stagger` / `StaggerItem` (فاصل 40ms) | العناصر ظاهرة فورًا |
+| الهيرو: crossfade + scale بطيء + كروت منتجات متتابعة، أوتو-بلاي 6s، بيقف عند hover/focus/لمس، السحب لليمين = التالي (RTL) | `HeroCarousel` | الأوتو-بلاي بيقف والتبديل بدون حركة |
+| Hover كارت المنتج (scale 1.03 + ظل) | `.card-hover` في `globals.css`، لـ`hover:hover` و`pointer:fine` بس | مفيش |
+| الهيدر: تصغير عند السكرول + blur | `Header` | بدون انتقال |
+| عدّاد السلة بيعمل bump | `Header` (`data-cart-count`) | مفيش |
+| الطيران للسلة | `FlyToCart` (نسخة من الصورة بتطير لـ`data-cart-target`) | مفيش clone |
+| زرار الإضافة: roll لـ"تمت الإضافة" | `PurchasePanel` | تبديل نص فوري |
+| Sheets / Dialogs: spring | `Sheet`، `Dialog` | fade بس |
+| معرض المنتج: سحب + lightbox zoom | `ProductGallery` | بدون انتقال |
+| Skeleton shimmer | `.skeleton` | `animation: none` |
+| Toast | `Toast.tsx` | fade |
+
+## لوحة التحكم (`components/admin/ui.tsx`)
+
+- `ResponsiveTable`: جدول من 768px، وكروت متكدّسة أقل من كده.
+- `DialogProvider` + `useDialogs()`: `confirm()` و`prompt()` بترجّع Promise وبتحل محل `window.confirm/prompt/alert`.
+- الـAdminGate: شريط علوي + Sheet للقايمة على الموبايل، وسايدبار على الديسكتوب.
+- فيه كلاسات `brand-*` قديمة لسه مستخدمة في شوية فورمز، والـalias متسايب في `tailwind.config.ts`.
+
+## قواعد لازم تتحترم
+
+- الفرونت ما بيحسبش فلوس: السعر والخصم والشحن والعربون كله من `/api/cart/price` و`/api/orders`.
+- الـserver components تستورد `buttonClasses` من `ui/buttonStyles.ts` مش من `Button.tsx` (ملف `"use client"`).

@@ -63,7 +63,7 @@ export function BannerForm({ id }: { id?: string }) {
               <Btn kind="danger" className="absolute end-2 top-2 !min-h-8 !px-3" onClick={() => setF({ ...f, image: "" })}>إزالة</Btn>
             </div>
           )}
-          <input type="file" accept="image/*" onChange={(e) => uploadBg(e.target.files?.[0])} />
+          <input type="file" accept="image/*" className="block w-full max-w-full text-sm file:me-3 file:rounded-md file:border-0 file:bg-neutral-100 file:px-3 file:py-2" onChange={(e) => uploadBg(e.target.files?.[0])} />
         </div>
       </Field>
       <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={f.is_active} onChange={set("is_active")} /> شغّال</label>
