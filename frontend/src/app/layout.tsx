@@ -10,9 +10,12 @@ const plex = IBM_Plex_Sans_Arabic({
   subsets: ["arabic", "latin"], weight: ["400", "500", "700"], variable: "--font-plex",
 });
 
+const SITE = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
 export const metadata: Metadata = {
-  title: "X5 Store",
-  description: "متجر X5",
+  metadataBase: new URL(SITE),
+  title: { default: "X5 | ملابس بتتلبس كل يوم", template: "%s" },
+  description: "متجر X5 للملابس. توصيل لكل محافظات مصر والدفع عند الاستلام.",
+  openGraph: { siteName: "X5", locale: "ar_EG", type: "website" },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

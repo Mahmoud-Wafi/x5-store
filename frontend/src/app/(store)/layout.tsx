@@ -1,19 +1,16 @@
-import Link from "next/link";
+import { Footer } from "@/components/store/Footer";
+import { Header } from "@/components/store/Header";
+import { TabBar } from "@/components/store/TabBar";
+import { getCollections } from "@/lib/data";
 
-export default function StoreLayout({ children }: { children: React.ReactNode }) {
+export default async function StoreLayout({ children }: { children: React.ReactNode }) {
+  const collections = await getCollections();
   return (
     <>
-      <header className="sticky top-0 z-10 bg-brand-navy text-white">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
-          <Link href="/" className="font-display text-2xl font-black text-brand-yellow">X5</Link>
-          <nav className="flex gap-5 text-sm">
-            <Link href="/">المتجر</Link>
-            <Link href="/cart">السلة</Link>
-            <Link href="/login">دخول</Link>
-          </nav>
-        </div>
-      </header>
-      <main className="mx-auto max-w-6xl px-4 py-6">{children}</main>
+      <Header collections={collections} />
+      <main id="main" className="min-h-[60dvh]">{children}</main>
+      <Footer collections={collections} />
+      <TabBar />
     </>
   );
 }

@@ -52,7 +52,9 @@ def create_order(customer: Customer, items, address: dict, payment_method: str,
 
     priced = price_cart(cart, coupon_code)
     rate = ShippingRate.objects.filter(governorate=address.get("governorate"), is_active=True).first()
-    shipping = rate.price if rate else Decimal("0")
+    if rate is None:
+        raise ValueError("المحافظة دي مش متاحة للشحن حاليًا")  # الـview بيحولها 400
+    shipping = rate.price
 
     is_first = customer.orders_completed_count == 0
     after_discount = priced.subtotal - priced.discount_total

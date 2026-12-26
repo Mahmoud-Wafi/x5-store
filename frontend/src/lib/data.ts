@@ -1,0 +1,20 @@
+import { api } from "@/lib/api";
+import type { Collection, Paginated, ProductListItem } from "@/types";
+
+export type Facets = {
+  sizes: { size__label: string; size__kind: "adult" | "kids"; size__sort: number; n: number }[];
+  colors: { color__slug: string; color__name_ar: string; color__hex: string; n: number }[];
+  price: { min: string | null; max: string | null };
+};
+export type ShippingRate = { governorate: string; price: string };
+
+/** أدوات جلب للـRSC. السيرفر بس هو اللي بيحسب الفلوس، هنا قراءة فقط. */
+export const getCollections = () => api<Collection[] | Paginated<Collection>>("/api/collections").then((r) => (Array.isArray(r) ? r : r.results)).catch(() => [] as Collection[]);
+export const getFacets = () => api<Facets>("/api/filters").catch(() => ({ sizes: [], colors: [], price: { min: null, max: null } }) as Facets);
+export const getShippingRates = () => api<ShippingRate[]>("/api/shipping-rates").catch(() => [] as ShippingRate[]);
+export const getProducts = (qs: string) =>
+  api<Paginated<ProductListItem>>(`/api/products?${qs}`).catch(() => ({ count: 0, next: null, previous: null, results: [] }) as Paginated<ProductListItem>);
+
+export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+export const WHATSAPP = process.env.NEXT_PUBLIC_WHATSAPP || "201000000000";
+export const waLink = (text = "") => `https://wa.me/${WHATSAPP}${text ? `?text=${encodeURIComponent(text)}` : ""}`;

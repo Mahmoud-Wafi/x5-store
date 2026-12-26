@@ -9,3 +9,5 @@ class AddressInput(serializers.Serializer):
     building = serializers.CharField(required=False, allow_blank=True)
     landmark = serializers.CharField(required=False, allow_blank=True)
     notes = serializers.CharField(required=False, allow_blank=True)
+    recipient_name = serializers.CharField(required=False, allow_blank=True, max_length=120)
+    recipient_phone = serializers.CharField(required=False, allow_blank=True, max_length=20)

@@ -35,12 +35,33 @@ class CartPrice(APIView):
         return Response({
             "subtotal": res.subtotal, "discount_total": res.discount_total,
             "applied": res.applied, "warnings": res.warnings,
+            **self._checkout_totals(request, res),
             "lines": [{
                 "variant_id": l.variant.id, "qty": l.qty, "unit_price": l.unit_price,
                 "original_unit_price": l.original_unit_price, "discount_amount": l.discount_amount,
                 "is_gift": l.is_gift, "line_total": l.line_total,
             } for l in res.lines],
         })
+
+
+    @staticmethod
+    def _checkout_totals(request, res):
+        """لو الواجهة بعتت governorate بنرجّع الشحن والإجمالي والعربون من السيرفر (الفرونت مبيجمعش فلوس).
+        نفس قواعد create_order: العربون على الإجمالي بعد الخصم من غير الشحن، وأول أوردر بس."""
+        gov = request.data.get("governorate")
+        if not gov:
+            return {}
+        from apps.orders.services.create_order import compute_deposit
+        from apps.shipping.models import ShippingRate
+        rate = ShippingRate.objects.filter(governorate=gov, is_active=True).first()
+        if rate is None:
+            return {"shipping": None, "total": None, "deposit_amount": None, "amount_due_on_delivery": None}
+        customer = _session_customer(request)
+        is_first = customer is None or customer.orders_completed_count == 0
+        after = res.subtotal - res.discount_total
+        deposit = compute_deposit(after, is_first)
+        total = after + rate.price
+        return {"shipping": rate.price, "total": total, "deposit_amount": deposit, "amount_due_on_delivery": total - deposit}
 
 
 class OrderCreate(APIView):
@@ -75,7 +96,32 @@ class OrderDetail(APIView):
         return Response({
             "number": order.number, "status": order.status, "total": order.total, "payment_method": order.payment_method,
             "deposit_amount": order.deposit_amount,
+            "subtotal": order.subtotal, "discount_total": order.discount_total, "shipping": order.shipping,
+            "amount_due_on_delivery": order.amount_due_on_delivery, "coupon_code": order.coupon_code,
+            "address": order.address_snapshot,
             "items": [{"name": i.name_snapshot, "variant": i.variant_snapshot, "qty": i.qty,
                        "unit_price": i.unit_price, "is_gift": i.is_gift} for i in order.items.all()],
             "timeline": [{"to": e.to_status, "at": e.created_at} for e in order.events.all()],
         })
+
+
+class ShippingRates(APIView):
+    """عام وللقراءة بس: المحافظات المتاحة وسعر الشحن لكل واحدة (الحساب نفسه في create_order)."""
+    authentication_classes: list = []
+    permission_classes: list = []
+
+    def get(self, request):
+        from apps.shipping.models import ShippingRate
+        rows = ShippingRate.objects.filter(is_active=True).order_by("governorate")
+        return Response([{"governorate": r.governorate, "price": r.price} for r in rows])
+
+
+class PaymentInfo(APIView):
+    """بيانات التحويل للعميل (قراءة فقط)."""
+    authentication_classes: list = []
+    permission_classes: list = []
+
+    def get(self, request):
+        from apps.core.models import StoreSettings
+        s = StoreSettings.load()
+        return Response({"instapay_handle": s.instapay_handle, "vodafone_cash_number": s.vodafone_cash_number})

@@ -13,6 +13,9 @@ class StoreSettings(models.Model):
         default=False, help_text="لو true يرفض العرض تحت التكلفة، لو false يقصه."
     )
     max_bundles_per_order = models.PositiveIntegerField(default=5)
+    # بيانات التحويل اللي بتظهر للعميل في صفحة الأوردر (بتتعدل من الداشبورد)
+    instapay_handle = models.CharField(max_length=80, blank=True)
+    vodafone_cash_number = models.CharField(max_length=20, blank=True)
 
     class Meta:
         verbose_name_plural = "store settings"

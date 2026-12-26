@@ -8,7 +8,7 @@ from apps.accounts.views import OTPRequest, OTPVerify
 from apps.catalog.views import BannerList, CollectionDetail, CollectionList, Filters, ProductDetail, ProductList
 from apps.dashboard_api import admin_views as adm
 from apps.dashboard_api import views as dash
-from apps.orders.views import CartPrice, OrderCreate, OrderDetail
+from apps.orders.views import CartPrice, OrderCreate, OrderDetail, PaymentInfo, ShippingRates
 from apps.payments.views import ConfirmPayment, ProofUpload, RejectPayment
 
 router = DefaultRouter(trailing_slash=False)
@@ -32,6 +32,8 @@ urlpatterns = [
     path("api/products/<slug:slug>", ProductDetail.as_view()),
     path("api/filters", Filters.as_view()),
     path("api/cart/price", CartPrice.as_view()),
+    path("api/shipping-rates", ShippingRates.as_view()),
+    path("api/payment-info", PaymentInfo.as_view()),
     path("api/auth/otp/request", OTPRequest.as_view()),
     path("api/auth/otp/verify", OTPVerify.as_view()),
     path("api/orders", OrderCreate.as_view()),

@@ -1,0 +1,16 @@
+import type { Metadata } from "next";
+import { PolicyPage } from "@/components/store/Prose";
+import { IconWhatsapp } from "@/components/ui";
+import { buttonClasses } from "@/components/ui/buttonStyles";
+import { waLink } from "@/lib/data";
+
+export const metadata: Metadata = { title: "تواصل معنا | X5", description: "كلمنا على واتساب لأي استفسار عن الطلبات أو المقاسات." };
+
+export default function Contact() {
+  return (
+    <PolicyPage title="تواصل معنا" intro="أسرع طريقة تكلمنا بيها هي واتساب.">
+      <a href={waLink("أهلاً X5، عندي استفسار")} target="_blank" rel="noopener" className={buttonClasses({ size: "lg" })}><IconWhatsapp size={20} /> ابدأ محادثة على واتساب</a>
+      <section><h2>ممكن نساعدك في</h2><ul><li>متابعة الطلب (ابعتلنا رقم الطلب).</li><li>اختيار المقاس.</li><li>الاستبدال والاسترجاع.</li><li>مشاكل الدفع ورفع صورة التحويل.</li></ul></section>
+    </PolicyPage>
+  );
+}

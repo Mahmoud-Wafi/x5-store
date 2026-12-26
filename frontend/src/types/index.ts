@@ -1,5 +1,5 @@
 export type Color = { id: number; name_ar: string; slug: string; hex: string };
-export type Size = { id: number; label: string; kind: "adult" | "kids" };
+export type Size = { id: number; label: string; kind: "adult" | "kids"; sort: number };
 export type Img = {
   url: string; url_400: string; url_800: string; url_1600: string;
   alt: string; width: number; height: number; variant_id: number | null;
@@ -17,7 +17,7 @@ export type ProductListItem = {
 
 export type ProductDetail = ProductListItem & {
   description: string; collection: string; category: string; gender: string;
-  variants: Variant[]; images: Img[];
+  variants: Variant[]; images: Img[]; sale_start: string | null; sale_end: string | null;
 };
 
 export type Collection = { id: number; slug: string; name_ar: string; name_en: string; kind: string; hero_image: string };
@@ -29,6 +29,8 @@ export type PricedLine = {
 };
 export type CartPrice = {
   subtotal: string; discount_total: string; applied: string[]; warnings: string[]; lines: PricedLine[];
+  // بترجع لما نبعت governorate. null = المحافظة مش متاحة. كلها محسوبة في السيرفر.
+  shipping?: string | null; total?: string | null; deposit_amount?: string | null; amount_due_on_delivery?: string | null;
 };
 
 export type Banner = {

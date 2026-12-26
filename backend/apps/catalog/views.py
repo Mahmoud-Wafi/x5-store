@@ -23,6 +23,8 @@ def filtered_products(params):
         qs = qs.filter(collection__slug=c)
     if g := params.get("gender"):
         qs = qs.filter(gender=g)
+    if params.get("on_sale") in ("1", "true"):
+        qs = qs.filter(sale_price__isnull=False)
     if (mn := params.get("min_price")):
         qs = qs.filter(base_price__gte=mn)
     if (mx := params.get("max_price")):
@@ -107,6 +109,12 @@ class ProductDetail(generics.RetrieveAPIView):
     serializer_class = ProductDetailSerializer
     lookup_field = "slug"
 
+    def get_serializer_context(self):
+        ctx = super().get_serializer_context()
+        if self.kwargs.get(self.lookup_field):
+            ctx["badges"] = promo_badges([self.get_object()])
+        return ctx
+
 
 class Filters(APIView):
     """facets بالأعداد. TODO: خزّنها في Redis 5 دقايق."""
@@ -118,9 +126,12 @@ class Filters(APIView):
         data = cache.get("filters:facets")
         if data is None:
             base = Variant.objects.filter(is_active=True, product__is_active=True)
-            sizes = base.values("size__label").annotate(n=Count("product", distinct=True))
+            sizes = (base.values("size__label", "size__kind", "size__sort")
+                     .annotate(n=Count("product", distinct=True)).order_by("size__kind", "size__sort"))
             colors = base.values("color__slug", "color__name_ar", "color__hex").annotate(n=Count("product", distinct=True))
-            data = {"sizes": list(sizes), "colors": list(colors)}
+            from django.db.models import Max, Min
+            pr = Product.objects.filter(is_active=True).aggregate(lo=Min("base_price"), hi=Max("base_price"))
+            data = {"sizes": list(sizes), "colors": list(colors), "price": {"min": pr["lo"], "max": pr["hi"]}}
             cache.set("filters:facets", data, 300)
         return Response(data)
 

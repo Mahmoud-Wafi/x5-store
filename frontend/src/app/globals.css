@@ -60,7 +60,9 @@
     animation: shimmer 1.6s var(--ease-in-out) infinite;
   }
   /* الهوفر على الأجهزة اللي فيها ماوس بس */
-  @media (hover: none) { .hover-only { transition: none !important; transform: none !important; } }
+  /* هوفر الكارت: الصورة scale 1.03 على الأجهزة اللي فيها ماوس بس (مفيش هوفر على اللمس) */
+  @media (hover: hover) and (pointer: fine) { .card-hover:hover .card-img { transform: scale(1.03); }
+    .card-hover:hover .card-frame { box-shadow: theme("boxShadow.md"); } }
 }
 
 /* تقليل الحركة: كل الانتقالات والـtransforms تتحوّل لتغيير شفافية أو لا شيء */

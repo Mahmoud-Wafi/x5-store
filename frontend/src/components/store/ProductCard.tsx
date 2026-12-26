@@ -1,27 +1,43 @@
 import Link from "next/link";
-import { egp } from "@/lib/format";
+import { Badge, Picture, Price, Skeleton } from "@/components/ui";
+import { cn } from "@/lib/cn";
 import type { ProductListItem } from "@/types";
-import { Picture } from "@/components/ui/Picture";
-import { PromoBadge } from "./PromoBadge";
 
-export function ProductCard({ p }: { p: ProductListItem }) {
-  const onSale = p.sale_price && Number(p.sale_price) < Number(p.base_price);
+/** كارت المنتج. الصورة محجوزة بـaspect-ratio 3/4 (مفيش layout shift). الهوفر على الأجهزة اللي بتدعمه بس (.card-hover). */
+export function ProductCard({ p, priority, sizes = "(min-width:1024px) 25vw, 50vw", className }: {
+  p: ProductListItem; priority?: boolean; sizes?: string; className?: string;
+}) {
   return (
-    <Link href={`/products/${p.slug}`} className="group block rounded-xl border border-gray-200 bg-white p-3">
-      {/* بلاطة بديلة لحد ما الصورة تتحط */}
-      <div className="relative mb-3 grid aspect-[3/4] place-items-center overflow-hidden rounded-lg bg-gray-50">
+    <Link href={`/products/${p.slug}`} className={cn("card-hover group block rounded-lg", className)}>
+      <div className="relative aspect-[3/4] overflow-hidden rounded-lg bg-surface-sunken card-frame shadow-sm transition-shadow duration-200 ease-out">
         {p.cover ? (
-          <Picture image={p.cover} alt={p.name_ar} sizes="(min-width:1024px) 25vw, 50vw" className="h-full w-full object-cover" />
+          <Picture image={p.cover} alt={p.name_ar} sizes={sizes} priority={priority}
+            className="card-img h-full w-full object-cover transition-transform duration-200 ease-out" />
         ) : (
-          <span className="font-display text-7xl font-black text-brand-navy/10">X5</span>
+          <div className="grid h-full w-full place-items-center bg-gradient-to-br from-neutral-100 to-neutral-200">
+            <span className="font-display text-6xl font-black text-navy-600/15">X5</span>
+          </div>
         )}
-        <div className="absolute right-2 top-2 flex gap-1">{p.badges.map((b) => <PromoBadge key={b} text={b} />)}</div>
+        {p.badges.length > 0 && (
+          <div className="absolute end-2 top-2 flex flex-col items-end gap-1">
+            {p.badges.slice(0, 2).map((b) => <Badge key={b} tone="brand" className="shadow-sm">{b}</Badge>)}
+          </div>
+        )}
       </div>
-      <h3 className="line-clamp-1 text-sm font-bold text-brand-ink">{p.name_ar}</h3>
-      <div className="mt-1 flex items-baseline gap-2">
-        <span className="font-bold text-brand-navy">{egp(onSale ? p.sale_price! : p.base_price)}</span>
-        {onSale && <span className="text-xs text-gray-400 line-through">{egp(p.base_price)}</span>}
+      <div className="px-0.5 pt-3">
+        <h3 className="line-clamp-1 text-sm font-bold text-ink">{p.name_ar}</h3>
+        <Price base={p.base_price} sale={p.sale_price} size="sm" className="mt-1" showBadge={false} />
       </div>
     </Link>
+  );
+}
+
+export function ProductCardSkeleton() {
+  return (
+    <div>
+      <Skeleton className="aspect-[3/4] rounded-lg" />
+      <Skeleton className="mt-3 h-4 w-3/4" />
+      <Skeleton className="mt-2 h-4 w-1/3" />
+    </div>
   );
 }

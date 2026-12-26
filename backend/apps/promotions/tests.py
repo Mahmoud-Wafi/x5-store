@@ -12,6 +12,7 @@ from apps.orders.services.create_order import create_order
 from apps.orders.services.transitions import move
 from apps.promotions.engine import price_cart
 from apps.promotions.models import Promotion
+from apps.shipping.models import ShippingRate
 
 
 def make_variant(price, slug, color, size, stock_qty=10, cost=0):
@@ -25,6 +26,7 @@ class Base(TestCase):
     def setUp(self):
         self.color = Color.objects.create(name_ar="بيج", slug="beige", hex="#d9c3a0")
         self.size = Size.objects.create(label="L", kind="adult", sort=1)
+        ShippingRate.objects.create(governorate="القاهرة", price=Decimal("60"))
 
     def promo(self, **kw):
         now = timezone.now()
@@ -105,3 +107,40 @@ class OrderTests(Base):
         o3 = create_order(c, [{"variant_id": v.id, "qty": 1}], self.addr, "cod")
         self.assertFalse(o3.is_first_order)
         self.assertEqual(o3.deposit_amount, 0)
+
+
+class ShippingTests(Base):
+    addr = {"governorate": "القاهرة", "city": "مدينة نصر", "street": "شارع 1"}
+
+    def test_unknown_governorate_rejected(self):
+        v = make_variant(500, "sock", self.color, self.size)
+        c = Customer.objects.create(phone="+201000000010")
+        with self.assertRaises(ValueError):
+            create_order(c, [{"variant_id": v.id, "qty": 1}], {**self.addr, "governorate": "مريخ"}, "cod")
+        self.assertEqual(Order.objects.count(), 0)
+
+    def test_shipping_added_to_total(self):
+        v = make_variant(500, "belt", self.color, self.size)
+        c = Customer.objects.create(phone="+201000000011")
+        o = create_order(c, [{"variant_id": v.id, "qty": 1}], self.addr, "cod")
+        self.assertEqual((o.shipping, o.total), (Decimal("60"), Decimal("560")))
+
+    def test_public_endpoint_lists_active_only(self):
+        ShippingRate.objects.create(governorate="الجيزة", price=Decimal("70"), is_active=False)
+        r = self.client.get("/api/shipping-rates")
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual([x["governorate"] for x in r.json()], ["القاهرة"])
+
+
+class CheckoutTotalsTests(Base):
+    def test_cart_price_returns_server_totals(self):
+        ShippingRate.objects.create(governorate="الجيزة", price=Decimal("70"))
+        v = make_variant(1000, "jacket", self.color, self.size)
+        body = {"items": [{"variant_id": v.id, "qty": 1}], "governorate": "الجيزة"}
+        r = self.client.post("/api/cart/price", body, content_type="application/json").json()
+        self.assertEqual((Decimal(r["shipping"]), Decimal(r["total"]), Decimal(r["deposit_amount"])), (Decimal("70"), Decimal("1070"), Decimal("100")))
+        self.assertEqual(Decimal(r["amount_due_on_delivery"]), Decimal("970"))
+        body["governorate"] = "مريخ"
+        r = self.client.post("/api/cart/price", body, content_type="application/json").json()
+        self.assertIsNone(r["total"])
+        self.assertNotIn("total", self.client.post("/api/cart/price", {"items": body["items"]}, content_type="application/json").json())

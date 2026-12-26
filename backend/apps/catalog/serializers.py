@@ -14,7 +14,7 @@ class ColorSerializer(serializers.ModelSerializer):
 class SizeSerializer(serializers.ModelSerializer):
     class Meta:
         model = Size
-        fields = ["id", "label", "kind"]
+        fields = ["id", "label", "kind", "sort"]
 
 
 class ImageSerializer(serializers.ModelSerializer):
@@ -65,11 +65,15 @@ class ProductDetailSerializer(serializers.ModelSerializer):
     variants = VariantSerializer(many=True)
     images = ImageSerializer(many=True)
     collection = serializers.SlugRelatedField(slug_field="slug", read_only=True)
+    badges = serializers.SerializerMethodField()
 
     class Meta:
         model = Product
         fields = ["id", "slug", "name_ar", "description", "collection", "category", "gender",
-                  "base_price", "sale_price", "sale_start", "sale_end", "variants", "images"]
+                  "base_price", "sale_price", "sale_start", "sale_end", "variants", "images", "badges"]
+
+    def get_badges(self, obj):
+        return self.context.get("badges", {}).get(obj.id, [])
 
 
 class CollectionSerializer(serializers.ModelSerializer):
