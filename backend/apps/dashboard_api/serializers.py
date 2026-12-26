@@ -1,6 +1,8 @@
 from django.utils.text import slugify
 from rest_framework import serializers
 
+from apps.core.media import absolutize
+
 from apps.catalog.models import Banner, Collection, Color, Product, ProductImage, Size, Variant
 from apps.catalog.services import stock
 from apps.core.models import StoreSettings
@@ -26,7 +28,16 @@ class AdminVariantSerializer(serializers.ModelSerializer):
 class AdminImageSerializer(serializers.ModelSerializer):
     class Meta:
         model = ProductImage
-        fields = ["id", "url", "alt", "sort", "width", "height", "variant"]
+        fields = ["id", "url", "url_400", "url_800", "url_1600", "alt", "sort", "width", "height", "variant"]
+
+    def to_representation(self, obj):
+        data = super().to_representation(obj)
+        req = self.context.get("request")
+        for k in ("url", "url_400", "url_800", "url_1600"):
+            data[k] = absolutize(data[k], req)
+        for k in ("url_400", "url_800", "url_1600"):
+            data[k] = data[k] or data["url"]
+        return data
 
 
 class VariantInput(serializers.Serializer):

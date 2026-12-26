@@ -1,5 +1,7 @@
 from rest_framework import serializers
 
+from apps.core.media import absolutize
+
 from .models import Collection, Color, Product, ProductImage, Size, Variant
 
 
@@ -16,9 +18,21 @@ class SizeSerializer(serializers.ModelSerializer):
 
 
 class ImageSerializer(serializers.ModelSerializer):
+    """كل الروابط كاملة (absolute). url_400/800/1600 للـsrcset، وurl للتوافق."""
+
     class Meta:
         model = ProductImage
-        fields = ["url", "alt", "width", "height", "variant_id"]
+        fields = ["url", "url_400", "url_800", "url_1600", "alt", "width", "height", "variant_id"]
+
+    def to_representation(self, obj):
+        data = super().to_representation(obj)
+        req = self.context.get("request")
+        for k in ("url", "url_400", "url_800", "url_1600"):
+            data[k] = absolutize(data[k], req)
+        # صور قديمة من غير المقاسات: نرجع للـurl الأساسي
+        for k in ("url_400", "url_800", "url_1600"):
+            data[k] = data[k] or data["url"]
+        return data
 
 
 class VariantSerializer(serializers.ModelSerializer):
@@ -41,7 +55,7 @@ class ProductListSerializer(serializers.ModelSerializer):
 
     def get_cover(self, obj):
         imgs = list(obj.images.all())  # prefetch (مفيش query إضافي)
-        return ImageSerializer(imgs[0]).data if imgs else None
+        return ImageSerializer(imgs[0], context=self.context).data if imgs else None
 
     def get_badges(self, obj):
         return self.context.get("badges", {}).get(obj.id, [])
@@ -62,3 +76,8 @@ class CollectionSerializer(serializers.ModelSerializer):
     class Meta:
         model = Collection
         fields = ["id", "slug", "name_ar", "name_en", "kind", "hero_image"]
+
+    def to_representation(self, obj):
+        data = super().to_representation(obj)
+        data["hero_image"] = absolutize(data["hero_image"], self.context.get("request"))
+        return data

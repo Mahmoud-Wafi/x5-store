@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { egp } from "@/lib/format";
 import type { ProductListItem } from "@/types";
+import { Picture } from "@/components/ui/Picture";
 import { PromoBadge } from "./PromoBadge";
 
 export function ProductCard({ p }: { p: ProductListItem }) {
@@ -10,9 +11,7 @@ export function ProductCard({ p }: { p: ProductListItem }) {
       {/* بلاطة بديلة لحد ما الصورة تتحط */}
       <div className="relative mb-3 grid aspect-[3/4] place-items-center overflow-hidden rounded-lg bg-gray-50">
         {p.cover ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={p.cover.url} alt={p.cover.alt || p.name_ar} width={p.cover.width} height={p.cover.height}
-               loading="lazy" className="h-full w-full object-cover" />
+          <Picture image={p.cover} alt={p.name_ar} sizes="(min-width:1024px) 25vw, 50vw" className="h-full w-full object-cover" />
         ) : (
           <span className="font-display text-7xl font-black text-brand-navy/10">X5</span>
         )}

@@ -101,10 +101,11 @@ class ProductVS(AdminVS):
                 return Response({"detail": f"{f.name} مش صورة سليمة"}, status=400)
             order += 1
             img = ProductImage.objects.create(
-                product=product, url=saved["url"], width=saved["width"], height=saved["height"],
+                product=product, url=saved["url"], url_400=saved["url_400"], url_800=saved["url_800"],
+                url_1600=saved["url_1600"], width=saved["width"], height=saved["height"],
                 sort=order, alt=product.name_ar,
             )
-            out.append(S.AdminImageSerializer(img).data)
+            out.append(S.AdminImageSerializer(img, context={"request": request}).data)
         return Response(out, status=201)
 
 
@@ -138,7 +139,8 @@ class BannerVS(AdminVS):
         f = request.FILES.get("image")
         if not f:
             return Response({"detail": "ابعت صورة"}, status=400)
-        return Response({"url": save_product_image(f)["urls"][1600]}, status=201)
+        from apps.core.media import absolutize
+        return Response({"url": absolutize(save_product_image(f)["urls"][1600], request)}, status=201)
 
 
 class ShippingVS(AdminVS):

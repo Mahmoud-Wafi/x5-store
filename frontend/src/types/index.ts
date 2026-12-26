@@ -1,6 +1,9 @@
 export type Color = { id: number; name_ar: string; slug: string; hex: string };
 export type Size = { id: number; label: string; kind: "adult" | "kids" };
-export type Img = { url: string; alt: string; width: number; height: number; variant_id: number | null };
+export type Img = {
+  url: string; url_400: string; url_800: string; url_1600: string;
+  alt: string; width: number; height: number; variant_id: number | null;
+};
 
 export type Variant = {
   id: number; sku: string; color: Color; size: Size;

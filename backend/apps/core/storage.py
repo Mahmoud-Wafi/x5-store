@@ -29,8 +29,11 @@ def _put(key: str, data: bytes, content_type: str):
 
 
 def public_url(key: str) -> str:
-    if settings.R2_ENDPOINT_URL and settings.R2_PUBLIC_BASE_URL:
+    """الأولوية: R2_PUBLIC_BASE_URL ثم PUBLIC_BASE_URL، وآخر حل مسار نسبي (بيتحوّل لكامل وقت الـAPI)."""
+    if settings.R2_PUBLIC_BASE_URL:
         return f"{settings.R2_PUBLIC_BASE_URL.rstrip('/')}/{key}"
+    if settings.PUBLIC_BASE_URL:
+        return f"{settings.PUBLIC_BASE_URL.rstrip('/')}/media/{key}"
     return f"/media/{key}"
 
 
@@ -50,7 +53,8 @@ def save_product_image(file) -> dict:
         urls[w] = public_url(key)
         if w == SIZES[-1]:
             width, height = copy.size
-    return {"url": urls[800], "urls": urls, "width": width, "height": height}
+    return {"url": urls[800], "urls": urls, "width": width, "height": height,
+            "url_400": urls[400], "url_800": urls[800], "url_1600": urls[1600]}
 
 
 def save_private_image(file, prefix="proofs") -> str:

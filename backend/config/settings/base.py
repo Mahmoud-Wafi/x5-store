@@ -131,6 +131,8 @@ R2_ACCESS_KEY_ID = env("R2_ACCESS_KEY_ID", default="")
 R2_SECRET_ACCESS_KEY = env("R2_SECRET_ACCESS_KEY", default="")
 R2_BUCKET = env("R2_BUCKET", default="x5-store")
 R2_PUBLIC_BASE_URL = env("R2_PUBLIC_BASE_URL", default="")
+# العنوان العام اللي المتصفح بيفتح منه الصور لو مش على R2 (مثلاً https://api.x5store.com)
+PUBLIC_BASE_URL = env("PUBLIC_BASE_URL", default="")
 
 # بوسطا (شحن)
 BOSTA_API_KEY = env("BOSTA_API_KEY", default="")

@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { Picture } from "@/components/ui/Picture";
 import type { Img } from "@/types";
 
 export function ProductGallery({ images, name }: { images: Img[]; name: string }) {
@@ -13,13 +14,11 @@ export function ProductGallery({ images, name }: { images: Img[]; name: string }
   const cur = images[i];
   return (
     <div className="space-y-3">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={cur.url} alt={cur.alt || name} width={cur.width} height={cur.height} className="aspect-[3/4] w-full rounded-xl bg-gray-50 object-cover" />
+      <Picture image={cur} alt={cur.alt || name} priority sizes="(min-width:768px) 50vw, 100vw" className="aspect-[3/4] w-full rounded-xl bg-gray-50 object-cover" />
       {images.length > 1 && (
         <div className="flex gap-2 overflow-x-auto">
           {images.map((im, k) => (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img key={k} src={im.url} alt={im.alt} loading="lazy" onClick={() => setI(k)}
+            <Picture key={k} image={im} sizes="64px" onClick={() => setI(k)}
                  className={`h-20 w-16 shrink-0 cursor-pointer rounded object-cover ${k === i ? "ring-2 ring-brand-yellow" : "opacity-70"}`} />
           ))}
         </div>

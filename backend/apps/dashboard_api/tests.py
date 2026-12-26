@@ -103,3 +103,49 @@ class AdminAPITests(APITestCase):
         r = self.client.get("/admin/api/reports/summary")
         self.assertEqual(r.status_code, 200)
         self.assertIn("top_products", r.json())
+
+
+class ImageUrlTests(APITestCase):
+    """جذر مشكلة الصور: الروابط لازم تتحوّل لكاملة، والمقاسات التلاتة تتعرض."""
+
+    def setUp(self):
+        self.color = Color.objects.create(name_ar="بيج", slug="beige", hex="#d9c3a0")
+        self.size = Size.objects.create(label="L", kind="adult", sort=1)
+
+    def test_relative_image_urls_become_absolute(self):
+        from apps.catalog.models import ProductImage
+        v = make_variant(500, "img1", self.color, self.size)
+        ProductImage.objects.create(product=v.product, url="/media/products/a-800.webp",
+                                    url_400="/media/products/a-400.webp", url_800="/media/products/a-800.webp",
+                                    url_1600="/media/products/a-1600.webp", width=800, height=1066)
+        Banner.objects.create(title="b", source="new", image="/media/products/bg.webp")
+        d = self.client.get("/api/products/img1").json()["images"][0]
+        for k in ("url", "url_400", "url_800", "url_1600"):
+            self.assertTrue(d[k].startswith("http://testserver/media/products/"), d[k])
+        self.assertTrue(self.client.get("/api/banners").json()[0]["image"].startswith("http://testserver/"))
+        cover = self.client.get("/api/products").json()["results"][0]["cover"]
+        self.assertTrue(cover["url_400"].startswith("http://testserver/"))
+
+    @override_settings(PUBLIC_BASE_URL="https://api.x5.test")
+    def test_public_base_url_wins(self):
+        from apps.core.media import absolutize
+        self.assertEqual(absolutize("/media/products/x.webp"), "https://api.x5.test/media/products/x.webp")
+        self.assertEqual(absolutize("https://cdn.x5.test/x.webp"), "https://cdn.x5.test/x.webp")
+
+    def test_old_image_without_sizes_falls_back(self):
+        from apps.catalog.models import ProductImage
+        v = make_variant(500, "img2", self.color, self.size)
+        ProductImage.objects.create(product=v.product, url="/media/products/old.webp")
+        d = self.client.get("/api/products/img2").json()["images"][0]
+        self.assertEqual(d["url_400"], d["url"])
+
+    def test_upload_stores_three_sizes_with_own_sort(self):
+        admin = get_user_model().objects.create_user("boss2", password="x", is_staff=True)
+        self.client.force_login(admin)
+        v = make_variant(500, "img3", self.color, self.size)
+        with override_settings(MEDIA_ROOT=__import__("tempfile").mkdtemp()):
+            r = self.client.post(f"/admin/api/products/{v.product_id}/images", {"images": [png(), png()]}, format="multipart")
+        self.assertEqual(r.status_code, 201, r.content)
+        imgs = r.json()
+        self.assertTrue(imgs[0]["url_400"].endswith("-400.webp") and imgs[0]["url_1600"].endswith("-1600.webp"))
+        self.assertEqual([i["sort"] for i in imgs], [1, 2])

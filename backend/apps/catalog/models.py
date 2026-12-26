@@ -118,6 +118,10 @@ class ProductImage(models.Model):
         Variant, on_delete=models.CASCADE, null=True, blank=True, related_name="images"
     )
     url = models.CharField(max_length=500)
+    # المقاسات التلاتة (webp). url = 800 للتوافق مع الـAPI القديم
+    url_400 = models.CharField(max_length=500, blank=True)
+    url_800 = models.CharField(max_length=500, blank=True)
+    url_1600 = models.CharField(max_length=500, blank=True)
     alt = models.CharField(max_length=200, blank=True)
     sort = models.PositiveIntegerField(default=0)
     width = models.PositiveIntegerField(default=0)

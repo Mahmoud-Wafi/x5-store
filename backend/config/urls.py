@@ -59,9 +59,10 @@ urlpatterns = [
     path("admin/api/variants/<int:pk>/stock", dash.VariantStock.as_view()),
 ]
 
-if settings.DEBUG:
-    # صور المنتجات بس (صور التحويل خاصة ومش بتتقدم من هنا)
-    from django.views.static import serve
+# صور المنتجات بس (صور التحويل خاصة ومش بتتقدم من هنا).
+# في التطوير، وفي الإنتاج لو مفيش R2/CDN (سيرفر واحد صغير). الأفضل في الإنتاج R2 أو PUBLIC_BASE_URL على CDN.
+if settings.DEBUG or not settings.R2_ENDPOINT_URL:
     from django.urls import re_path
+    from django.views.static import serve
 
     urlpatterns += [re_path(r"^media/(?P<path>products/.*)$", serve, {"document_root": settings.MEDIA_ROOT})]

@@ -81,7 +81,7 @@ class Command(BaseCommand):
                 "description": desc, "category": shape})
             kind = "kids" if gender == "kids" else "adult"
             labels = KIDS if gender == "kids" else ADULT
-            for ck in cols:
+            for idx, ck in enumerate(cols):
                 first_variant = None
                 for lab in labels:
                     v, vmade = Variant.objects.get_or_create(
@@ -94,8 +94,10 @@ class Command(BaseCommand):
                     rows.append([name, colls[coll].name_ar, COLORS[ck][0], lab, v.stock_qty, price])
                 if made and not no_images:
                     saved = save_product_image(self._png(draw(shape, COLORS[ck][1])))
-                    ProductImage.objects.create(product=prod, variant=first_variant, url=saved["url"], width=saved["width"],
-                                                height=saved["height"], alt=f"{name} - {COLORS[ck][0]}", sort=len(cols))
+                    ProductImage.objects.create(
+                        product=prod, variant=first_variant, url=saved["url"], url_400=saved["url_400"],
+                        url_800=saved["url_800"], url_1600=saved["url_1600"], width=saved["width"],
+                        height=saved["height"], alt=f"{name} - {COLORS[ck][0]}", sort=idx)
             # تخفيضات ظاهرة على كام منتج
             if slug in ("hoodie-oversize", "zip-sweatshirt", "kids-hoodie", "wool-cardigan") and not prod.sale_price:
                 prod.sale_price = (Decimal(str(price)) * 8 / 10).quantize(Decimal("1"))

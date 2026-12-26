@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { egp } from "@/lib/format";
 import type { Banner } from "@/types";
+import { Picture } from "@/components/ui/Picture";
 import { PromoBadge } from "./PromoBadge";
 
 /** هيرو بيلف لوحده. بيقف لما تقف عليه بالماوس أو تلمسه، ويحترم prefers-reduced-motion. */
@@ -58,8 +59,7 @@ export function HeroCarousel({ banners }: { banners: Banner[] }) {
                         className="w-32 shrink-0 rounded-xl bg-white p-2 text-brand-ink md:w-40">
                     <div className="relative mb-2 grid aspect-[3/4] place-items-center overflow-hidden rounded-lg bg-gray-50">
                       {p.cover ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img src={p.cover.url} alt={p.name_ar} loading={idx === 0 ? "eager" : "lazy"} className="h-full w-full object-cover" />
+                        <Picture image={p.cover} alt={p.name_ar} priority={idx === 0} sizes="160px" className="h-full w-full object-cover" />
                       ) : <span className="font-display text-4xl font-black text-brand-navy/10">X5</span>}
                       <div className="absolute right-1 top-1">{p.badges.slice(0, 1).map((t) => <PromoBadge key={t} text={t} />)}</div>
                     </div>

@@ -3,6 +3,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import { send, useAdminData } from "@/hooks/useAdmin";
+import { Picture } from "@/components/ui/Picture";
 import { Btn, Err, Field, fromLocalInput, inp, toLocalInput } from "./ui";
 
 type Row = { color: number; size: number; stock_qty: number; cost_price: string };
@@ -85,8 +86,7 @@ export function ProductForm({ id }: { id?: string }) {
           <h2 className="mb-2 font-bold">الصور (بتتحوّل webp تلقائي)</h2>
           <div className="mb-2 flex flex-wrap gap-2">{prod.data?.images?.map((im: any) => (
             <div key={im.id} className="relative">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={im.url} alt="" className="h-24 w-20 rounded object-cover" />
+              <Picture image={im} sizes="80px" className="h-24 w-20 rounded object-cover" />
               <button className="absolute left-0 top-0 bg-red-600 px-1 text-white" onClick={() => send(`/admin/api/images/${im.id}/`, "DELETE").then(prod.reload)}>✕</button>
             </div>))}</div>
           <input type="file" accept="image/*" multiple onChange={(e) => upload(e.target.files)} />

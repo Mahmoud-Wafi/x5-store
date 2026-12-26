@@ -4,6 +4,8 @@ from rest_framework import generics
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.core.media import absolutize
+
 from .models import Collection, Product, ProductImage, Variant
 from .search import normalize_ar
 from .serializers import CollectionSerializer, ProductDetailSerializer, ProductListSerializer
@@ -140,7 +142,7 @@ class CollectionDetail(APIView):
             if p.scope == "store" or not p.scope_ids
             or (p.scope == "collection" and c.id in p.scope_ids)
         ]
-        return Response({**CollectionSerializer(c).data, "active_promotions": promos})
+        return Response({**CollectionSerializer(c, context={"request": request}).data, "active_promotions": promos})
 
 
 class BannerList(APIView):
@@ -154,10 +156,10 @@ class BannerList(APIView):
             prods = banner_products(b)
             if not prods and b.source != "manual":
                 continue  # سلايد فاضي مبيظهرش
-            ctx = {"badges": promo_badges(prods)}
+            ctx = {"badges": promo_badges(prods), "request": request}
             data.append({
                 "id": b.id, "title": b.title, "subtitle": b.subtitle, "cta_text": b.cta_text,
-                "cta_link": b.cta_link, "image": b.image, "autoplay_seconds": b.autoplay_seconds,
+                "cta_link": b.cta_link, "image": absolutize(b.image, request), "autoplay_seconds": b.autoplay_seconds,
                 "products": ProductListSerializer(prods, many=True, context=ctx).data,
             })
         return Response(data)
