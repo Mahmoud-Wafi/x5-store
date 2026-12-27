@@ -105,7 +105,10 @@ class Command(BaseCommand):
         for g, price in GOVS:
             ShippingRate.objects.get_or_create(governorate=g, defaults={"price": price})
         from django.core.cache import cache
-        cache.delete("filters:facets")
+        try:
+            cache.delete("filters:facets")
+        except Exception:  # Redis مقفول: مش مشكلة، الكاش بيتجدد لوحده
+            pass
         from django.core.management import call_command
         call_command("fill_images", stdout=self.stdout)  # أي منتج تاني من غير صور حقيقية
         self.stdout.write(f"تمام: {len(prods)} منتج، {made_v} variant جديد، {made_i} صورة.")

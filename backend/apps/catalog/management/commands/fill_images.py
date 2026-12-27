@@ -53,5 +53,8 @@ class Command(BaseCommand):
                                             alt=p.name_ar, sort=0)
                 n_img += 1
             n_prod += 1
-        cache.delete("filters:facets")
+        try:
+            cache.delete("filters:facets")
+        except Exception:  # Redis مقفول: مش مشكلة، الكاش بيتجدد لوحده
+            pass
         self.stdout.write(f"تمام: {n_prod} منتج اتحطله صور حقيقية ({n_img} صورة).")
