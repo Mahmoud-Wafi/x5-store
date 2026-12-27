@@ -180,3 +180,25 @@ class ImportCatalogTests(TestCase):
         self.assertEqual(Variant.objects.count(), 104)
         self.assertEqual(ProductImage.objects.count(), 20)
         self.assertTrue(all(p.images.exists() for p in Product.objects.all()))
+
+
+class FillImagesTests(TestCase):
+    def test_every_active_product_gets_real_images(self):
+        import tempfile
+        from django.core.management import call_command
+        from django.test import override_settings
+        from apps.catalog.models import Color, ProductImage, Size
+        with tempfile.TemporaryDirectory() as tmp, override_settings(MEDIA_ROOT=tmp):
+            coll = Collection.objects.create(name_ar="تجربة", slug="t")
+            c1, c2 = Color.objects.create(name_ar="أحمر", slug="r", hex="#f00"), Color.objects.create(name_ar="أزرق", slug="b", hex="#00f")
+            sz = Size.objects.create(label="M", kind="adult", sort=1)
+            p = Product.objects.create(slug="no-img", name_ar="بدون صور", collection=coll, base_price=100)
+            for c in (c1, c2):
+                Variant.objects.create(product=p, color=c, size=sz, sku=f"x-{c.slug}", stock_qty=3)
+            k = Product.objects.create(slug="kids-hoodie", name_ar="هودي أطفال قديم", collection=coll, base_price=100, gender="kids")
+            Variant.objects.create(product=k, color=c1, size=sz, sku="k-1", stock_qty=3)
+            ProductImage.objects.create(product=k, url="/media/old-demo.webp", url_800="/media/old-demo.webp")
+            call_command("fill_images", verbosity=0)
+            self.assertEqual(p.images.count(), 2)
+            self.assertEqual(k.images.count(), 1)
+            self.assertNotIn("old-demo", k.images.first().url)
