@@ -155,3 +155,13 @@ class RecipientTests(Base):
         c = Customer.objects.create(phone="+201000000012")
         o = create_order(c, [{"variant_id": v.id, "qty": 1}], dict(s.validated_data), "cod")
         self.assertEqual((o.address_snapshot["recipient_name"], o.address_snapshot["recipient_phone"]), ("أحمد", "01012345678"))
+
+
+class UnicodeSlugTests(Base):
+    def test_arabic_slug_resolves(self):
+        from urllib.parse import quote
+        v = make_variant(Decimal("100"), "arabic-test", self.color, self.size)
+        v.product.slug = "شورت-أطفال"
+        v.product.save()
+        r = self.client.get("/api/products/" + quote(v.product.slug))
+        self.assertEqual(r.status_code, 200)

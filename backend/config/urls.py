@@ -26,10 +26,10 @@ urlpatterns = [
     path("django-admin/", admin.site.urls),
     # المتجر (عام)
     path("api/collections", CollectionList.as_view()),
-    path("api/collections/<slug:slug>", CollectionDetail.as_view()),
+    path("api/collections/<str:slug>", CollectionDetail.as_view()),
     path("api/banners", BannerList.as_view()),
     path("api/products", ProductList.as_view()),
-    path("api/products/<slug:slug>", ProductDetail.as_view()),
+    path("api/products/<str:slug>", ProductDetail.as_view()),
     path("api/filters", Filters.as_view()),
     path("api/cart/price", CartPrice.as_view()),
     path("api/shipping-rates", ShippingRates.as_view()),
