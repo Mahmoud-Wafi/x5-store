@@ -8,7 +8,7 @@ export function QuantityStepper({ value, onChange, min = 1, max = 99, size = "md
   const h = size === "sm" ? "h-9" : "h-11";
   const btn = cn("grid aspect-square place-items-center text-navy-600 transition-colors hover:bg-neutral-100 disabled:opacity-40 disabled:hover:bg-transparent", h);
   return (
-    <div role="group" aria-label={label} className={cn("inline-flex items-center overflow-hidden rounded-md border border-line-strong bg-surface", h)}>
+    <div role="group" aria-label={label} className={cn("inline-flex items-center overflow-hidden rounded-xs border border-line-strong bg-surface", h)}>
       <button type="button" className={btn} aria-label="زيادة" disabled={value >= max} onClick={() => onChange(Math.min(max, value + 1))}><IconPlus size={16} /></button>
       <output aria-live="polite" className="num min-w-9 text-center text-sm font-bold">{value}</output>
       <button type="button" className={btn} aria-label="نقصان" disabled={value <= min} onClick={() => onChange(Math.max(min, value - 1))}><IconMinus size={16} /></button>
@@ -38,7 +38,7 @@ export function SizePicker({ sizes, value, onChange }: { sizes: SizeOption[]; va
         const sel = value === s.id;
         return (
           <button key={s.id} type="button" role="radio" aria-checked={sel} disabled={!s.available} onClick={() => onChange(s.id)}
-            className={cn("relative h-11 min-w-12 overflow-hidden rounded-md border px-3 text-sm font-bold transition-colors duration-fast",
+            className={cn("relative h-11 min-w-12 overflow-hidden rounded-xs border px-3 text-sm font-bold transition-colors duration-fast",
               sel ? "border-navy-600 bg-navy-600 text-white" : "border-line-strong bg-surface text-ink hover:border-navy-600",
               !s.available && "cursor-not-allowed border-line bg-neutral-50 text-neutral-400 hover:border-line")}>
             <span className={cn(!s.available && "line-through")}>{s.label}</span>

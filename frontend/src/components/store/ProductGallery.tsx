@@ -57,7 +57,7 @@ export const ProductGallery = forwardRef<HTMLDivElement, { images: Img[]; name: 
   const n = images.length;
   if (!n) {
     return (
-      <div ref={ref} className="grid aspect-[3/4] place-items-center rounded-lg bg-gradient-to-br from-neutral-100 to-neutral-200">
+      <div ref={ref} className="grid aspect-[3/4] place-items-center bg-gradient-to-br from-neutral-100 to-neutral-200">
         <span className="font-display text-9xl font-black text-navy-600/15">X5</span>
       </div>
     );
@@ -70,14 +70,14 @@ export const ProductGallery = forwardRef<HTMLDivElement, { images: Img[]; name: 
           {images.map((im, k) => (
             <li key={k} className="shrink-0">
               <button type="button" onClick={() => setI(k)} aria-label={`صورة ${k + 1}`} aria-current={k === i}
-                className={cn("block overflow-hidden rounded-md border-2 transition-[border-color,opacity]", k === i ? "border-navy-600" : "border-transparent opacity-70 hover:opacity-100")}>
+                className={cn("block overflow-hidden border-2 transition-[border-color,opacity]", k === i ? "border-navy-900" : "border-transparent opacity-70 hover:opacity-100")}>
                 <Picture image={im} alt="" sizes="80px" className="aspect-[3/4] w-14 object-cover md:w-20" />
               </button>
             </li>
           ))}
         </ul>
       )}
-      <div ref={ref} data-fly-source className="relative overflow-hidden rounded-lg bg-surface-sunken">
+      <div ref={ref} data-fly-source className="relative overflow-hidden bg-surface-sunken">
         <AnimatePresence initial={false} mode="popLayout">
           <motion.div key={i} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: dur.base }}
             drag={n > 1 ? "x" : false} dragConstraints={{ left: 0, right: 0 }} dragElastic={0.25}

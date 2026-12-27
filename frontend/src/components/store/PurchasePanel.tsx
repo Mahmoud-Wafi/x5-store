@@ -69,7 +69,7 @@ export function PurchasePanel({ product: p, sizeRows }: { product: ProductDetail
   const label = allOut ? "نفدت الكمية" : sizeId == null ? "اختار المقاس" : "أضف للسلة";
 
   const AddButton = ({ className }: { className?: string }) => (
-    <Button size="lg" fullWidth disabled={allOut} onClick={onAdd} className={className} aria-live="polite">
+    <Button variant="accent" size="lg" fullWidth disabled={allOut} onClick={onAdd} className={className} aria-live="polite">
       {/* الزرار بيتحول لحالة تأكيد بـroll عمودي */}
       <span className="relative block h-7 overflow-hidden">
         <AnimatePresence initial={false} mode="popLayout">
@@ -87,7 +87,7 @@ export function PurchasePanel({ product: p, sizeRows }: { product: ProductDetail
       <div>
         <Price base={p.base_price} sale={p.sale_price} size="lg" />
         {p.badges?.length > 0 && (
-          <div className="mt-3 space-y-2 rounded-md bg-yellow-50 p-3 text-sm">
+          <div className="mt-3 space-y-2 bg-yellow-50 p-3 text-sm">
             <div className="flex flex-wrap gap-1.5">{p.badges.map((b) => <Badge key={b} tone="brand">{b}</Badge>)}</div>
             <p className="flex gap-2 text-ink-muted"><IconInfo size={16} className="mt-1 shrink-0" />العرض بيتطبق تلقائيًا في السلة، والسعر النهائي بيظهر قبل ما تأكد الطلب.</p>
           </div>

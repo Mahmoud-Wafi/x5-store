@@ -9,7 +9,7 @@ export default function Home() {
       <TrustStrip />
       <Suspense fallback={<CollectionCardsSkeleton />}><CollectionCards /></Suspense>
       <Suspense fallback={<RailSkeleton />}>
-        <RailSection title="وصل حديثًا" subtitle="أحدث القطع في المتجر" query="sort=new&page_size=10" href="/search?sort=new" tone="muted" />
+        <RailSection title="وصل حديثًا" subtitle="أحدث القطع في المتجر" query="sort=new&page_size=10" href="/search?sort=new" />
       </Suspense>
       <Suspense fallback={<RailSkeleton />}>
         <RailSection title="عروض وتخفيضات" query="on_sale=1&page_size=10" href="/search?on_sale=1" />

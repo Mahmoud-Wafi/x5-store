@@ -23,7 +23,7 @@ export function CartCount({ className }: { className?: string }) {
       {n > 0 && (
         <motion.span key={n} data-cart-count initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ opacity: 0 }}
           transition={{ type: "spring", stiffness: 500, damping: 20 }}
-          className={cn("num absolute -end-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-yellow-400 px-1 text-[11px] font-bold text-navy-600", className)}>
+          className={cn("num absolute -end-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-yellow-400 px-1 text-[11px] font-bold text-navy-900", className)}>
           {n}
         </motion.span>
       )}
@@ -56,17 +56,24 @@ export function Header({ collections }: { collections: Collection[] }) {
   return (
     <>
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:start-3 focus:top-3 focus:z-[100] focus:rounded-md focus:bg-yellow-400 focus:px-4 focus:py-2 focus:font-bold">تخطي إلى المحتوى</a>
-      <header className={cn("sticky top-0 z-header border-b transition-[background,box-shadow,border-color] duration-base ease-out",
-        compact ? "border-line bg-white/80 shadow-sm backdrop-blur-md" : "border-transparent bg-white")}>
-        <div className={cn("mx-auto flex max-w-shell items-center gap-4 px-[var(--gutter)] transition-[height] duration-base ease-out", compact ? "h-14 md:h-16" : "h-16 md:h-[4.5rem]")}>
+      <div className="bg-navy-900 text-white">
+        <p className="mx-auto flex max-w-shell flex-wrap items-center justify-center gap-x-8 px-[var(--gutter)] py-2 text-center text-caption">
+          <span>توصيل لكل محافظات مصر</span>
+          <span className="hidden sm:inline">الدفع عند الاستلام</span>
+          <span className="hidden md:inline">استبدال خلال 14 يوم</span>
+        </p>
+      </div>
+      <header className={cn("sticky top-0 z-header border-b bg-white/95 backdrop-blur transition-[border-color] duration-base ease-out",
+        compact ? "border-line" : "border-transparent")}>
+        <div className={cn("relative mx-auto flex max-w-shell items-center gap-4 px-[var(--gutter)] transition-[height] duration-base ease-out", compact ? "h-14" : "h-16 md:h-[4.5rem]")}>
           <IconButton aria-label="القائمة" className="md:hidden" onClick={() => setMenu(true)}><IconMenu /></IconButton>
-          <Link href="/" aria-label="X5 الرئيسية" className="font-display text-3xl font-black text-navy-600">X<span className="text-yellow-500">5</span></Link>
-          <nav aria-label="الأقسام" className="ms-4 hidden items-center gap-1 md:flex">
+          <Link href="/" aria-label="X5 الرئيسية" className="absolute start-1/2 -translate-x-1/2 font-display text-[2rem] font-black leading-none text-navy-900 rtl:translate-x-1/2">X<span className="text-yellow-400">5</span></Link>
+          <nav aria-label="الأقسام" className="hidden items-center gap-6 md:flex">
             {collections.map((c) => {
               const active = path === `/collections/${c.slug}`;
               return (
                 <Link key={c.id} href={`/collections/${c.slug}`} aria-current={active ? "page" : undefined}
-                  className={cn("rounded-md px-3 py-2 text-sm font-bold transition-colors hover:bg-neutral-100", active ? "text-navy-600 underline decoration-yellow-400 decoration-2 underline-offset-8" : "text-ink-muted")}>
+                  className={cn("py-2 text-[0.9375rem] transition-colors hover:text-ink", active ? "font-bold text-ink underline decoration-yellow-400 decoration-2 underline-offset-[10px]" : "text-ink-muted")}>
                   {c.name_ar}
                 </Link>
               );
@@ -75,7 +82,7 @@ export function Header({ collections }: { collections: Collection[] }) {
           <div className="ms-auto flex items-center gap-1">
             <IconButton aria-label="بحث" onClick={() => setSearch(true)}><IconSearch /></IconButton>
             <Link href="/login" aria-label="حسابي" className="hidden h-11 w-11 place-items-center rounded-md hover:bg-neutral-100 md:grid"><IconUser /></Link>
-            <Link href="/cart" aria-label="السلة" data-cart-target className="relative grid h-11 w-11 place-items-center rounded-md text-navy-600 hover:bg-neutral-100"><IconCart /><CartCount /></Link>
+            <Link href="/cart" aria-label="السلة" data-cart-target className="relative grid h-11 w-11 place-items-center rounded-xs text-navy-900 hover:bg-neutral-100"><IconCart /><CartCount /></Link>
           </div>
         </div>
       </header>

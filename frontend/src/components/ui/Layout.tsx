@@ -15,9 +15,9 @@ export function Section({ children, className, title, subtitle, action, tone = "
     <section id={id} className={cn("py-section", tone === "muted" && "bg-surface-muted", tone === "navy" && "on-dark bg-navy-600 text-white", className)}>
       <Container>
         {(title || action) && (
-          <header className="mb-8 flex items-end justify-between gap-4 md:mb-10">
+          <header className="mb-6 flex items-end justify-between gap-4 md:mb-8">
             <div>
-              {title && <h2 className={cn(tone === "navy" && "!text-white")}>{title}</h2>}
+              {title && <h2 className={cn("text-xl md:text-2xl", tone === "navy" && "!text-white")}>{title}</h2>}
               {subtitle && <p className={cn("mt-1 text-ink-muted", tone === "navy" && "!text-navy-100")}>{subtitle}</p>}
             </div>
             {action}

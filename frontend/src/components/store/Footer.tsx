@@ -4,16 +4,16 @@ import { waLink } from "@/lib/data";
 import type { Collection } from "@/types";
 
 export function Footer({ collections }: { collections: Collection[] }) {
-  const h = "mb-3 text-base font-bold text-white";
+  const h = "mb-3 text-base font-medium text-white";
   const a = "block py-1.5 text-sm text-navy-100 hover:text-white hover:underline";
   return (
-    <footer className="on-dark mt-section bg-navy-600 pb-24 pt-14 text-white md:pb-10">
+    <footer className="on-dark mt-section border-t border-white/10 bg-navy-900 pb-24 pt-14 text-white md:pb-10">
       <Container>
         <div className="grid gap-10 md:grid-cols-4">
           <div>
-            <div className="font-display text-4xl font-black text-yellow-400">X5</div>
+            <div className="font-display text-4xl font-black text-white">X<span className="text-yellow-400">5</span></div>
             <p className="mt-3 max-w-xs text-sm text-navy-100">ملابس بتقدر تلبسها كل يوم. توصيل لكل محافظات مصر والدفع عند الاستلام.</p>
-            <a href={waLink("أهلاً X5، عندي استفسار")} target="_blank" rel="noopener" className="mt-4 inline-flex h-11 items-center gap-2 rounded-md bg-yellow-400 px-4 text-sm font-bold text-navy-600 hover:bg-yellow-300">
+            <a href={waLink("أهلاً X5، عندي استفسار")} target="_blank" rel="noopener" className="mt-4 inline-flex h-11 items-center gap-2 rounded-xs bg-yellow-400 px-4 text-sm font-medium text-navy-900 hover:bg-yellow-300">
               <IconWhatsapp size={18} /> كلمنا على واتساب
             </a>
           </div>

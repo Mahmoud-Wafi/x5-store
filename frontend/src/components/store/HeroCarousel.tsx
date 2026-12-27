@@ -2,14 +2,13 @@
 import { AnimatePresence, motion } from "framer-motion";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Badge, IconChevronLeft, IconChevronRight, Picture, Price } from "@/components/ui";
-import { buttonClasses } from "@/components/ui/buttonStyles";
+import { IconChevronLeft, IconChevronRight, Price } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import { dur, ease } from "@/lib/motion";
 import type { Banner } from "@/types";
 
 /**
- * هيرو أوتو: crossfade + scale بطيء على الخلفية، وكروت المنتجات بتدخل ورا بعض.
+ * هيرو أوتو بصورة كاملة العرض: crossfade + scale بطيء، والنص تحت على الـstart، وشريط منتجات صغير.
  * RTL: التالي = السحب لليمين (dx>0) = الزرار الشمال. زي translateX(+100%) في الـRTL.
  * بيقف بالماوس/اللمس/الفوكس، وبيتوقف كليًا مع prefers-reduced-motion.
  */
@@ -37,10 +36,12 @@ export function HeroCarousel({ banners }: { banners: Banner[] }) {
 
   if (!n) return null;
   const b = banners[i];
+  // الصورة: صورة البانر لو موجودة، وإلا أكبر صورة لأول منتج فيه
+  const bg = b.image || b.products.find((p) => p.cover)?.cover?.url_1600 || b.products.find((p) => p.cover)?.cover?.url || "";
 
   return (
     <section aria-roledescription="carousel" aria-label="عروض المتجر"
-      className="relative isolate overflow-hidden bg-navy-600 text-white"
+      className="relative isolate overflow-hidden bg-navy-900 text-white"
       onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}
       onFocusCapture={() => setPaused(true)} onBlurCapture={() => setPaused(false)}
       onTouchStart={(e) => { setPaused(true); touch.current = e.touches[0].clientX; }}
@@ -49,45 +50,40 @@ export function HeroCarousel({ banners }: { banners: Banner[] }) {
         if (Math.abs(dx) > 50) go(dx > 0 ? 1 : -1);
         setPaused(false);
       }}>
-      {/* مساحة محجوزة: ارتفاع ثابت عشان مفيش قفزة */}
-      <div className="relative min-h-[34rem] md:min-h-[32rem]">
+      {/* ارتفاع ثابت: مفيش قفزة. موبايل: صورة كاملة والنص تحت. ديسكتوب: النص على اليمين والبورتريه على الشمال */}
+      <div className="relative h-[34rem] md:h-[38rem]">
         <AnimatePresence initial={false}>
           <motion.div key={b.id} className="absolute inset-0" aria-live={paused ? "polite" : "off"}
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: dur.hero, ease: ease.inOut }}>
-            {/* خلفية: صورة لو موجودة وإلا جراديانت متعمد. scale بطيء */}
-            <motion.div className="absolute inset-0" initial={{ scale: 1 }} animate={{ scale: 1.06 }} transition={{ duration: (b.autoplay_seconds || 5) + 1.5, ease: "linear" }}>
-              {b.image
-                ? <img src={b.image} alt="" className="h-full w-full object-cover" fetchPriority={i === 0 ? "high" : undefined} />
-                : <div className="h-full w-full bg-[radial-gradient(60%_80%_at_85%_10%,theme(colors.navy.400),transparent),linear-gradient(160deg,theme(colors.navy.600),theme(colors.navy.800))]" />}
-            </motion.div>
-            <div className="absolute inset-0 bg-gradient-to-t from-navy-900/80 via-navy-700/55 to-navy-700/40 md:bg-gradient-to-l md:from-navy-800/90 md:via-navy-700/60 md:to-navy-700/10" />
+            <div className="absolute inset-0 overflow-hidden md:end-0 md:start-auto md:w-1/2">
+              <motion.div className="h-full w-full" initial={{ scale: 1 }} animate={{ scale: 1.04 }} transition={{ duration: (b.autoplay_seconds || 5) + 1.5, ease: "linear" }}>
+                {bg
+                  ? <img src={bg} alt="" className="h-full w-full object-cover object-[50%_25%]" fetchPriority={i === 0 ? "high" : undefined} />
+                  : <div className="h-full w-full bg-[linear-gradient(160deg,theme(colors.navy.600),theme(colors.navy.900))]" />}
+              </motion.div>
+              <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/5 to-transparent md:hidden" />
+            </div>
 
-            <div className="relative mx-auto flex h-full max-w-shell flex-col justify-between gap-6 px-[var(--gutter)] pb-14 pt-10 md:flex-row md:items-center md:gap-12 md:py-12">
-              <motion.div className="max-w-lg" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: dur.slow, ease: ease.out, delay: 0.15 }}>
-                <h2 className="!text-white text-display-sm md:text-display">{b.title}</h2>
-                {b.subtitle && <p className="mt-3 text-lg text-navy-50/90">{b.subtitle}</p>}
+            <div className="relative mx-auto grid h-full max-w-shell grid-cols-1 px-[var(--gutter)] md:grid-cols-2">
+              <motion.div className="flex flex-col justify-end pb-14 md:justify-center md:pb-0 md:pe-12" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: dur.slow, ease: ease.out, delay: 0.15 }}>
+                <h2 className="!font-display !text-white text-display-sm font-black md:text-display">{b.title}</h2>
+                {b.subtitle && <p className="mt-2 text-lg text-white/90">{b.subtitle}</p>}
                 {b.cta_text && (
-                  <Link href={b.cta_link || "/"} className={cn(buttonClasses({ size: "lg" }), "mt-6")}>{b.cta_text}</Link>
+                  <Link href={b.cta_link || "/"} className="mt-6 inline-flex h-12 w-fit items-center bg-white px-8 text-base font-medium text-navy-900 transition-colors hover:bg-yellow-400">{b.cta_text}</Link>
+                )}
+                {b.products.length > 0 && (
+                  <ul className="mt-10 hidden gap-px md:flex">
+                    {b.products.slice(0, 3).map((p) => (
+                      <li key={p.id} className="min-w-0 flex-1">
+                        <Link href={`/products/${p.slug}`} className="block border-t border-white/40 pt-3 text-white hover:border-yellow-400">
+                          <div className="line-clamp-1 text-sm">{p.name_ar}</div>
+                          <Price base={p.base_price} sale={p.sale_price} size="sm" showBadge={false} className="[&_span]:!text-white/80 [&_del]:!text-white/50" />
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
                 )}
               </motion.div>
-
-              <ul className="hide-scrollbar -mx-[var(--gutter)] flex gap-3 overflow-x-auto px-[var(--gutter)] md:mx-0 md:px-0">
-                {b.products.slice(0, 4).map((p, k) => (
-                  <motion.li key={p.id} className="w-36 shrink-0 md:w-44"
-                    initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: dur.slow, ease: ease.out, delay: 0.3 + k * 0.08 }}>
-                    <Link href={`/products/${p.slug}`} className="block rounded-lg bg-white p-2 text-ink shadow-md">
-                      <div className="relative aspect-[3/4] overflow-hidden rounded-md bg-surface-sunken">
-                        {p.cover
-                          ? <Picture image={p.cover} alt={p.name_ar} priority={i === 0} sizes="176px" className="h-full w-full object-cover" />
-                          : <div className="grid h-full place-items-center font-display text-4xl font-black text-navy-600/15">X5</div>}
-                        {p.badges[0] && <Badge tone="brand" className="absolute end-1.5 top-1.5">{p.badges[0]}</Badge>}
-                      </div>
-                      <div className="mt-2 line-clamp-1 text-xs font-bold">{p.name_ar}</div>
-                      <Price base={p.base_price} sale={p.sale_price} size="sm" showBadge={false} />
-                    </Link>
-                  </motion.li>
-                ))}
-              </ul>
             </div>
           </motion.div>
         </AnimatePresence>
@@ -95,14 +91,15 @@ export function HeroCarousel({ banners }: { banners: Banner[] }) {
 
       {n > 1 && (
         <>
-          {/* RTL: الشمال = التالي، واليمين = السابق */}
-          <button aria-label="السابق" onClick={() => go(-1)} className="absolute end-3 top-1/2 hidden h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-white/15 backdrop-blur hover:bg-white/30 md:grid"><IconChevronRight /></button>
-          <button aria-label="التالي" onClick={() => go(1)} className="absolute start-3 top-1/2 hidden h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-white/15 backdrop-blur hover:bg-white/30 md:grid"><IconChevronLeft /></button>
-          <div className="absolute inset-x-0 bottom-4 flex justify-center gap-2" role="tablist" aria-label="اختيار السلايد">
+          {/* RTL: التالي = الشمال */}
+          <div className="absolute bottom-5 start-[var(--gutter)] hidden gap-1 md:flex">
+            <button aria-label="التالي" onClick={() => go(1)} className="grid h-11 w-11 place-items-center bg-white/90 text-navy-900 hover:bg-white"><IconChevronLeft size={22} /></button>
+            <button aria-label="السابق" onClick={() => go(-1)} className="grid h-11 w-11 place-items-center bg-white/90 text-navy-900 hover:bg-white"><IconChevronRight size={22} /></button>
+          </div>
+          <div className="absolute bottom-5 end-[var(--gutter)] flex gap-1.5" role="tablist" aria-label="اختيار السلايد">
             {banners.map((x, k) => (
-              <button key={x.id} role="tab" aria-selected={k === i} aria-label={`سلايد ${k + 1}`} onClick={() => setI(k)}
-                className="grid h-6 place-items-center px-0.5">
-                <span className={cn("block h-2 rounded-full transition-all duration-base", k === i ? "w-7 bg-yellow-400" : "w-2 bg-white/50")} />
+              <button key={x.id} role="tab" aria-selected={k === i} aria-label={`سلايد ${k + 1}`} onClick={() => setI(k)} className="group grid h-6 w-10 place-items-center">
+                <span className={cn("block h-0.5 w-full transition-colors duration-base", k === i ? "bg-white" : "bg-white/40 group-hover:bg-white/70")} />
               </button>
             ))}
           </div>
