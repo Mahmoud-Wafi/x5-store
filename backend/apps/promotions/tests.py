@@ -165,3 +165,18 @@ class UnicodeSlugTests(Base):
         v.product.save()
         r = self.client.get("/api/products/" + quote(v.product.slug))
         self.assertEqual(r.status_code, 200)
+
+
+class ImportCatalogTests(TestCase):
+    def test_import_catalog_creates_products_with_images(self):
+        import tempfile
+        from django.core.management import call_command
+        from django.test import override_settings
+        from apps.catalog.models import ProductImage
+        with tempfile.TemporaryDirectory() as tmp, override_settings(MEDIA_ROOT=tmp):
+            call_command("import_catalog", verbosity=0)
+            call_command("import_catalog", verbosity=0)  # تاني مرة: مفيش تكرار
+        self.assertEqual(Product.objects.count(), 16)
+        self.assertEqual(Variant.objects.count(), 104)
+        self.assertEqual(ProductImage.objects.count(), 20)
+        self.assertTrue(all(p.images.exists() for p in Product.objects.all()))

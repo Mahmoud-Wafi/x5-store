@@ -14,7 +14,8 @@ cp .env.example .env                                  # عدّل DATABASE_URL
 createdb x5store                                      # أو من pgAdmin
 python manage.py migrate
 python manage.py createsuperuser
-python manage.py seed_demo --reset                    # ديمو: 18 منتج عربي + صور ديمو مرسومة
+python manage.py import_catalog --reset                 # الكتالوج الحقيقي: 16 منتج، 104 variant، 20 صورة حقيقية (docs/catalog)
+# python manage.py seed_demo --reset                    # بديل: ديمو بصور مرسومة بالكود
 python manage.py runserver                            # http://localhost:8000
 ```
 في تيرمنالين تانيين (اختياري لحد ما تحتاج الواتساب والتقفيل التلقائي):
