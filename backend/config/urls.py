@@ -4,8 +4,8 @@ from django.conf.urls.static import static
 from django.urls import include, path
 from rest_framework.routers import DefaultRouter
 
-from apps.accounts.views import OTPRequest, OTPVerify
-from apps.catalog.views import BannerList, CollectionDetail, CollectionList, Filters, ProductDetail, ProductList
+from apps.accounts.views import AuthLogout, AuthMe, OTPRequest, OTPVerify
+from apps.catalog.views import BannerList, CollectionDetail, CollectionList, Filters, ProductDetail, ProductList, PromotionList, SearchView
 from apps.dashboard_api import admin_views as adm
 from apps.dashboard_api import views as dash
 from apps.orders.views import CartPrice, OrderCreate, OrderDetail, PaymentInfo, ShippingRates
@@ -28,7 +28,9 @@ urlpatterns = [
     path("api/collections", CollectionList.as_view()),
     path("api/collections/<str:slug>", CollectionDetail.as_view()),
     path("api/banners", BannerList.as_view()),
+    path("api/promotions", PromotionList.as_view()),
     path("api/products", ProductList.as_view()),
+    path("api/search", SearchView.as_view()),
     path("api/products/<str:slug>", ProductDetail.as_view()),
     path("api/filters", Filters.as_view()),
     path("api/cart/price", CartPrice.as_view()),
@@ -36,6 +38,8 @@ urlpatterns = [
     path("api/payment-info", PaymentInfo.as_view()),
     path("api/auth/otp/request", OTPRequest.as_view()),
     path("api/auth/otp/verify", OTPVerify.as_view()),
+    path("api/auth/me", AuthMe.as_view()),
+    path("api/auth/logout", AuthLogout.as_view()),
     path("api/orders", OrderCreate.as_view()),
     path("api/orders/<int:number>", OrderDetail.as_view()),
     path("api/orders/<int:number>/proof", ProofUpload.as_view()),

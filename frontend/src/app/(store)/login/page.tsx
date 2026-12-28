@@ -1,10 +1,12 @@
 "use client";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { PageEnter } from "@/components/motion";
 import { OtpInput } from "@/components/store/OtpInput";
-import { Button, Container, Field, Input, Skeleton } from "@/components/ui";
-import { requestOtp, verifyOtp } from "@/hooks/useAuth";
+import { Badge, Button, Container, Field, IconCart, IconHeart, IconLogout, Input, Skeleton } from "@/components/ui";
+import { buttonClasses } from "@/components/ui/buttonStyles";
+import { notifyAuthChange, requestOtp, useCustomer, verifyOtp } from "@/hooks/useAuth";
 
 const RESEND_SECONDS = 60;
 const MAX_PER_HOUR = 5; // بيطابق OTP_MAX_REQUESTS_PER_HOUR في الباك إند
@@ -21,6 +23,7 @@ function readSent(): number[] {
 function LoginForm() {
   const router = useRouter();
   const next = safeNext(useSearchParams().get("next"));
+  const { me, logout } = useCustomer();
   const [phone, setPhone] = useState("");
   const [code, setCode] = useState("");
   const [step, setStep] = useState<"phone" | "code">("phone");
@@ -50,9 +53,34 @@ function LoginForm() {
   async function verify(c = code) {
     if (c.length < 6) { setErr("اكتب الكود كامل (6 أرقام)"); return; }
     setBusy(true); setErr("");
-    try { await verifyOtp(`+20${local}`, c); router.replace(next); router.refresh(); }
+    try { await verifyOtp(`+20${local}`, c); notifyAuthChange(); router.replace(next); router.refresh(); }
     catch (x: any) { setErr(x.message || "الكود غلط"); setCode(""); }
     finally { setBusy(false); }
+  }
+
+  if (me?.logged_in) {
+    return (
+      <PageEnter>
+        <Container narrow className="grid min-h-[70dvh] place-items-center py-10">
+          <div className="w-full max-w-sm space-y-5 rounded-2xl border border-line bg-surface p-6 text-center shadow-card md:p-8">
+            <div className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-success-bg text-success-fg ring-8 ring-success-bg/50">
+              <span className="font-display text-2xl font-black">X5</span>
+            </div>
+            <div>
+              <Badge tone="success" className="mb-2">مسجل الدخول</Badge>
+              <h1 className="font-display text-2xl font-black">{me.name || "أهلاً بك"}</h1>
+              <p dir="ltr" className="num mt-1 text-sm text-ink-muted">{me.phone}</p>
+            </div>
+            <div className="grid grid-cols-2 gap-2.5">
+              <Link href="/wishlist" className={buttonClasses({ variant: "ghost", fullWidth: true })}><IconHeart size={18} /> المفضلة</Link>
+              <Link href="/cart" className={buttonClasses({ variant: "ghost", fullWidth: true })}><IconCart size={18} /> السلة</Link>
+            </div>
+            <Link href="/" className={buttonClasses({ fullWidth: true })}>تصفّح المتجر</Link>
+            <Button variant="danger" fullWidth icon={<IconLogout size={18} />} onClick={() => logout()}>تسجيل الخروج</Button>
+          </div>
+        </Container>
+      </PageEnter>
+    );
   }
 
   return (

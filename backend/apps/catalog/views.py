@@ -1,4 +1,5 @@
-from django.db.models import Exists, OuterRef, Prefetch, Q
+from django.db.models import Case, Count, Exists, IntegerField, OuterRef, Prefetch, Q, TextField, Value, When
+from django.db.models.functions import Replace
 from django.contrib.postgres.search import SearchQuery, SearchRank, TrigramSimilarity
 from rest_framework import generics
 from rest_framework.response import Response
@@ -7,8 +8,39 @@ from rest_framework.views import APIView
 from apps.core.media import absolutize
 
 from .models import Collection, Product, ProductImage, Variant
-from .search import normalize_ar
+from .search import normalize_ar, search_tokens, token_variants
 from .serializers import CollectionSerializer, ProductDetailSerializer, ProductListSerializer
+
+
+def _sql_norm(field: str):
+    """تطبيع حروف العربي داخل PostgreSQL عشان icontains يلاقي 'اطفال' جوه 'أطفال' و'هودى' جوه 'هودي'."""
+    expr = Replace(field, Value("أ"), Value("ا"), output_field=TextField())
+    for src, dst in (("إ", "ا"), ("آ", "ا"), ("ى", "ي"), ("ة", "ه"), ("ؤ", "و"), ("ئ", "ي"), ("ـ", "")):
+        expr = Replace(expr, Value(src), Value(dst), output_field=TextField())
+    return expr
+
+
+def search_collections(text: str):
+    """بحث ذكي في الكوليكشنات بالاسم العربي/الإنجليزي والـslug والنوع مع دعم التطبيع والمرادفات."""
+    tokens = search_tokens(text)
+    qs = Collection.objects.filter(is_active=True).annotate(
+        product_count=Count("products", filter=Q(products__is_active=True))
+    )
+    if not tokens:
+        return qs.none()
+    all_q = Q()
+    for tok in tokens:
+        variants = token_variants(tok)
+        tok_q = Q()
+        for v in variants:
+            tok_q |= (
+                Q(n_name__icontains=v)
+                | Q(name_en__icontains=v)
+                | Q(slug__icontains=v)
+                | Q(kind__icontains=v)
+            )
+        all_q &= tok_q
+    return qs.annotate(n_name=_sql_norm("name_ar")).filter(all_q).order_by("sort", "id")
 
 
 class CollectionList(generics.ListAPIView):
@@ -26,7 +58,19 @@ def filtered_products(params):
     if g := params.get("gender"):
         qs = qs.filter(gender=g)
     if params.get("on_sale") in ("1", "true"):
-        qs = qs.filter(sale_price__isnull=False)
+        from django.utils import timezone
+
+        from apps.promotions.engine import active_promotions
+
+        now = timezone.now()
+        sale_q = Q(sale_price__isnull=False) & (
+            Q(sale_start__isnull=True) | Q(sale_start__lte=now)
+        ) & (Q(sale_end__isnull=True) | Q(sale_end__gte=now))
+        promo_q = active_promotion_q(active_promotions(now=now))
+        if promo_q is not None:
+            qs = qs if promo_q == Q() else qs.filter(sale_q | promo_q)
+        else:
+            qs = qs.filter(sale_q)
     if (mn := params.get("min_price")):
         qs = qs.filter(base_price__gte=mn)
     if (mx := params.get("max_price")):
@@ -39,11 +83,43 @@ def filtered_products(params):
         vq = vq.filter(color__slug=col)
     if params.get("size") or params.get("color"):
         qs = qs.filter(Exists(vq))
-    if text := params.get("q"):
+    if text := (params.get("q") or "").strip():
         norm = normalize_ar(text)
-        qs = qs.annotate(sim=TrigramSimilarity("name_ar", norm)).filter(
-            Q(search_vector=SearchQuery(norm, config="simple")) | Q(sim__gt=0.2)
-        ).order_by("-sim")
+        tokens = search_tokens(text)
+        qs = qs.annotate(
+            n_name=_sql_norm("name_ar"),
+            n_desc=_sql_norm("description"),
+            n_cat=_sql_norm("category"),
+            n_coll=_sql_norm("collection__name_ar"),
+            sim=TrigramSimilarity("n_name", norm),
+        )
+        # كل كلمة في البحث لازم تطابق أحد الحقول (أو مرادفها أو اسم الكوليكشن)
+        match_q = Q()
+        for tok in tokens:
+            variants = token_variants(tok)
+            tok_q = Q()
+            for v in variants:
+                tok_q |= (
+                    Q(n_name__icontains=v)
+                    | Q(n_cat__icontains=v)
+                    | Q(n_desc__icontains=v)
+                    | Q(slug__icontains=v)
+                    | Q(n_coll__icontains=v)
+                    | Q(collection__name_en__icontains=v)
+                    | Q(collection__slug__icontains=v)
+                    | Q(gender__icontains=v)
+                )
+            match_q &= tok_q
+        fuzzy_q = Q(search_vector=SearchQuery(norm, config="simple")) | Q(sim__gt=0.15)
+        qs = qs.filter(match_q | fuzzy_q).annotate(
+            exact_rank=Case(
+                When(n_name__iexact=norm, then=Value(3)),
+                When(n_name__icontains=norm, then=Value(2)),
+                When(n_coll__icontains=norm, then=Value(1)),
+                default=Value(0),
+                output_field=IntegerField(),
+            )
+        ).order_by("-exact_rank", "-sim", "-created_at")
     return qs
 
 
@@ -55,6 +131,59 @@ def promo_text(p):
     if p["type"] == "fixed_amount":
         return f"-{int(float(p['value']))} ج.م"
     return p["name"]
+
+
+def active_promotion_q(promos):
+    """Q يطابق المنتجات المشمولة في قائمة عروض. يرجّع Q() لكل المتجر أو None لو مفيش."""
+    if not promos:
+        return None
+    combined = None
+    for p in promos:
+        if p.scope == "store" or not p.scope_ids:
+            return Q()
+        if p.scope == "collection":
+            clause = Q(collection_id__in=p.scope_ids)
+        elif p.scope == "product":
+            clause = Q(id__in=p.scope_ids)
+        elif p.scope == "variant":
+            clause = Exists(Variant.objects.filter(product=OuterRef("pk"), is_active=True, id__in=p.scope_ids))
+        else:
+            continue
+        combined = clause if combined is None else (combined | clause)
+    return combined
+
+
+def promotion_target(p):
+    """رابط العرض واسم النطاق وصورة الخلفية (إن وجدت) لعرضه في البانر."""
+    if p.scope == "collection" and p.scope_ids and len(p.scope_ids) == 1:
+        c = Collection.objects.filter(id=p.scope_ids[0], is_active=True).first()
+        if c:
+            return f"/collections/{c.slug}", c.name_ar, c.hero_image
+    if p.scope == "product" and p.scope_ids and len(p.scope_ids) == 1:
+        pr = Product.objects.filter(id=p.scope_ids[0], is_active=True).first()
+        if pr:
+            return f"/products/{pr.slug}", pr.name_ar, ""
+    if p.scope == "store" or not p.scope_ids:
+        return "/search?on_sale=1", "كل المتجر", ""
+    return "/search?on_sale=1", "", ""
+
+
+def promotion_banner_products(p, limit=6):
+    from django.db.models import F
+
+    promo_q = active_promotion_q([p])
+    if promo_q is None:
+        return []
+    qs = Product.objects.filter(is_active=True).filter(
+        variants__is_active=True, variants__stock_qty__gt=F("variants__reserved_qty")
+    )
+    if promo_q != Q():
+        qs = qs.filter(promo_q)
+    return list(
+        qs.distinct().order_by("-created_at").prefetch_related(
+            Prefetch("images", queryset=ProductImage.objects.order_by("sort", "id")), "variants__color"
+        )[:limit]
+    )
 
 
 def promo_badges(products):
@@ -76,6 +205,37 @@ def promo_badges(products):
             or (p["scope"] == "product" and pr.id in p["scope_ids"])
         ]
     return out
+
+
+class SearchView(APIView):
+    """بحث موحّد في الكوليكشنات والمنتجات لـ SearchBox الفوري وصفحة البحث."""
+
+    def get(self, request):
+        q = (request.query_params.get("q") or "").strip()
+        try:
+            page_size = min(24, max(1, int(request.query_params.get("page_size", 8))))
+        except ValueError:
+            page_size = 8
+        colls = list(search_collections(q)[:6])
+        coll_data = [
+            {**CollectionSerializer(c, context={"request": request}).data, "product_count": c.product_count}
+            for c in colls
+        ]
+        if q:
+            pqs = filtered_products({"q": q}).prefetch_related(
+                Prefetch("images", queryset=ProductImage.objects.order_by("sort", "id")), "variants__color"
+            )
+            count = pqs.count()
+            prods = list(pqs[:page_size])
+        else:
+            count, prods = 0, []
+        ctx = {"badges": promo_badges(prods), "request": request}
+        return Response({
+            "query": q,
+            "collections": coll_data,
+            "products": ProductListSerializer(prods, many=True, context=ctx).data,
+            "count": count,
+        })
 
 
 class ProductList(generics.ListAPIView):
@@ -165,13 +325,56 @@ class CollectionDetail(APIView):
         return Response({**CollectionSerializer(c, context={"request": request}).data, "active_promotions": promos})
 
 
-class BannerList(APIView):
-    """سلايدات الهيرو. منتجاتها بتتجاب أوتوماتيك حسب مصدر كل سلايد."""
+class PromotionList(APIView):
+    """العروض النشطة العامة (من غير كوبون) لعرضها في شريط الإعلانات والبانرات."""
 
     def get(self, request):
+        from apps.promotions.engine import active_promotions
+
+        data = []
+        for p in active_promotions():
+            text = promo_text({
+                "type": p.type, "value": p.value, "bundle_qty": p.bundle_qty,
+                "bundle_pay": p.bundle_pay, "name": p.name,
+            })
+            href, scope_label, _ = promotion_target(p)
+            data.append({
+                "id": p.id, "name": p.name, "type": p.type, "value": str(p.value),
+                "end_at": p.end_at.isoformat(), "text": text, "href": href, "scope_label": scope_label,
+            })
+        return Response(data)
+
+
+class BannerList(APIView):
+    """سلايدات الهيرو: العروض النشطة أوتوماتيك + السلايدات اليدوية."""
+
+    def get(self, request):
+        from apps.promotions.engine import active_promotions
+
         from .services.banners import banner_products, live_banners
 
         data = []
+        for p in active_promotions():
+            prods = promotion_banner_products(p)
+            if not prods:
+                continue  # عرض من غير منتجات متاحة مبيظهرش كبانر
+            text = promo_text({
+                "type": p.type, "value": p.value, "bundle_qty": p.bundle_qty,
+                "bundle_pay": p.bundle_pay, "name": p.name,
+            })
+            href, scope_label, img = promotion_target(p)
+            parts = []
+            if text and text != p.name:
+                parts.append(text)
+            if scope_label:
+                parts.append(f"على {scope_label}")
+            ctx = {"badges": promo_badges(prods), "request": request}
+            data.append({
+                "id": -p.id, "title": p.name, "subtitle": " · ".join(parts),
+                "cta_text": "تسوّق العرض", "cta_link": href,
+                "image": absolutize(img, request), "autoplay_seconds": 5,
+                "products": ProductListSerializer(prods, many=True, context=ctx).data,
+            })
         for b in live_banners():
             prods = banner_products(b)
             if not prods and b.source != "manual":

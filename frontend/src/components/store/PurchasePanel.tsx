@@ -9,6 +9,7 @@ import { useCart } from "@/store/cart";
 import type { ProductDetail } from "@/types";
 import { useFlyToCart } from "./FlyToCart";
 import { SizeRows } from "./SizeGuideContent";
+import { WishlistButton } from "./WishlistButton";
 
 export function PurchasePanel({ product: p, sizeRows }: { product: ProductDetail; sizeRows: Facets["sizes"] }) {
   const add = useCart((s) => s.add);
@@ -87,7 +88,7 @@ export function PurchasePanel({ product: p, sizeRows }: { product: ProductDetail
       <div>
         <Price base={p.base_price} sale={p.sale_price} size="lg" />
         {p.badges?.length > 0 && (
-          <div className="mt-3 space-y-2 bg-yellow-50 p-3 text-sm">
+          <div className="mt-3 space-y-2 rounded-xl bg-yellow-50 p-3.5 text-sm ring-1 ring-inset ring-yellow-300/60">
             <div className="flex flex-wrap gap-1.5">{p.badges.map((b) => <Badge key={b} tone="brand">{b}</Badge>)}</div>
             <p className="flex gap-2 text-ink-muted"><IconInfo size={16} className="mt-1 shrink-0" />العرض بيتطبق تلقائيًا في السلة، والسعر النهائي بيظهر قبل ما تأكد الطلب.</p>
           </div>
@@ -120,7 +121,16 @@ export function PurchasePanel({ product: p, sizeRows }: { product: ProductDetail
         <QuantityStepper value={qty} onChange={setQty} max={max} />
       </div>
 
-      <div ref={mainBtn}><AddButton /></div>
+      <div ref={mainBtn} className="flex items-stretch gap-2.5">
+        <div className="min-w-0 flex-1"><AddButton /></div>
+        <WishlistButton
+          variant="button"
+          product={{
+            id: p.id, slug: p.slug, name_ar: p.name_ar, base_price: p.base_price,
+            sale_price: p.sale_price, cover: p.images[0] ?? null, badges: p.badges,
+          }}
+        />
+      </div>
 
       <ul className="space-y-2.5 rounded-md border border-line p-4 text-sm">
         <li className="flex gap-2.5"><IconTruck size={20} className="shrink-0 text-navy-600" /><span>التوصيل لكل المحافظات، والسعر بيظهر في السلة حسب المحافظة. <Link href="/shipping" className="font-bold text-navy-600 underline">أسعار الشحن</Link></span></li>
@@ -130,11 +140,11 @@ export function PurchasePanel({ product: p, sizeRows }: { product: ProductDetail
       {/* شريط الإضافة اللاصق على الموبايل */}
       <AnimatePresence>
         {stickyOn && (
-          <motion.div className="safe-bottom fixed inset-x-0 bottom-0 z-tabbar border-t border-line bg-white/95 p-3 backdrop-blur md:hidden"
+          <motion.div className="safe-bottom surface-glass fixed inset-x-0 bottom-0 z-tabbar border-t border-line p-3 shadow-[0_-8px_24px_-14px_rgb(35_36_56/0.2)] md:hidden"
             initial={{ y: "100%" }} animate={{ y: 0 }} exit={{ y: "100%" }} transition={{ duration: dur.base, ease: ease.out }}>
             <div className="flex items-center gap-3">
               <div className="min-w-0 shrink-0"><Price base={p.base_price} sale={p.sale_price} size="sm" showBadge={false} /></div>
-              <AddButton className="!h-12" />
+              <div className="min-w-0 flex-1"><AddButton className="!h-12 !text-base" /></div>
             </div>
           </motion.div>
         )}

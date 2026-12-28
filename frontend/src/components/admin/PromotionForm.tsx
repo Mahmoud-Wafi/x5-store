@@ -18,6 +18,19 @@ const clean = (f: any) => {
   return o;
 };
 
+const makePromoSlug = (name: string) => {
+  const suffix = Date.now().toString(36);
+  const maxBase = Math.max(0, 50 - suffix.length - 1);
+  const base = (name || "")
+    .trim()
+    .replace(new RegExp("[^\\p{L}\\p{N}\\s_-]+", "gu"), "")
+    .replace(/[\s_-]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, maxBase)
+    .replace(/-+$/, "");
+  return `${base || "promo"}-${suffix}`;
+};
+
 export function PromotionForm({ id }: { id?: string }) {
   const router = useRouter();
   const colls = useAdminData<any[]>("/admin/api/collections/");
@@ -41,7 +54,7 @@ export function PromotionForm({ id }: { id?: string }) {
   async function save() {
     setErr("");
     const body = clean(f);
-    if (!body.slug) body.slug = (f.name || "promo").trim().replace(/\s+/g, "-") + "-" + Date.now().toString(36);
+    if (!body.slug) body.slug = makePromoSlug(f.name);
     try {
       if (id) await send(`/admin/api/promotions/${id}/`, "PATCH", body); else await send("/admin/api/promotions/", "POST", body);
       router.push("/admin/promotions");
@@ -59,20 +72,20 @@ export function PromotionForm({ id }: { id?: string }) {
         <Field label="النوع"><select className={inp} value={f.type} onChange={set("type")}>{TYPES.map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></Field>
         {(f.type === "percentage" || f.type === "fixed_amount") && <Field label={f.type === "percentage" ? "النسبة %" : "المبلغ (ج.م)"}><input className={inp} type="number" value={f.value} onChange={set("value")} /></Field>}
         {f.type === "bundle" && (
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             <Field label="العميل بياخد كام قطعة"><input className={inp} type="number" value={f.bundle_qty} onChange={set("bundle_qty")} /></Field>
             <Field label="بيدفع تمن كام"><input className={inp} type="number" value={f.bundle_pay} onChange={set("bundle_pay")} /></Field>
-            {f.bundle_qty && f.bundle_pay && <p className="col-span-2 text-sm text-ink-muted">{f.bundle_qty} قطع بسعر {f.bundle_pay} (بيدفع أعلى {f.bundle_pay} والباقي ببلاش)</p>}
+            {f.bundle_qty && f.bundle_pay && <p className="text-sm text-ink-muted sm:col-span-2">{f.bundle_qty} قطع بسعر {f.bundle_pay} (بيدفع أعلى {f.bundle_pay} والباقي ببلاش)</p>}
           </div>)}
         {f.type === "buy_x_get_y" && (
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             <Field label="اشتري (X)"><input className={inp} type="number" value={f.buy_qty} onChange={set("buy_qty")} /></Field>
             <Field label="وخد (Y) ببلاش"><input className={inp} type="number" value={f.get_qty} onChange={set("get_qty")} /></Field>
           </div>)}
         <Field label="النطاق"><select className={inp} value={f.scope} onChange={(e) => setF({ ...f, scope: e.target.value, scope_ids: [] })}>{SCOPES.map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></Field>
         {f.scope === "collection" && <div className="flex flex-wrap gap-2">{colls.data?.map((c) => <label key={c.id} className="flex items-center gap-1 rounded border px-2 py-1 text-sm"><input type="checkbox" checked={ids.includes(c.id)} onChange={() => toggle(c.id)} />{c.name_ar}</label>)}</div>}
         {f.scope === "product" && <div className="flex max-h-40 flex-wrap gap-2 overflow-y-auto">{prods.data?.results.map((p: any) => <label key={p.id} className="flex items-center gap-1 rounded border px-2 py-1 text-sm"><input type="checkbox" checked={ids.includes(p.id)} onChange={() => toggle(p.id)} />{p.name_ar}</label>)}</div>}
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           <Field label="من"><input className={inp} type="datetime-local" value={f.start_at} onChange={set("start_at")} /></Field>
           <Field label="إلى"><input className={inp} type="datetime-local" value={f.end_at} onChange={set("end_at")} /></Field>
           <Field label="أقل مبلغ للسلة"><input className={inp} type="number" value={f.min_subtotal} onChange={set("min_subtotal")} /></Field>

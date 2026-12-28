@@ -12,13 +12,18 @@ export function Section({ children, className, title, subtitle, action, tone = "
   children: ReactNode; className?: string; title?: string; subtitle?: string; action?: ReactNode; tone?: "plain" | "muted" | "navy"; id?: string;
 }) {
   return (
-    <section id={id} className={cn("py-section", tone === "muted" && "bg-surface-muted", tone === "navy" && "on-dark bg-navy-600 text-white", className)}>
+    <section id={id} className={cn("py-section", tone === "muted" && "bg-surface-muted border-y border-line/70", tone === "navy" && "on-dark bg-navy-900 text-white", className)}>
       <Container>
         {(title || action) && (
-          <header className="mb-6 flex items-end justify-between gap-4 md:mb-8">
-            <div>
-              {title && <h2 className={cn("text-xl md:text-2xl", tone === "navy" && "!text-white")}>{title}</h2>}
-              {subtitle && <p className={cn("mt-1 text-ink-muted", tone === "navy" && "!text-navy-100")}>{subtitle}</p>}
+          <header className="mb-7 flex flex-wrap items-end justify-between gap-4 md:mb-9">
+            <div className="min-w-0">
+              {title && (
+                <div className="flex items-center gap-2.5">
+                  <span aria-hidden className={cn("h-6 w-1 rounded-full", tone === "navy" ? "bg-yellow-400" : "bg-yellow-400")} />
+                  <h2 className={cn("font-display text-2xl font-black md:text-3xl", tone === "navy" && "!text-white")}>{title}</h2>
+                </div>
+              )}
+              {subtitle && <p className={cn("mt-1.5 ps-3.5 text-sm text-ink-muted md:text-base", tone === "navy" && "!text-navy-100")}>{subtitle}</p>}
             </div>
             {action}
           </header>

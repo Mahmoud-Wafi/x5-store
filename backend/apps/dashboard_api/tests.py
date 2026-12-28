@@ -72,6 +72,26 @@ class AdminAPITests(APITestCase):
         self.assertEqual(Decimal(str(r.json()["products"][0]["new_price"])), Decimal("300"))
         self.assertIn("70%", r.json()["headline"])
 
+    def test_promotion_auto_slug_strips_symbols(self):
+        self.client.force_login(self.admin)
+        now = timezone.now()
+        payload = {
+            "name": "خصم الشتاء 70 %",
+            "slug": "",
+            "type": "percentage",
+            "value": "70",
+            "scope": "store",
+            "start_at": now.isoformat(),
+            "end_at": (now + timedelta(days=3)).isoformat(),
+        }
+        r1 = self.client.post("/admin/api/promotions/", payload, format="json")
+        self.assertEqual(r1.status_code, 201, r1.content)
+        self.assertEqual(r1.json()["slug"], "خصم-الشتاء-70")
+        payload_no_slug = {k: v for k, v in payload.items() if k != "slug"}
+        r2 = self.client.post("/admin/api/promotions/", payload_no_slug, format="json")
+        self.assertEqual(r2.status_code, 201, r2.content)
+        self.assertEqual(r2.json()["slug"], "خصم-الشتاء-70-2")
+
     def test_csv_import(self):
         self.client.force_login(self.admin)
         csv_text = "name,collection,color,size,stock,price\nتيشيرت,الصيف,أسود,M,4,300\nتيشيرت,الصيف,أسود,M,7,300\n"
@@ -97,6 +117,47 @@ class AdminAPITests(APITestCase):
         make_variant(500, "p1", self.color, self.size)
         Banner.objects.create(title="قديم", source="new", end_at=timezone.now() - timedelta(hours=1))
         self.assertEqual(self.client.get("/api/banners").json(), [])
+
+    def test_active_promotion_appears_in_public_api_banners_and_on_sale(self):
+        from apps.promotions.models import Promotion
+
+        v = make_variant(500, "winter-jacket", self.color, self.size, stock_qty=4)
+        other_coll = Collection.objects.create(slug="summer", name_ar="الصيف")
+        Product.objects.create(slug="summer-tee", name_ar="تيشيرت", collection=other_coll, base_price=Decimal("200"))
+        now = timezone.now()
+        p = Promotion.objects.create(
+            name="خصم الشتاء 70 %", slug="winter-70", type="percentage", value=Decimal("70"),
+            scope="collection", scope_ids=[v.product.collection_id],
+            start_at=now - timedelta(hours=1), end_at=now + timedelta(days=2),
+        )
+        # كوبون / منتهي لا يظهران
+        Promotion.objects.create(
+            name="سري", slug="secret", type="percentage", value=Decimal("10"), coupon_code="VIP10",
+            start_at=now - timedelta(hours=1), end_at=now + timedelta(days=2),
+        )
+        Promotion.objects.create(
+            name="منتهي", slug="old", type="percentage", value=Decimal("10"),
+            start_at=now - timedelta(days=5), end_at=now - timedelta(days=1),
+        )
+        promos = self.client.get("/api/promotions").json()
+        self.assertEqual([x["id"] for x in promos], [p.id])
+        self.assertEqual(promos[0]["text"], "-70%")
+        self.assertEqual(promos[0]["href"], f"/collections/{v.product.collection.slug}")
+
+        banners = self.client.get("/api/banners").json()
+        self.assertEqual(len(banners), 1)
+        self.assertEqual(banners[0]["title"], "خصم الشتاء 70 %")
+        self.assertEqual(banners[0]["cta_link"], f"/collections/{v.product.collection.slug}")
+        self.assertEqual([x["slug"] for x in banners[0]["products"]], ["winter-jacket"])
+
+        on_sale = self.client.get("/api/products?on_sale=1").json()["results"]
+        self.assertEqual([x["slug"] for x in on_sale], ["winter-jacket"])
+
+        # بانر يدوي بمصدر "sale" بيسحب المنتجات المشمولة في العرض برضه
+        b = Banner.objects.create(title="بانر خصم", source="sale", sort=1)
+        banners_with_manual = self.client.get("/api/banners").json()
+        manual_slide = next(x for x in banners_with_manual if x["id"] == b.id)
+        self.assertEqual([x["slug"] for x in manual_slide["products"]], ["winter-jacket"])
 
     def test_reports(self):
         self.client.force_login(self.admin)

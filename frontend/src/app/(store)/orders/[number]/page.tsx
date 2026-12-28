@@ -29,18 +29,25 @@ function Stepper({ o }: { o: Order }) {
   const cur = Math.max(0, STEPS.findIndex((s) => s.id === o.status));
   const at = (id: string) => o.timeline.find((t) => t.to === id)?.at;
   return (
-    <ol className="grid grid-cols-5 gap-1" aria-label="حالة الطلب">
+    <ol className="flex flex-col gap-4 sm:grid sm:grid-cols-5 sm:gap-1" aria-label="حالة الطلب">
       {STEPS.map((s, i) => {
         const done = i < cur, now = i === cur;
         return (
-          <li key={s.id} aria-current={now ? "step" : undefined} className="relative flex flex-col items-center text-center">
-            {i > 0 && <span aria-hidden className={cn("absolute end-1/2 top-4 h-0.5 w-full", i <= cur ? "bg-navy-600" : "bg-neutral-200")} />}
-            <span className={cn("relative z-10 grid h-8 w-8 place-items-center rounded-full border-2 text-xs font-bold transition-colors duration-base",
-              done ? "border-navy-600 bg-navy-600 text-white" : now ? "border-yellow-400 bg-yellow-400 text-navy-600" : "border-neutral-300 bg-white text-neutral-400")}>
+          <li key={s.id} aria-current={now ? "step" : undefined} className="relative flex items-center gap-3 sm:flex-col sm:gap-0 sm:text-center">
+            {i > 0 && (
+              <>
+                <span aria-hidden className={cn("absolute -top-4 start-[0.95rem] h-4 w-0.5 sm:hidden", i <= cur ? "bg-navy-600" : "bg-neutral-200")} />
+                <span aria-hidden className={cn("absolute end-1/2 top-4 hidden h-0.5 w-full sm:block", i <= cur ? "bg-navy-600" : "bg-neutral-200")} />
+              </>
+            )}
+            <span className={cn("relative z-10 grid h-8 w-8 shrink-0 place-items-center rounded-full border-2 text-xs font-bold transition-colors duration-base",
+              done ? "border-navy-600 bg-navy-600 text-white" : now ? "border-yellow-400 bg-yellow-400 text-navy-900" : "border-neutral-300 bg-white text-neutral-400")}>
               {done ? <IconCheck size={16} /> : <span className="num">{i + 1}</span>}
             </span>
-            <span className={cn("mt-2 text-[11px] font-bold leading-tight sm:text-sm", now || done ? "text-ink" : "text-neutral-400")}>{s.label}</span>
-            {at(s.id) && <span className="num mt-0.5 hidden text-caption text-ink-muted sm:block">{dateTimeAr(at(s.id)!)}</span>}
+            <div className="min-w-0 sm:mt-2">
+              <span className={cn("block text-sm font-bold leading-tight", now || done ? "text-ink" : "text-neutral-400")}>{s.label}</span>
+              {at(s.id) && <span className="num mt-0.5 block text-caption text-ink-muted">{dateTimeAr(at(s.id)!)}</span>}
+            </div>
           </li>
         );
       })}
@@ -124,8 +131,8 @@ export default function OrderPage({ params }: { params: { number: string } }) {
         </div>
         <div className="mb-8 rounded-lg border border-line bg-surface p-5"><Stepper o={o} /></div>
 
-        <div className="grid gap-6 md:grid-cols-[1fr_20rem]">
-          <div className="space-y-6">
+        <div className="grid gap-6 lg:grid-cols-[1fr_21rem]">
+          <div className="min-w-0 space-y-6">
             {needsProof && <ProofUpload o={o} onDone={load} />}
             <section className="rounded-lg border border-line bg-surface p-5">
               <h2 className="mb-3 text-xl">المنتجات</h2>

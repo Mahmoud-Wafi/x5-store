@@ -1,12 +1,10 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { Button, ColorSwatch, IconButton, Sheet, SizePicker, useToast } from "@/components/ui";
+import { Button, ColorSwatch, IconButton, IconCart, Sheet, SizePicker, useToast } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useCart } from "@/store/cart";
 import type { ProductDetail, ProductListItem } from "@/types";
-
-const PlusIcon = () => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden><path d="M12 5v14M5 12h14" /></svg>;
 
 /** إضافة سريعة من الكارت: Sheet لاختيار اللون والمقاس. السعر والمخزون من الـAPI، مفيش حساب هنا. */
 export function QuickAdd({ p }: { p: ProductListItem }) {
@@ -49,8 +47,8 @@ export function QuickAdd({ p }: { p: ProductListItem }) {
   return (
     <>
       <IconButton aria-label={`إضافة سريعة: ${p.name_ar}`} onClick={() => setOpen(true)}
-        className="absolute bottom-2 end-2 !bg-white text-navy-900 hover:!bg-neutral-100 md:opacity-0 md:transition-opacity md:duration-fast md:group-hover/card:opacity-100 md:focus-visible:opacity-100">
-        <PlusIcon />
+        className="surface-glass absolute bottom-2.5 end-2.5 h-10 w-10 rounded-full text-navy-900 shadow-sm ring-1 ring-inset ring-black/5 transition-all duration-fast hover:!bg-yellow-400 hover:text-navy-900 md:translate-y-1 md:opacity-0 md:group-hover/card:translate-y-0 md:group-hover/card:opacity-100 md:focus-visible:translate-y-0 md:focus-visible:opacity-100">
+        <IconCart size={18} />
       </IconButton>
       <Sheet open={open} onClose={() => setOpen(false)} title={p.name_ar}>
         {err && <p role="alert" className="text-sm text-danger-fg">مقدرناش نحمّل المقاسات. <button className="underline" onClick={() => { setErr(false); setD(null); }}>حاول تاني</button></p>}

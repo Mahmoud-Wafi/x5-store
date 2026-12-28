@@ -23,11 +23,11 @@ export function Listing({ data, facets, searchParams, basePath }: {
   return (
     <Container className="py-8 md:py-12">
       <QuickChips facets={facets} searchParams={searchParams} basePath={basePath} />
-      <div className="mb-6 flex items-center justify-between gap-3">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <p className="num text-sm text-ink-muted" aria-live="polite">{data.count} منتج</p>
-        <div className="flex items-center gap-2"><SortSelect /><FilterButton facets={facets} /></div>
+        <div className="flex w-full items-center justify-between gap-2 sm:w-auto sm:justify-end"><SortSelect /><FilterButton facets={facets} /></div>
       </div>
-      <div className="md:grid md:grid-cols-[15rem_1fr] md:gap-10">
+      <div className="lg:grid lg:grid-cols-[16rem_1fr] lg:gap-10">
         <FilterSidebar facets={facets} />
         <div className="min-w-0">
           {data.results.length ? (

@@ -4,9 +4,9 @@ import { cn } from "@/lib/cn";
 import { IconChevronDown } from "./icons";
 
 const control =
-  "w-full rounded-md border bg-surface px-3.5 text-base text-ink placeholder:text-neutral-400 transition-[border-color,box-shadow] duration-fast " +
-  "disabled:bg-neutral-100 disabled:text-neutral-500";
-const border = (invalid?: boolean) => (invalid ? "border-danger" : "border-line-strong hover:border-neutral-400 focus:border-navy-600");
+  "w-full rounded-md border bg-surface px-3.5 text-base text-ink shadow-xs placeholder:text-neutral-400 transition-[border-color,box-shadow,background-color] duration-fast " +
+  "disabled:bg-neutral-100 disabled:text-neutral-500 disabled:shadow-none";
+const border = (invalid?: boolean) => (invalid ? "border-danger bg-danger-bg/20" : "border-line-strong hover:border-navy-400 focus:border-navy-900");
 
 export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement> & { invalid?: boolean }>(
   function Input({ invalid, className, ...p }, ref) {

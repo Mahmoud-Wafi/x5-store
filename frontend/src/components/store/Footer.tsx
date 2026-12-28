@@ -6,22 +6,25 @@ import { waLink } from "@/lib/data";
 import type { Collection } from "@/types";
 
 export function Footer({ collections }: { collections: Collection[] }) {
-  const h = "mb-3 text-base font-medium text-white";
-  const a = "py-1.5 text-sm text-navy-100 hover:text-white hover:underline flex min-h-11 items-center";
+  const h = "mb-4 font-display text-sm font-bold text-yellow-400";
+  const a = "flex min-h-10 items-center py-1 text-sm text-navy-100 transition-colors hover:text-white";
   return (
-    <footer className="on-dark mt-section border-t border-white/10 bg-navy-900 pb-24 pt-14 text-white md:pb-10">
-      <Container>
+    <footer className="on-dark relative mt-section overflow-hidden bg-navy-900 pb-24 pt-16 text-white md:pb-12">
+      <div aria-hidden className="absolute inset-x-0 top-0 h-1 bg-gradient-to-l from-yellow-400 via-yellow-300 to-navy-600" />
+      <div aria-hidden className="hero-grid-pattern pointer-events-none absolute inset-0 opacity-40" />
+      <Container className="relative">
         <div className="grid gap-10 md:grid-cols-4">
-          <div>
+          <div className="md:pe-4">
             <Logo className="h-9 text-white" />
-            <p className="mt-3 max-w-xs text-sm text-navy-100">ملابس بتقدر تلبسها كل يوم. توصيل لكل محافظات مصر والدفع عند الاستلام.</p>
-            <p className="mt-2 max-w-xs text-sm text-navy-100">{FULL_ADDRESS} · <span dir="ltr" className="inline-block">{BRAND.phoneLocal}</span></p>
-            <a href={waLink("أهلاً X5، عندي استفسار")} target="_blank" rel="noopener" className="mt-4 inline-flex h-11 items-center gap-2 rounded-xs bg-yellow-400 px-4 text-sm font-medium text-navy-900 hover:bg-yellow-300">
+            <p className="mt-3 max-w-xs text-sm leading-relaxed text-navy-100">ملابس بتقدر تلبسها كل يوم. توصيل لكل محافظات مصر والدفع عند الاستلام.</p>
+            <p className="mt-2.5 max-w-xs text-caption text-navy-200">{FULL_ADDRESS} · <span dir="ltr" className="inline-block">{BRAND.phoneLocal}</span></p>
+            <a href={waLink("أهلاً X5، عندي استفسار")} target="_blank" rel="noopener" className="mt-5 inline-flex h-11 items-center gap-2 rounded-full bg-yellow-400 px-5 text-sm font-bold text-navy-900 shadow-sm transition-all hover:bg-yellow-300 hover:shadow-md">
               <IconWhatsapp size={18} /> كلمنا على واتساب
             </a>
           </div>
           <nav aria-label="الأقسام"><h3 className={h}>تسوّق</h3>
             {collections.map((c) => <Link key={c.id} href={`/collections/${c.slug}`} className={a}>{c.name_ar}</Link>)}
+            <Link href="/search?on_sale=1" className={a}>عروض وتخفيضات</Link>
           </nav>
           <nav aria-label="مساعدة"><h3 className={h}>مساعدة</h3>
             <Link href="/shipping" className={a}>الشحن والتوصيل</Link>
@@ -30,11 +33,20 @@ export function Footer({ collections }: { collections: Collection[] }) {
             <Link href="/about" className={a}>من نحن</Link>
             <Link href="/contact" className={a}>تواصل معنا</Link>
           </nav>
-          <div><h3 className={h}>الدفع</h3>
-            <p className="text-sm text-navy-100">الدفع عند الاستلام، إنستا باي، أو فودافون كاش. أول طلب بعربون بسيط لتأكيد الحجز.</p>
+          <div>
+            <h3 className={h}>طرق الدفع</h3>
+            <p className="text-sm leading-relaxed text-navy-100">أول طلب بعربون بسيط لتأكيد الحجز، والباقي عند الاستلام.</p>
+            <div className="mt-4 flex flex-wrap gap-2">
+              {["الدفع عند الاستلام", "إنستا باي", "فودافون كاش"].map((m) => (
+                <span key={m} className="rounded-full bg-white/10 px-3 py-1 text-caption font-medium text-white ring-1 ring-inset ring-white/15">{m}</span>
+              ))}
+            </div>
           </div>
         </div>
-        <p className="num mt-10 border-t border-white/15 pt-5 text-caption text-navy-200">© {new Date().getFullYear()} X5. جميع الحقوق محفوظة.</p>
+        <div className="mt-12 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-6 text-caption text-navy-200">
+          <p className="num">© {new Date().getFullYear()} X5. جميع الحقوق محفوظة.</p>
+          <p>صُنع بعناية لتجربة تسوق أسهل</p>
+        </div>
       </Container>
     </footer>
   );

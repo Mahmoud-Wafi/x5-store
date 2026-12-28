@@ -70,17 +70,18 @@ export function Sheet({ open, onClose, title, children, footer, side = "end", cl
           <motion.div ref={panel} role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1}
             initial={initial} animate={{ x: 0, y: 0 }} exit={initial} transition={spring}
             className={cn(
-              "absolute flex flex-col bg-surface shadow-md outline-none",
-              "inset-x-0 bottom-0 max-h-[88dvh] rounded-t-lg",
-              "md:inset-x-auto md:inset-y-0 md:bottom-auto md:max-h-none md:w-[26rem] md:rounded-none",
+              "absolute flex flex-col bg-surface shadow-lift outline-none",
+              "inset-x-0 bottom-0 max-h-[88dvh] rounded-t-2xl",
+              "md:inset-x-auto md:inset-y-0 md:bottom-auto md:max-h-none md:w-[27rem] md:rounded-none",
               sideCls, className,
             )}>
-            <header className="flex items-center justify-between gap-3 border-b border-line px-5 py-3">
-              <h2 id={titleId} className="text-lg">{title}</h2>
-              <IconButton aria-label="إغلاق" size="sm" onClick={onClose}><IconClose size={20} /></IconButton>
+            <div aria-hidden className="mx-auto mt-2.5 h-1 w-10 rounded-full bg-neutral-200 md:hidden" />
+            <header className="flex items-center justify-between gap-3 border-b border-line px-5 py-3.5">
+              <h2 id={titleId} className="font-display text-lg font-bold">{title}</h2>
+              <IconButton aria-label="إغلاق" size="sm" onClick={onClose} className="rounded-full"><IconClose size={20} /></IconButton>
             </header>
-            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-4">{children}</div>
-            {footer && <footer className="safe-bottom border-t border-line bg-surface px-5 py-3">{footer}</footer>}
+            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-5">{children}</div>
+            {footer && <footer className="safe-bottom border-t border-line bg-surface-muted/60 px-5 py-3.5">{footer}</footer>}
           </motion.div>
         </div>
       )}

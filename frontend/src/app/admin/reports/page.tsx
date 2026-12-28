@@ -14,7 +14,7 @@ export default function Reports() {
       <Title right={<select value={days} onChange={(e) => setDays(Number(e.target.value))} className={inp + " w-32"}>{[7, 30, 90].map((n) => <option key={n} value={n}>آخر {n} يوم</option>)}</select>}>التقارير</Title>
       <Err msg={r.error} />
       {d && (<>
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
           {[["الأوردرات", d.orders], ["المبيعات", egp(d.revenue)], ["الخصومات", egp(d.discounts)], ["مدفوعات معلّقة", d.pending_payments], ["مخزون منخفض", d.low_stock]].map(([t, v]) => (
             <div key={String(t)} className="rounded-xs border border-line bg-surface p-4"><div className="text-xs text-ink-muted">{t}</div><div className="mt-1 text-2xl font-bold">{v}</div></div>))}
         </div>

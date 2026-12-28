@@ -4,20 +4,27 @@ import { Button, Dialog, Input, Textarea } from "@/components/ui";
 import { cn } from "@/lib/cn";
 
 export const Title = ({ children, right }: { children: ReactNode; right?: ReactNode }) => (
-  <div className="mb-4 flex flex-wrap items-center justify-between gap-3"><h1 className="text-2xl font-bold">{children}</h1>{right}</div>
+  <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
+    <h1 className="font-display text-2xl font-black text-navy-900">{children}</h1>
+    {right}
+  </div>
 );
 export const Field = ({ label, children }: { label: string; children: ReactNode }) => (
-  <label className="block text-sm"><span className="mb-1 block font-medium text-ink-muted">{label}</span>{children}</label>
+  <label className="block text-sm"><span className="mb-1.5 block font-semibold text-ink-muted">{label}</span>{children}</label>
 );
-export const inp = "h-11 w-full rounded-xs border border-line-strong bg-surface px-3 text-base hover:border-neutral-500 focus:border-navy-900";
+export const inp = "h-11 w-full rounded-md border border-line-strong bg-surface px-3.5 text-base shadow-xs transition-[border-color,box-shadow] hover:border-navy-400 focus:border-navy-900";
 export const Btn = ({ kind = "primary", className, ...p }: any) => (
-  <button {...p} className={cn("inline-flex min-h-11 items-center justify-center rounded-xs px-4 py-2 text-sm font-medium transition-colors disabled:opacity-50",
-    kind === "primary" && "bg-navy-900 text-white hover:bg-navy-600", kind === "danger" && "bg-danger text-white hover:brightness-95",
-    (kind === "ghost" || kind === "secondary") && "border border-navy-900 text-navy-900 hover:bg-neutral-100", className)} />
+  <button {...p} className={cn("inline-flex min-h-11 items-center justify-center rounded-md px-4 py-2 text-sm font-semibold transition-all duration-fast active:scale-[0.98] disabled:opacity-50",
+    kind === "primary" && "bg-navy-900 text-white shadow-xs hover:bg-navy-700", kind === "danger" && "bg-danger text-white shadow-xs hover:brightness-95",
+    (kind === "ghost" || kind === "secondary") && "border border-line-strong bg-surface text-navy-900 hover:border-navy-900 hover:bg-neutral-50", className)} />
 );
-export const Err = ({ msg }: { msg?: string }) => (msg ? <p role="alert" className="rounded-xs bg-danger-bg p-3 text-sm text-danger-fg">{msg}</p> : null);
+export const Err = ({ msg }: { msg?: string }) => (msg ? <p role="alert" className="rounded-md border border-danger/25 bg-danger-bg px-3.5 py-2.5 text-sm font-medium text-danger-fg">{msg}</p> : null);
 export const Badge = ({ children, tone = "gray" }: { children: ReactNode; tone?: string }) => (
-  <span className={cn("inline-block rounded-xs px-2 py-0.5 text-xs font-bold", tone === "green" && "bg-success-bg text-success-fg", tone === "red" && "bg-danger-bg text-danger-fg", tone === "yellow" && "bg-yellow-100 text-warning-fg", tone === "gray" && "bg-neutral-100 text-neutral-700")}>{children}</span>
+  <span className={cn("inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold ring-1 ring-inset",
+    tone === "green" && "bg-success-bg text-success-fg ring-success/20",
+    tone === "red" && "bg-danger-bg text-danger-fg ring-danger/20",
+    tone === "yellow" && "bg-yellow-100 text-warning-fg ring-yellow-400/40",
+    tone === "gray" && "bg-neutral-100 text-neutral-700 ring-neutral-200")}>{children}</span>
 );
 export const toLocalInput = (iso?: string | null) => (iso ? new Date(new Date(iso).getTime() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16) : "");
 export const fromLocalInput = (v: string) => (v ? new Date(v).toISOString() : null);
@@ -32,28 +39,28 @@ export function ResponsiveTable<T>({ columns, rows, rowKey, onRowClick, selected
   columns: Column<T>[]; rows: T[] | null | undefined; rowKey: (r: T) => string | number; onRowClick?: (r: T) => void; selectedKey?: string | number | null;
   actions?: (r: T) => ReactNode; empty?: string;
 }) {
-  if (!rows) return <div className="skeleton h-40 rounded-xs" aria-busy />;
-  if (!rows.length) return <p className="rounded-xs border border-dashed border-line-strong p-6 text-center text-ink-muted">{empty ?? "مفيش بيانات"}</p>;
+  if (!rows) return <div className="skeleton h-40 rounded-xl" aria-busy />;
+  if (!rows.length) return <p className="rounded-xl border border-dashed border-line-strong bg-surface-muted/60 p-8 text-center text-ink-muted">{empty ?? "مفيش بيانات"}</p>;
   const cell = (c: Column<T>, r: T) => (c.render ? c.render(r) : (r as any)[c.key]);
   return (
     <>
-      <div className="hidden overflow-x-auto md:block">
+      <div className="hidden overflow-x-auto rounded-xl border border-line bg-surface shadow-xs md:block">
         <table className="w-full text-sm">
-          <thead><tr className="text-start text-ink-muted border-b border-line-strong">{columns.map((c) => <th key={c.key} scope="col" className="px-2 py-2 text-start font-medium">{c.label}</th>)}{actions && <th />}</tr></thead>
+          <thead className="bg-surface-muted"><tr className="border-b border-line text-start text-ink-muted">{columns.map((c) => <th key={c.key} scope="col" className="px-4 py-3 text-start text-xs font-bold uppercase">{c.label}</th>)}{actions && <th className="px-4 py-3" />}</tr></thead>
           <tbody>
             {rows.map((r) => (
               <tr key={rowKey(r)} onClick={onRowClick && (() => onRowClick(r))} tabIndex={onRowClick ? 0 : undefined}
                 onKeyDown={onRowClick && ((e) => e.key === "Enter" && onRowClick(r))}
-                className={cn("border-t border-line", onRowClick && "cursor-pointer hover:bg-neutral-50", selectedKey === rowKey(r) && "bg-yellow-50")}>
-                {columns.map((c) => <td key={c.key} className={cn("px-2 py-2.5", c.className)}>{cell(c, r)}</td>)}
-                {actions && <td className="whitespace-nowrap px-2 py-2.5 text-end" onClick={(e) => e.stopPropagation()}>{actions(r)}</td>}
+                className={cn("border-t border-line/80 transition-colors", onRowClick && "cursor-pointer hover:bg-surface-muted", selectedKey === rowKey(r) && "bg-yellow-50")}>
+                {columns.map((c) => <td key={c.key} className={cn("px-4 py-3", c.className)}>{cell(c, r)}</td>)}
+                {actions && <td className="whitespace-nowrap px-4 py-3 text-end" onClick={(e) => e.stopPropagation()}>{actions(r)}</td>}
               </tr>))}
           </tbody>
         </table>
       </div>
       <ul className="space-y-3 md:hidden">
         {rows.map((r) => (
-          <li key={rowKey(r)} className={cn("rounded-xs border border-line bg-surface p-3 text-sm", selectedKey === rowKey(r) && "border-navy-600 bg-yellow-50")}>
+          <li key={rowKey(r)} className={cn("rounded-xl border border-line bg-surface p-4 text-sm shadow-xs", selectedKey === rowKey(r) && "border-navy-600 bg-yellow-50")}>
             <div role={onRowClick ? "button" : undefined} tabIndex={onRowClick ? 0 : undefined} onClick={onRowClick && (() => onRowClick(r))} onKeyDown={onRowClick && ((e) => e.key === "Enter" && onRowClick(r))}>
               <dl className="space-y-1.5">
                 {columns.filter((c) => !c.hideOnCard).map((c) => (

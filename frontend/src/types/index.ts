@@ -37,5 +37,12 @@ export type Banner = {
   id: number; title: string; subtitle: string; cta_text: string; cta_link: string;
   image: string; autoplay_seconds: number; products: ProductListItem[];
 };
-export type ActivePromotion = { id: number; name: string; type: string; value: string; end_at: string; text: string };
+export type ActivePromotion = {
+  id: number; name: string; type: string; value: string; end_at: string; text: string;
+  href?: string; scope_label?: string;
+};
 export type CollectionDetail = Collection & { active_promotions: ActivePromotion[] };
+export type SearchCollection = Collection & { product_count: number };
+export type SearchResponse = {
+  query: string; collections: SearchCollection[]; products: ProductListItem[]; count: number;
+};

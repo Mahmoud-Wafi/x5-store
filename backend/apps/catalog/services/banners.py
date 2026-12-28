@@ -20,9 +20,18 @@ def banner_products(b: Banner, now=None):
     elif b.source == Banner.Source.COLLECTION and b.collection_id:
         qs = qs.filter(collection_id=b.collection_id).order_by("-created_at")
     elif b.source == Banner.Source.ON_SALE:
-        qs = qs.filter(sale_price__isnull=False).filter(
-            Q(sale_start__isnull=True) | Q(sale_start__lte=now), Q(sale_end__isnull=True) | Q(sale_end__gte=now)
-        ).order_by("-created_at")
+        from apps.catalog.views import active_promotion_q
+        from apps.promotions.engine import active_promotions
+
+        sale_q = Q(sale_price__isnull=False) & (
+            Q(sale_start__isnull=True) | Q(sale_start__lte=now)
+        ) & (Q(sale_end__isnull=True) | Q(sale_end__gte=now))
+        promo_q = active_promotion_q(active_promotions(now=now))
+        if promo_q is None:
+            qs = qs.filter(sale_q)
+        elif promo_q != Q():
+            qs = qs.filter(sale_q | promo_q)
+        qs = qs.order_by("-created_at")
     elif b.source == Banner.Source.BEST_SELLERS:
         qs = qs.annotate(sold=Sum("variants__movements__delta", filter=Q(variants__movements__reason="sold"))).order_by(F("sold").asc(nulls_last=True), "-created_at")
     else:

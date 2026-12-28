@@ -11,10 +11,10 @@ export function Price({ base, sale, size = "md", showBadge = true, className }: 
   const text = { sm: "text-sm", md: "text-base", lg: "text-2xl" }[size];
   return (
     <div className={cn("price flex flex-wrap items-baseline gap-x-2 gap-y-0.5", className)}>
-      <span className={cn("font-medium text-ink", pct > 0 && "text-danger", text)}>{egp(now)}</span>
+      <span className={cn("font-bold text-ink", pct > 0 && "text-danger-fg", text)}>{egp(now)}</span>
       {pct > 0 && (
         <>
-          <del className={cn("text-neutral-500", size === "lg" ? "text-base" : "text-caption")} aria-label={`السعر قبل الخصم ${egp(base)}`}>{egp(base)}</del>
+          <del className={cn("text-neutral-400 decoration-neutral-400/80", size === "lg" ? "text-base" : "text-caption")} aria-label={`السعر قبل الخصم ${egp(base)}`}>{egp(base)}</del>
           {showBadge && <Badge tone="brand" className="num">-{pct}%</Badge>}
         </>
       )}
