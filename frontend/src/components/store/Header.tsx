@@ -269,8 +269,8 @@ export function Header({ collections, promotions = [] }: { collections: Collecti
                           <span className="flex items-center gap-2"><IconCart size={16} /> السلة</span>
                           {cartCount > 0 && <span className="num rounded-full bg-yellow-100 px-2 py-0.5 text-[11px] font-bold text-navy-900">{cartCount}</span>}
                         </Link>
-                        <Link href="/login" role="menuitem" onClick={() => setAcctOpen(false)} className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium hover:bg-surface-muted">
-                          <IconUser size={16} /> حسابي
+                        <Link href="/account" role="menuitem" onClick={() => setAcctOpen(false)} className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium hover:bg-surface-muted">
+                          <IconUser size={16} /> حسابي وطلباتي
                         </Link>
                         <button
                           type="button"
@@ -316,6 +316,9 @@ export function Header({ collections, promotions = [] }: { collections: Collecti
                 </div>
                 <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-emerald-500 ring-4 ring-emerald-500/20" aria-hidden />
               </div>
+              <Link href="/account" onClick={() => setMenu(false)} className="flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-navy-900 text-sm font-bold text-white hover:bg-navy-700">
+                حسابي وطلباتي
+              </Link>
               <button
                 type="button"
                 onClick={async () => { await logout(); setMenu(false); }}

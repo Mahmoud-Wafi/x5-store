@@ -23,10 +23,10 @@ export function TabBar() {
     <nav aria-label="التنقل السريع" className="safe-bottom surface-glass fixed inset-x-0 bottom-0 z-tabbar border-t border-line/80 shadow-[0_-8px_30px_-16px_rgb(35_36_56/0.18)] md:hidden">
       <ul className="grid h-16 grid-cols-5 px-1">
         {tabs.map(({ href, label, Icon, cart, wish, account }) => {
-          const active = href === "/" ? path === "/" : path.startsWith(href);
+          const active = href === "/" ? path === "/" : account ? path.startsWith("/account") || path.startsWith("/login") : path.startsWith(href);
           return (
             <li key={href} className="flex items-center justify-center">
-              <Link href={href} aria-current={active ? "page" : undefined}
+              <Link href={account && me?.logged_in ? "/account" : href} aria-current={active ? "page" : undefined}
                 className={cn("relative flex h-12 w-full max-w-[4.5rem] flex-col items-center justify-center gap-0.5 rounded-lg text-[10px] font-bold transition-colors duration-fast",
                   active ? "bg-navy-900/6 text-navy-900" : "text-neutral-500 hover:text-navy-900")}>
                 <span className="relative">

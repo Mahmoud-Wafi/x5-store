@@ -22,6 +22,8 @@ router.register("banners", adm.BannerVS, basename="adm-banners")
 router.register("shipping-rates", adm.ShippingVS, basename="adm-shipping")
 router.register("promotions", adm.PromotionVS, basename="adm-promotions")
 
+from apps.customers.views import MyAddressDetail, MyAddresses, MyOrders, WishlistItemView, WishlistView  # noqa: E402
+
 urlpatterns = [
     path("django-admin/", admin.site.urls),
     # المتجر (عام)
@@ -40,6 +42,11 @@ urlpatterns = [
     path("api/auth/otp/verify", OTPVerify.as_view()),
     path("api/auth/me", AuthMe.as_view()),
     path("api/auth/logout", AuthLogout.as_view()),
+    path("api/me/wishlist", WishlistView.as_view()),
+    path("api/me/wishlist/<str:slug>", WishlistItemView.as_view()),
+    path("api/me/orders", MyOrders.as_view()),
+    path("api/me/addresses", MyAddresses.as_view()),
+    path("api/me/addresses/<int:pk>", MyAddressDetail.as_view()),
     path("api/orders", OrderCreate.as_view()),
     path("api/orders/<int:number>", OrderDetail.as_view()),
     path("api/orders/<int:number>/proof", ProofUpload.as_view()),

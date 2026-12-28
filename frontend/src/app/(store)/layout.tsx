@@ -1,6 +1,7 @@
 import { Footer } from "@/components/store/Footer";
 import { Header } from "@/components/store/Header";
 import { TabBar } from "@/components/store/TabBar";
+import { WishlistSync } from "@/components/store/WishlistSync";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { BRAND } from "@/lib/brand";
 import { SITE_URL, getActivePromotions, getCollections, waLink } from "@/lib/data";
@@ -19,6 +20,7 @@ export default async function StoreLayout({ children }: { children: React.ReactN
       <main id="main" className="min-h-[60dvh]">{children}</main>
       <Footer collections={collections} />
       <TabBar />
+      <WishlistSync />
     </>
   );
 }

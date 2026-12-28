@@ -8,6 +8,7 @@ type WishlistState = {
   remove: (id: number) => void;
   has: (id: number) => boolean;
   clear: () => void;
+  replaceAll: (items: ProductListItem[]) => void;
 };
 
 export const useWishlist = create<WishlistState>()(
@@ -24,6 +25,7 @@ export const useWishlist = create<WishlistState>()(
       remove: (id) => set((s) => ({ items: s.items.filter((x) => x.id !== id) })),
       has: (id) => get().items.some((x) => x.id === id),
       clear: () => set({ items: [] }),
+      replaceAll: (items) => set({ items }),
     }),
     { name: "x5-wishlist" },
   ),

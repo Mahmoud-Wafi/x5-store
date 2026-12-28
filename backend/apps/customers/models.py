@@ -27,3 +27,15 @@ class Customer(models.Model):
 
     def __str__(self):
         return self.phone
+
+
+class WishlistItem(models.Model):
+    """المفضلة المحفوظة على السيرفر للعميل المسجّل. بنخزّن المنتج بس، والسعر بيتجاب طازة من الكتالوج."""
+
+    customer = models.ForeignKey(Customer, on_delete=models.CASCADE, related_name="wishlist")
+    product = models.ForeignKey("catalog.Product", on_delete=models.CASCADE, related_name="+")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["customer", "product"], name="uniq_wishlist_customer_product")]
+        ordering = ["-created_at", "-id"]
