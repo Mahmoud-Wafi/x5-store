@@ -234,3 +234,17 @@ class ListCardFieldsTests(TestCase):
         row = next(x for x in r.json()["results"] if x["slug"] == v.product.slug)
         self.assertTrue(row["hover"]["url_400"].endswith("/b4.webp"))
         self.assertEqual([c["slug"] for c in row["colors"]], ["blue-t"])
+
+
+class SlugsFilterTests(TestCase):
+    def test_slugs_filter(self):
+        from django.core.cache import cache
+        from rest_framework.test import APIClient
+
+        cache.clear()
+        color = Color.objects.create(name_ar="أحمر", slug="red-s", hex="#ff0000")
+        size = Size.objects.create(label="S", kind="adult", sort=1)
+        a = make_variant(Decimal("10"), "slug-a", color, size)
+        make_variant(Decimal("10"), "slug-b", color, size)
+        r = APIClient().get("/api/products?slugs=slug-a,nope")
+        self.assertEqual([x["slug"] for x in r.json()["results"]], [a.product.slug])

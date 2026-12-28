@@ -21,6 +21,8 @@ def filtered_products(params):
     qs = Product.objects.filter(is_active=True)
     if c := params.get("collection"):
         qs = qs.filter(collection__slug=c)
+    if sl := params.get("slugs"):
+        qs = qs.filter(slug__in=[x for x in sl.split(",") if x][:12])  # "شوهد مؤخرًا"
     if g := params.get("gender"):
         qs = qs.filter(gender=g)
     if params.get("on_sale") in ("1", "true"):

@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import Link from "next/link";
 import { Suspense } from "react";
 import { PageEnter } from "@/components/motion";
 import { ProductGallery } from "@/components/store/ProductGallery";
 import { ProductRail, ProductRailSkeleton } from "@/components/store/ProductGrid";
+import { RecentlyViewed } from "@/components/store/RecentlyViewed";
 import { PurchasePanel } from "@/components/store/PurchasePanel";
 import { Breadcrumbs, Container, Section, Skeleton } from "@/components/ui";
 import { api } from "@/lib/api";
-import { SITE_URL, getCollections, getFacets, getProducts } from "@/lib/data";
+import { SITE_URL, getCollections, getFacets, getProducts, waLink } from "@/lib/data";
 import type { ProductDetail } from "@/types";
 
 type Props = { params: { slug: string } };
@@ -28,8 +30,10 @@ async function Related({ collection, exclude }: { collection: string; exclude: n
   const r = await getProducts(`collection=${collection}&page_size=9`);
   const items = r.results.filter((x) => x.id !== exclude).slice(0, 8);
   if (!items.length) return null;
-  return <Section title="ممكن يعجبك كمان" tone="muted"><ProductRail products={items} /></Section>;
+  return <Section title="شبيه بيه" tone="muted"><ProductRail products={items} /></Section>;
 }
+
+const Chevron = () => <svg className="shrink-0 transition-transform duration-fast group-open:rotate-180" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden><path d="m6 9 6 6 6-6" /></svg>;
 
 export default async function ProductPage({ params }: Props) {
   const [p, facets, cols] = await Promise.all([getProduct(params.slug), getFacets(), getCollections()]);
@@ -55,12 +59,22 @@ export default async function ProductPage({ params }: Props) {
             <div className="min-w-0">
               <h1 className="mb-4 text-3xl md:text-4xl">{p.name_ar}</h1>
               <PurchasePanel product={p} sizeRows={facets.sizes} />
-              {p.description && (
-                <section className="mt-8 border-t border-line pt-6">
-                  <h2 className="mb-2 text-xl">تفاصيل المنتج</h2>
-                  <p className="whitespace-pre-line text-ink-muted">{p.description}</p>
-                </section>
-              )}
+              <div className="mt-8 border-t border-line">
+                {p.description && (
+                  <details className="group border-b border-line" open>
+                    <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between py-3 text-lg font-bold [&::-webkit-details-marker]:hidden">تفاصيل المنتج<Chevron /></summary>
+                    <p className="whitespace-pre-line pb-4 text-ink-muted">{p.description}</p>
+                  </details>
+                )}
+                <details className="group border-b border-line">
+                  <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between py-3 text-lg font-bold [&::-webkit-details-marker]:hidden">المقاسات<Chevron /></summary>
+                  <p className="pb-4 text-ink-muted">مش متأكد من مقاسك؟ شوف <Link href="/size-guide" className="font-bold text-navy-900 underline underline-offset-4">دليل المقاسات</Link> أو كلمنا على <a href={waLink(`أهلاً X5، عايز مساعدة في مقاس: ${p.name_ar}`)} target="_blank" rel="noopener" className="font-bold text-navy-900 underline underline-offset-4">واتساب</a>.</p>
+                </details>
+                <details className="group border-b border-line">
+                  <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between py-3 text-lg font-bold [&::-webkit-details-marker]:hidden">التوصيل والاستبدال<Chevron /></summary>
+                  <p className="pb-4 text-ink-muted">التفاصيل في صفحة <Link href="/shipping" className="font-bold text-navy-900 underline underline-offset-4">الشحن والتوصيل</Link> وصفحة <Link href="/returns" className="font-bold text-navy-900 underline underline-offset-4">الاستبدال والاسترجاع</Link>.</p>
+                </details>
+              </div>
             </div>
           </div>
         </Container>
@@ -68,6 +82,7 @@ export default async function ProductPage({ params }: Props) {
       <Suspense fallback={<Section><Skeleton className="mb-8 h-8 w-48" /><ProductRailSkeleton /></Section>}>
         <Related collection={p.collection} exclude={p.id} />
       </Suspense>
+      <RecentlyViewed currentSlug={p.slug} />
     </>
   );
 }
