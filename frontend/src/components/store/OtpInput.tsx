@@ -23,7 +23,7 @@ export function OtpInput({ value, onChange, onComplete, invalid, length = 6 }: {
       {Array.from({ length }, (_, i) => (
         <input key={i} ref={(el) => { refs.current[i] = el; }} value={value[i] ?? ""} inputMode="numeric" autoComplete={i === 0 ? "one-time-code" : "off"}
           maxLength={length} aria-label={`الرقم ${i + 1}`} aria-invalid={invalid || undefined}
-          className={cn("h-14 w-11 rounded-md border bg-surface text-center text-2xl font-bold transition-[border-color,box-shadow] sm:h-16 sm:w-14", invalid ? "border-danger" : "border-line-strong focus:border-navy-600")}
+          className={cn("h-14 w-11 rounded-md border bg-surface text-center text-2xl font-bold transition-[border-color,box-shadow] sm:h-16 sm:w-14", invalid ? "border-danger" : "border-line-control focus:border-navy-600")}
           onFocus={(e) => e.target.select()}
           onChange={(e) => {
             const d = toLatin(e.target.value); if (!d) return;

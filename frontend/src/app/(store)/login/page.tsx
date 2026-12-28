@@ -93,7 +93,7 @@ function LoginForm() {
             <form onSubmit={send} className="space-y-4" noValidate>
               <Field label="رقم الموبايل" error={err} hint="بدون صفر في الأول أو معاه، الاتنين تمام">
                 <div dir="ltr" className="flex gap-2">
-                  <span className="grid h-11 shrink-0 place-items-center rounded-md border border-line-strong bg-surface-muted px-3 text-sm font-bold" aria-label="كود مصر">🇪🇬 +20</span>
+                  <span className="grid h-11 shrink-0 place-items-center rounded-md border border-line-control bg-surface-muted px-3 text-sm font-bold" aria-label="كود مصر">🇪🇬 +20</span>
                   <Input value={phone} onChange={(e) => { setPhone(e.target.value); setErr(""); }} inputMode="tel" autoComplete="tel-national" placeholder="1012345678" className="text-start" />
                 </div>
               </Field>

@@ -12,7 +12,7 @@ export const Title = ({ children, right }: { children: ReactNode; right?: ReactN
 export const Field = ({ label, children }: { label: string; children: ReactNode }) => (
   <label className="block text-sm"><span className="mb-1.5 block font-semibold text-ink-muted">{label}</span>{children}</label>
 );
-export const inp = "h-11 w-full rounded-md border border-line-strong bg-surface px-3.5 text-base shadow-xs transition-[border-color,box-shadow] hover:border-navy-400 focus:border-navy-900";
+export const inp = "h-11 w-full rounded-md border border-line-control bg-surface px-3.5 text-base shadow-xs transition-[border-color,box-shadow] hover:border-navy-400 focus:border-navy-900";
 export const Btn = ({ kind = "primary", className, ...p }: any) => (
   <button {...p} className={cn("inline-flex min-h-11 items-center justify-center rounded-md px-4 py-2 text-sm font-semibold transition-all duration-fast active:scale-[0.98] disabled:opacity-50",
     kind === "primary" && "bg-navy-900 text-white shadow-xs hover:bg-navy-700", kind === "danger" && "bg-danger text-white shadow-xs hover:brightness-95",

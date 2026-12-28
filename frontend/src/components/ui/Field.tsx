@@ -6,7 +6,7 @@ import { IconChevronDown } from "./icons";
 const control =
   "w-full rounded-md border bg-surface px-3.5 text-base text-ink shadow-xs placeholder:text-neutral-400 transition-[border-color,box-shadow,background-color] duration-fast " +
   "disabled:bg-neutral-100 disabled:text-neutral-500 disabled:shadow-none";
-const border = (invalid?: boolean) => (invalid ? "border-danger bg-danger-bg/20" : "border-line-strong hover:border-navy-400 focus:border-navy-900");
+const border = (invalid?: boolean) => (invalid ? "border-danger bg-danger-bg/20" : "border-line-control hover:border-navy-400 focus:border-navy-900");
 
 export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement> & { invalid?: boolean }>(
   function Input({ invalid, className, ...p }, ref) {
@@ -59,7 +59,7 @@ export const Checkbox = forwardRef<HTMLInputElement, Omit<InputHTMLAttributes<HT
     return (
       <label className={cn("flex cursor-pointer items-center gap-2.5 text-sm", className)}>
         <input ref={ref} type="checkbox" className="peer sr-only" {...p} />
-        <span className="grid h-5 w-5 shrink-0 place-items-center rounded-xs border border-line-strong bg-surface text-navy-600 transition peer-checked:border-navy-600 peer-checked:bg-navy-600 peer-checked:text-white peer-focus-visible:shadow-focus [&>svg]:scale-0 peer-checked:[&>svg]:scale-100 [&>svg]:transition-transform">
+        <span className="grid h-5 w-5 shrink-0 place-items-center rounded-xs border border-line-control bg-surface text-navy-600 transition peer-checked:border-navy-600 peer-checked:bg-navy-600 peer-checked:text-white peer-focus-visible:shadow-focus [&>svg]:scale-0 peer-checked:[&>svg]:scale-100 [&>svg]:transition-transform">
           <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
         </span>
         <span>{label}</span>

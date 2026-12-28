@@ -84,7 +84,7 @@ export function SearchBox({ onDone }: { onDone: () => void }) {
             aria-activedescendant={active >= 0 ? `${id}-o${active}` : undefined}
             enterKeyHint="search"
             autoComplete="off"
-            className="h-12 w-full rounded-full border border-line-strong bg-surface-muted pe-10 ps-10 text-base shadow-xs transition-colors hover:border-navy-400 focus:border-navy-900 focus:bg-surface"
+            className="h-12 w-full rounded-full border border-line-control bg-surface-muted pe-10 ps-10 text-base shadow-xs transition-colors hover:border-navy-400 focus:border-navy-900 focus:bg-surface"
           />
           {q && (
             <button

@@ -27,7 +27,7 @@ const config: Config = {
         danger: { bg: "#FDECEC", fg: "#9B1C1C", DEFAULT: "#C53030" },
         info: { bg: "#E8F1FB", fg: "#1E4E8C", DEFAULT: "#2B6CB0" },
         surface: { DEFAULT: "#FFFFFF", muted: "#FAF9F6", sunken: neutral[100] },
-        line: { DEFAULT: "#E8E8EE", strong: "#B5B5C6" },
+        line: { DEFAULT: "#E8E8EE", strong: "#B5B5C6", control: "#85859A" },
         ink: { DEFAULT: navy[900], muted: neutral[600], subtle: neutral[500] },
       },
       fontFamily: {
