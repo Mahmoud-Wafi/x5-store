@@ -17,7 +17,7 @@ function Detail({ d, onMove, err }: { d: any; onMove: (to: string) => void; err:
       <div className="flex items-center justify-between">
         <h2 className="text-lg font-bold">أوردر #{d.number}</h2><Badge>{STATUS_AR[d.status]}</Badge>
       </div>
-      <div className="rounded-md bg-neutral-50 p-3">
+      <div className="rounded-xs bg-surface-sunken p-3">
         <div className="mb-1 text-xs text-ink-muted">صاحب الحساب</div>
         <p dir="ltr" className="text-start">{d.phone}</p>
         {(a.recipient_name || a.recipient_phone) && (
@@ -65,22 +65,22 @@ export default function Orders() {
   return (
     <div>
       <Title>الطلبات</Title>
-      <div className="mb-3 flex flex-wrap gap-2">
-        <select aria-label="الحالة" value={status} onChange={(e) => setStatus(e.target.value)} className={inp + " w-40"}>
+      <div className="mb-4 flex flex-wrap items-center gap-2">
+        <select aria-label="الحالة" value={status} onChange={(e) => setStatus(e.target.value)} className={inp + " w-full sm:w-44"}>
           <option value="">كل الحالات</option>
           {Object.entries(STATUS_AR).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
         </select>
-        <input aria-label="بحث" placeholder="بحث بالموبايل" value={q} onChange={(e) => setQ(e.target.value)} className={inp + " max-w-xs"} dir="ltr" />
+        <input aria-label="بحث" placeholder="بحث بالموبايل" value={q} onChange={(e) => setQ(e.target.value)} className={inp + " w-full sm:w-64"} dir="ltr" />
       </div>
       <Err msg={list.error} />
-      <div className="grid gap-6 lg:grid-cols-[1fr_26rem]">
+      <div className={"grid gap-6 " + (open ? "lg:grid-cols-[1fr_26rem]" : "")}>
         <ResponsiveTable rows={list.data} rowKey={(o) => o.id} selectedKey={open} onRowClick={(o) => setOpen(o.id)} empty="مفيش أوردرات"
           columns={[
             { key: "number", label: "#" }, { key: "status", label: "الحالة", render: (o) => <Badge>{STATUS_AR[o.status]}</Badge> },
             { key: "total", label: "الإجمالي", render: (o) => egp(o.total) }, { key: "phone", label: "الموبايل", render: (o) => <span dir="ltr">{o.phone}</span> },
           ]} />
         {/* ديسكتوب: التفاصيل جنب الجدول. موبايل: Sheet */}
-        <div className="hidden lg:block">{det.data && <div className="rounded-md border border-line p-4"><Detail d={det.data} onMove={(to) => move(det.data.id, to)} err={err} /></div>}</div>
+        <div className="hidden lg:block">{det.data && <div className="rounded-xs border border-line p-4"><Detail d={det.data} onMove={(to) => move(det.data.id, to)} err={err} /></div>}</div>
       </div>
       <div className="lg:hidden">
         <Sheet open={!!open && !!det.data} onClose={() => setOpen(null)} title={`أوردر #${det.data?.number ?? ""}`}>

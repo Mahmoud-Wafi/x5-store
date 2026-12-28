@@ -19,7 +19,7 @@ function Nav({ path, user, onNav }: { path: string; user: string; onNav?: () => 
         {links.map(([h, t]) => {
           const on = path.startsWith(`/admin/${h}`);
           return <Link key={h} href={`/admin/${h}`} onClick={onNav} aria-current={on ? "page" : undefined}
-            className={cn("rounded-md px-3 py-2.5 text-sm hover:bg-white/10", on && "bg-white/15 font-bold")}>{t}</Link>;
+            className={cn("flex min-h-11 items-center rounded-xs border-s-[3px] border-transparent px-3 text-sm hover:bg-white/10", on && "border-yellow-400 bg-white/10 font-bold")}>{t}</Link>;
         })}
       </nav>
       <div className="mt-8 border-t border-white/15 pt-4 text-xs text-white/70">
@@ -46,7 +46,7 @@ export function AdminGate({ children }: { children: React.ReactNode }) {
       .catch(() => setState("out")));
   }, []);
 
-  if (state === "loading") return <div className="p-6" aria-busy><div className="skeleton h-8 w-40 rounded-md" /></div>;
+  if (state === "loading") return <div className="p-6" aria-busy><div className="skeleton h-8 w-40 rounded-xs" /></div>;
   if (state === "out")
     return (
       <form className="mx-auto mt-20 max-w-xs space-y-4 p-4" onSubmit={(e) => {
@@ -63,15 +63,15 @@ export function AdminGate({ children }: { children: React.ReactNode }) {
     <DialogProvider>
       <div className="min-h-screen md:flex">
         {/* موبايل: شريط علوي + قائمة في Sheet. ديسكتوب: عمود ثابت */}
-        <header className="sticky top-0 z-header flex h-14 items-center gap-2 bg-navy-600 px-3 text-white md:hidden">
+        <header className="sticky top-0 z-header flex h-14 items-center gap-2 bg-navy-900 px-3 text-white md:hidden">
           <IconButton aria-label="القائمة" variant="ghost" className="!text-white hover:!bg-white/10" onClick={() => setMenu(true)}><IconMenu /></IconButton>
-          <span className="font-display text-xl font-black text-yellow-400">X5 Admin</span>
+          <span dir="ltr" className="font-display text-xl font-black text-white">X<span className="text-yellow-400">5</span></span>
         </header>
-        <aside className="on-dark sticky top-0 hidden h-screen w-56 shrink-0 overflow-y-auto bg-navy-600 p-4 text-white md:block">
-          <div className="mb-6 font-display text-2xl font-black text-yellow-400">X5 Admin</div>
+        <aside className="on-dark sticky top-0 hidden h-screen w-56 shrink-0 overflow-y-auto bg-navy-900 p-4 text-white md:block">
+          <div dir="ltr" className="mb-6 flex items-baseline gap-2 text-start"><span className="font-display text-2xl font-black text-white">X<span className="text-yellow-400">5</span></span><span className="text-xs text-white/70">لوحة التحكم</span></div>
           <Nav path={path} user={user} />
         </aside>
-        <Sheet open={menu} onClose={() => setMenu(false)} title="لوحة التحكم" side="end"><div className="rounded-md bg-navy-600 p-3 text-white"><Nav path={path} user={user} onNav={() => setMenu(false)} /></div></Sheet>
+        <Sheet open={menu} onClose={() => setMenu(false)} title="لوحة التحكم" side="end"><div className="rounded-xs bg-navy-900 p-3 text-white"><Nav path={path} user={user} onNav={() => setMenu(false)} /></div></Sheet>
         <section className="min-w-0 flex-1 p-4 md:p-6">{children}</section>
       </div>
     </DialogProvider>

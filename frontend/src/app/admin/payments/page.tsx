@@ -41,9 +41,9 @@ export default function Payments() {
       <Err msg={q.error} />
       <div className="grid gap-4 md:grid-cols-2">
         {q.data?.map((p) => (
-          <div key={p.id} className="space-y-2 rounded-md border border-line p-3">
+          <div key={p.id} className="space-y-2 rounded-xs border border-line p-3">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <a href={p.image} target="_blank" rel="noreferrer"><img src={p.image} alt="صورة التحويل" className="max-h-[480px] w-full rounded-md bg-neutral-50 object-contain" /></a>
+            <a href={p.image} target="_blank" rel="noreferrer"><img src={p.image} alt="صورة التحويل" className="max-h-[480px] w-full rounded-xs bg-neutral-50 object-contain" /></a>
             <div className="text-sm">
               <div className="font-bold">أوردر #{p.order_number} — <span dir="ltr">{p.phone}</span></div>
               <div>المطلوب: {egp(p.deposit > 0 ? p.deposit : p.total)} · المدّعى: {p.amount_claimed ? egp(p.amount_claimed) : "—"}</div>
@@ -56,7 +56,7 @@ export default function Payments() {
             </div>
           </div>))}
       </div>
-      {q.data?.length === 0 && <p className="rounded-md border border-dashed border-line-strong p-6 text-center text-ink-muted">مفيش تحويلات معلّقة 🎉</p>}
+      {q.data?.length === 0 && <p className="rounded-xs border border-dashed border-line-strong p-6 text-center text-ink-muted">مفيش تحويلات معلّقة 🎉</p>}
     </div>
   );
 }

@@ -62,7 +62,7 @@ export function PromotionForm({ id }: { id?: string }) {
           <div className="grid grid-cols-2 gap-2">
             <Field label="العميل بياخد كام قطعة"><input className={inp} type="number" value={f.bundle_qty} onChange={set("bundle_qty")} /></Field>
             <Field label="بيدفع تمن كام"><input className={inp} type="number" value={f.bundle_pay} onChange={set("bundle_pay")} /></Field>
-            {f.bundle_qty && f.bundle_pay && <p className="col-span-2 text-sm text-gray-600">{f.bundle_qty} قطع بسعر {f.bundle_pay} (بيدفع أعلى {f.bundle_pay} والباقي ببلاش)</p>}
+            {f.bundle_qty && f.bundle_pay && <p className="col-span-2 text-sm text-ink-muted">{f.bundle_qty} قطع بسعر {f.bundle_pay} (بيدفع أعلى {f.bundle_pay} والباقي ببلاش)</p>}
           </div>)}
         {f.type === "buy_x_get_y" && (
           <div className="grid grid-cols-2 gap-2">
@@ -87,14 +87,14 @@ export function PromotionForm({ id }: { id?: string }) {
         <Btn onClick={save}>حفظ</Btn>
       </div>
 
-      <aside className="space-y-3 rounded-xl border bg-gray-50 p-3 lg:sticky lg:top-4 lg:self-start">
+      <aside className="space-y-3 rounded-xs border bg-surface-sunken p-3 lg:sticky lg:top-4 lg:self-start">
         <h2 className="font-bold">معاينة</h2>
-        {!prev && <p className="text-sm text-gray-500">املا التواريخ والنوع عشان تظهر المعاينة.</p>}
+        {!prev && <p className="text-sm text-ink-muted">املا التواريخ والنوع عشان تظهر المعاينة.</p>}
         {prev?.products.map((p: any, i: number) => (
-          <div key={i} className="rounded-lg bg-white p-3 text-sm shadow-sm">
-            <div className="mb-1 flex items-center justify-between"><b>{p.name}</b><span className="rounded bg-yellow-400 px-2 text-xs font-bold text-navy-900">{p.badge}</span></div>
-            <span className="text-gray-400 line-through">{egp(p.old_price)}</span> <b className="text-navy-900">{egp(p.new_price)}</b>
-            {p.free_qty > 0 && <div className="text-xs text-gray-600">{p.qty - p.free_qty} مدفوع + {p.free_qty} ببلاش</div>}
+          <div key={i} className="rounded-xs bg-white p-3 text-sm">
+            <div className="mb-1 flex items-center justify-between"><b>{p.name}</b><span className="rounded-xs bg-yellow-400 px-2 text-xs font-bold text-navy-900">{p.badge}</span></div>
+            <span className="text-neutral-500 line-through">{egp(p.old_price)}</span> <b className="text-navy-900">{egp(p.new_price)}</b>
+            {p.free_qty > 0 && <div className="text-xs text-ink-muted">{p.qty - p.free_qty} مدفوع + {p.free_qty} ببلاش</div>}
           </div>))}
         {prev && <p className="rounded bg-navy-900 p-2 text-sm text-white">{prev.headline}</p>}
         {prev?.warnings.map((w: string, i: number) => <p key={i} className="rounded bg-red-50 p-2 text-xs text-red-700">⚠ {w}</p>)}

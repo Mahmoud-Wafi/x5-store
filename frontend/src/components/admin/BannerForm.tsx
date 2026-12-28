@@ -56,18 +56,18 @@ export function BannerForm({ id }: { id?: string }) {
       <Field label="خلفية (اختياري)">
         <div className="space-y-2">
           {f.image && (
-            <div className="relative overflow-hidden rounded-md border border-line bg-surface-sunken">
+            <div className="relative overflow-hidden rounded-xs border border-line bg-surface-sunken">
               {/* معاينة الخلفية: الرابط جاي مطلق من السيرفر */}
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={f.image} alt="معاينة الخلفية" className="aspect-[16/6] w-full object-cover" />
               <Btn kind="danger" className="absolute end-2 top-2 !min-h-8 !px-3" onClick={() => setF({ ...f, image: "" })}>إزالة</Btn>
             </div>
           )}
-          <input type="file" accept="image/*" className="block w-full max-w-full text-sm file:me-3 file:rounded-md file:border-0 file:bg-neutral-100 file:px-3 file:py-2" onChange={(e) => uploadBg(e.target.files?.[0])} />
+          <input type="file" accept="image/*" className="block w-full max-w-full text-sm file:me-3 file:rounded-xs file:border-0 file:bg-neutral-100 file:px-3 file:py-2" onChange={(e) => uploadBg(e.target.files?.[0])} />
         </div>
       </Field>
       <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={f.is_active} onChange={set("is_active")} /> شغّال</label>
-      <p className="text-xs text-gray-500">السلايد الأوتوماتيك بيختفي لوحده لو مفيش منتجات متاحة فيه، والمنتج اللي مخزونه خلص مبيظهرش.</p>
+      <p className="text-xs text-ink-muted">السلايد الأوتوماتيك بيختفي لوحده لو مفيش منتجات متاحة فيه، والمنتج اللي مخزونه خلص مبيظهرش.</p>
       <Btn onClick={save}>حفظ</Btn>
     </div>
   );

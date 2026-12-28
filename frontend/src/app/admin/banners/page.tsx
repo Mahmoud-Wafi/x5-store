@@ -14,14 +14,14 @@ export default function Banners() {
   }
   return (
     <div>
-      <Title right={<Link href="/admin/banners/new" className="rounded-md bg-yellow-400 px-4 py-2.5 text-sm font-bold text-navy-600">+ بانر</Link>}>بانرات الهيرو</Title>
+      <Title right={<Link href="/admin/banners/new" className="inline-flex min-h-11 items-center rounded-xs bg-navy-900 px-4 text-sm font-medium text-white hover:bg-navy-600">+ بانر</Link>}>بانرات الهيرو</Title>
       <Err msg={list.error} />
       <ResponsiveTable rows={list.data} rowKey={(b) => b.id} empty="مفيش بانرات"
         columns={[
           { key: "title", label: "العنوان" }, { key: "source", label: "المصدر" }, { key: "sort", label: "ترتيب" },
           { key: "is_active", label: "حالة", render: (b) => (b.is_active ? <Badge tone="green">شغّال</Badge> : <Badge>متوقف</Badge>) },
         ]}
-        actions={(b) => <><Link href={`/admin/banners/${b.id}`} className="inline-flex min-h-10 items-center rounded-md border border-line-strong px-4 text-sm font-bold">تعديل</Link> <Btn kind="danger" onClick={() => del(b)}>حذف</Btn></>} />
+        actions={(b) => <><Link href={`/admin/banners/${b.id}`} className="inline-flex min-h-11 items-center px-2 text-sm font-bold text-navy-900 underline underline-offset-4 hover:text-navy-600">تعديل</Link> <Btn kind="danger" onClick={() => del(b)}>حذف</Btn></>} />
     </div>
   );
 }

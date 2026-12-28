@@ -66,14 +66,14 @@ export function ProductForm({ id }: { id?: string }) {
       <Field label="الوصف"><textarea className={inp} rows={3} value={f.description} onChange={set("description")} /></Field>
       <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={f.is_active} onChange={set("is_active")} /> ظاهر في المتجر</label>
 
-      <div className="rounded-md border border-line p-3">
+      <div className="rounded-xs border border-line p-3">
         <h2 className="mb-2 font-bold">المقاسات والألوان (Variants)</h2>
         {prod.data?.variants?.length > 0 && (
           <ul className="mb-3 divide-y divide-line text-sm">{prod.data.variants.map((v: any) => (
             <li key={v.id} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5 py-2"><span>{v.color_name} / {v.size_label}</span><span dir="ltr" className="text-ink-muted">{v.sku}</span><span>مخزون {v.stock_qty} · متاح {v.available}</span></li>))}</ul>)}
-        <p className="mb-2 text-xs text-gray-500">{id ? "الكمية الابتدائية للـvariant الجديد بس. أي تعديل بعد كده من صفحة المخزون." : "الكمية الابتدائية لكل variant."}</p>
+        <p className="mb-2 text-xs text-ink-muted">{id ? "الكمية الابتدائية للـvariant الجديد بس. أي تعديل بعد كده من صفحة المخزون." : "الكمية الابتدائية لكل variant."}</p>
         {rows.map((r, i) => (
-          <div key={i} className="mb-3 grid grid-cols-2 gap-2 rounded-md border border-line p-2 sm:grid-cols-5 sm:border-0 sm:p-0">
+          <div key={i} className="mb-3 grid grid-cols-2 gap-2 rounded-xs border border-line p-2 sm:grid-cols-5 sm:border-0 sm:p-0">
             <select className={inp} value={r.color} onChange={(e) => setRows(rows.map((x, k) => k === i ? { ...x, color: Number(e.target.value) } : x))}><option value={0}>لون</option>{colors.data?.map((c) => <option key={c.id} value={c.id}>{c.name_ar}</option>)}</select>
             <select className={inp} value={r.size} onChange={(e) => setRows(rows.map((x, k) => k === i ? { ...x, size: Number(e.target.value) } : x))}><option value={0}>مقاس</option>{sizes.data?.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}</select>
             <input className={inp} type="number" placeholder="كمية" value={r.stock_qty} onChange={(e) => setRows(rows.map((x, k) => k === i ? { ...x, stock_qty: Number(e.target.value) } : x))} />
@@ -84,14 +84,14 @@ export function ProductForm({ id }: { id?: string }) {
       </div>
 
       {id && (
-        <div className="rounded-md border border-line p-3">
+        <div className="rounded-xs border border-line p-3">
           <h2 className="mb-2 font-bold">الصور (بتتحوّل webp تلقائي)</h2>
           <div className="mb-2 flex flex-wrap gap-2">{prod.data?.images?.map((im: any) => (
             <div key={im.id} className="relative">
               <Picture image={im} sizes="80px" className="h-24 w-20 rounded object-cover" />
               <button className="absolute left-0 top-0 bg-red-600 px-1 text-white" onClick={() => send(`/admin/api/images/${im.id}/`, "DELETE").then(prod.reload)}>✕</button>
             </div>))}</div>
-          <input type="file" accept="image/*" multiple className="block w-full max-w-full text-sm file:me-3 file:rounded-md file:border-0 file:bg-neutral-100 file:px-3 file:py-2" onChange={(e) => upload(e.target.files)} />
+          <input type="file" accept="image/*" multiple className="block w-full max-w-full text-sm file:me-3 file:rounded-xs file:border-0 file:bg-neutral-100 file:px-3 file:py-2" onChange={(e) => upload(e.target.files)} />
         </div>)}
       <div className="flex items-center gap-3"><Btn onClick={save}>حفظ</Btn><span className="text-sm">{msg}</span></div>
     </div>

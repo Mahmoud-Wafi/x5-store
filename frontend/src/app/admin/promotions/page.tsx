@@ -19,7 +19,7 @@ export default function Promotions() {
   }
   return (
     <div>
-      <Title right={<Link href="/admin/promotions/new" className="rounded-md bg-yellow-400 px-4 py-2.5 text-sm font-bold text-navy-600">+ عرض</Link>}>العروض</Title>
+      <Title right={<Link href="/admin/promotions/new" className="inline-flex min-h-11 items-center rounded-xs bg-navy-900 px-4 text-sm font-medium text-white hover:bg-navy-600">+ عرض</Link>}>العروض</Title>
       <div className="mb-3 flex flex-wrap gap-2">{[["", "الكل"], ["active", "النشط"], ["ended", "المنتهي"]].map(([k, v]) => <Btn key={k} kind={state === k ? "primary" : "ghost"} onClick={() => setState(k)}>{v}</Btn>)}</div>
       <Err msg={list.error} />
       <ResponsiveTable rows={list.data} rowKey={(p) => p.id} empty="مفيش عروض"
@@ -31,7 +31,7 @@ export default function Promotions() {
           { key: "used", label: "استخدامات", render: (p) => `${p.used_count}${p.max_uses ? `/${p.max_uses}` : ""}` },
           { key: "live", label: "حالة", render: (p) => (p.is_active && new Date(p.start_at).getTime() <= now && new Date(p.end_at).getTime() >= now ? <Badge tone="green">شغّال</Badge> : <Badge>متوقف/منتهي</Badge>) },
         ]}
-        actions={(p) => <><Link className="inline-flex min-h-10 items-center rounded-md border border-line-strong px-4 text-sm font-bold" href={`/admin/promotions/${p.id}`}>تعديل</Link> <Btn kind="danger" onClick={() => del(p)}>حذف</Btn></>} />
+        actions={(p) => <><Link className="inline-flex min-h-11 items-center px-2 text-sm font-bold text-navy-900 underline underline-offset-4 hover:text-navy-600" href={`/admin/promotions/${p.id}`}>تعديل</Link> <Btn kind="danger" onClick={() => del(p)}>حذف</Btn></>} />
     </div>
   );
 }
