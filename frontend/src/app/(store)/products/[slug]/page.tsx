@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { Suspense } from "react";
+import { JsonLd, breadcrumbLd } from "@/components/seo/JsonLd";
 import { PageEnter } from "@/components/motion";
 import { ProductGallery } from "@/components/store/ProductGallery";
 import { ProductRail, ProductRailSkeleton } from "@/components/store/ProductGrid";
@@ -50,7 +51,8 @@ export default async function ProductPage({ params }: Props) {
   };
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, "\\u003c") }} />
+      <JsonLd data={ld} />
+      <JsonLd data={breadcrumbLd([{ name: "الرئيسية", url: SITE_URL }, ...(col ? [{ name: col.name_ar, url: `${SITE_URL}/collections/${col.slug}` }] : []), { name: p.name_ar, url: `${SITE_URL}/products/${p.slug}` }])} />
       <PageEnter>
         <Container className="py-6 md:py-10">
           <Breadcrumbs items={[{ label: "الرئيسية", href: "/" }, ...(col ? [{ label: col.name_ar, href: `/collections/${col.slug}` }] : []), { label: p.name_ar }]} />

@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { Reveal } from "@/components/motion";
-import { Container, IconCash, IconReturn, IconShield, IconTruck, Section, Skeleton } from "@/components/ui";
+import { Container, IconCash, IconReturn, IconTruck, IconWhatsapp, Section, Skeleton } from "@/components/ui";
 import { buttonClasses } from "@/components/ui/buttonStyles";
 import { api } from "@/lib/api";
+import { BRAND } from "@/lib/brand";
 import { getCollections, getProducts } from "@/lib/data";
 import type { Banner } from "@/types";
 import { HeroCarousel } from "./HeroCarousel";
@@ -19,7 +20,7 @@ export function TrustStrip() {
     { Icon: IconTruck, t: "توصيل لكل المحافظات", d: "السعر حسب المحافظة" },
     { Icon: IconCash, t: "الدفع عند الاستلام", d: "أو إنستا باي وفودافون كاش" },
     { Icon: IconReturn, t: "استبدال سهل", d: "كلمنا على واتساب" },
-    { Icon: IconShield, t: "جودة مضمونة", d: "خامات بنختارها بنفسنا" },
+    { Icon: IconWhatsapp, t: "كلمنا على واتساب", d: BRAND.phoneLocal },
   ];
   return (
     <div className="border-b border-line">
@@ -28,7 +29,7 @@ export function TrustStrip() {
           {items.map(({ Icon, t, d }) => (
             <li key={t} className="flex items-center gap-3 px-1 py-5 md:justify-center md:px-4">
               <Icon size={22} className="shrink-0 text-navy-900" />
-              <div><div className="text-sm font-medium leading-tight">{t}</div><div className="text-caption text-ink-muted">{d}</div></div>
+              <div><div className="text-sm font-medium leading-tight">{t}</div><div className="num text-caption text-ink-muted">{d}</div></div>
             </li>
           ))}
         </ul>
