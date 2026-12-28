@@ -1,5 +1,7 @@
 # X5 Store — Design system
 
+> دليل الـUI/UX الكامل: [docs/UI-UX-GUIDE.md](docs/UI-UX-GUIDE.md)
+
 المتجر عربي (مصري) RTL: `<html lang="ar" dir="rtl">`. مفيش نصوص إنجليزي في الواجهة.
 **قاعدة الفلوس:** أي سعر/خصم/شحن/عربون بيتحسب في الباك إند بس. الفرونت بيعرض الأرقام اللي جاية من الـAPI.
 (`discountPercent()` في `lib/format.ts` للعرض فقط.)
