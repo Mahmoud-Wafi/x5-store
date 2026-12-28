@@ -88,7 +88,7 @@ class ProductList(generics.ListAPIView):
         elif not self.request.query_params.get("q"):
             qs = qs.order_by("-created_at")
         # استعلامين بالكتير: لا N+1
-        return qs.prefetch_related(Prefetch("images", queryset=ProductImage.objects.order_by("sort", "id")))
+        return qs.prefetch_related(Prefetch("images", queryset=ProductImage.objects.order_by("sort", "id")), "variants__color")
 
     def paginate_queryset(self, queryset):
         page = super().paginate_queryset(queryset)

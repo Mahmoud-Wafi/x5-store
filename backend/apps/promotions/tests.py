@@ -4,7 +4,7 @@ from decimal import Decimal
 from django.test import TestCase
 from django.utils import timezone
 
-from apps.catalog.models import Collection, Color, Product, Size, Variant
+from apps.catalog.models import Collection, Color, Product, ProductImage, Size, Variant
 from apps.catalog.services import stock
 from apps.customers.models import Customer
 from apps.orders.models import Order
@@ -215,3 +215,22 @@ class FacetScopeTests(Base):
         scoped = self.client.get("/api/filters?collection=nope-none").json()["sizes"]
         self.assertTrue(all_sizes)
         self.assertEqual(scoped, [])
+
+
+class ListCardFieldsTests(TestCase):
+    """الكارت: صورة hover ودواير الألوان (إضافة فقط على payload القائمة)."""
+
+    def test_list_has_hover_and_colors(self):
+        from django.core.cache import cache
+        from rest_framework.test import APIClient
+
+        cache.clear()
+        color2 = Color.objects.create(name_ar="أزرق", slug="blue-t", hex="#0000ff")
+        size = Size.objects.create(label="M", kind="adult", sort=2)
+        v = make_variant(Decimal("100"), "card-fields", color2, size)
+        ProductImage.objects.create(product=v.product, url="/a.webp", url_400="/a4.webp", url_800="/a8.webp", url_1600="/a16.webp", sort=0)
+        ProductImage.objects.create(product=v.product, url="/b.webp", url_400="/b4.webp", url_800="/b8.webp", url_1600="/b16.webp", sort=1)
+        r = APIClient().get("/api/products?q=&page_size=48")
+        row = next(x for x in r.json()["results"] if x["slug"] == v.product.slug)
+        self.assertTrue(row["hover"]["url_400"].endswith("/b4.webp"))
+        self.assertEqual([c["slug"] for c in row["colors"]], ["blue-t"])

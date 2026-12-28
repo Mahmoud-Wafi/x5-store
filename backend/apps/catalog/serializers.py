@@ -47,11 +47,27 @@ class VariantSerializer(serializers.ModelSerializer):
 
 class ProductListSerializer(serializers.ModelSerializer):
     cover = serializers.SerializerMethodField()
+    hover = serializers.SerializerMethodField()
+    colors = serializers.SerializerMethodField()
     badges = serializers.SerializerMethodField()
 
     class Meta:
         model = Product
-        fields = ["id", "slug", "name_ar", "base_price", "sale_price", "cover", "badges"]
+        fields = ["id", "slug", "name_ar", "base_price", "sale_price", "cover", "hover", "colors", "badges"]
+
+    def get_hover(self, obj):
+        """الصورة التانية (للـhover على الكارت). null لو المنتج صورة واحدة."""
+        imgs = list(obj.images.all())
+        return ImageSerializer(imgs[1], context=self.context).data if len(imgs) > 1 else None
+
+    def get_colors(self, obj):
+        """ألوان الـvariants الفعّالة بدون تكرار، بالترتيب (لدواير الألوان على الكارت)."""
+        seen, out = set(), []
+        for v in obj.variants.all():
+            if v.is_active and v.color_id not in seen:
+                seen.add(v.color_id)
+                out.append({"slug": v.color.slug, "name_ar": v.color.name_ar, "hex": v.color.hex})
+        return out
 
     def get_cover(self, obj):
         imgs = list(obj.images.all())  # prefetch (مفيش query إضافي)

@@ -12,7 +12,7 @@ export type Variant = {
 
 export type ProductListItem = {
   id: number; slug: string; name_ar: string; base_price: string; sale_price: string | null;
-  cover: Img | null; badges: string[];
+  cover: Img | null; hover?: Img | null; colors?: { slug: string; name_ar: string; hex: string }[]; badges: string[];
 };
 
 export type ProductDetail = ProductListItem & {
