@@ -123,8 +123,8 @@ export function PurchasePanel({ product: p, sizeRows }: { product: ProductDetail
       <div ref={mainBtn}><AddButton /></div>
 
       <ul className="space-y-2.5 rounded-md border border-line p-4 text-sm">
-        <li className="flex gap-2.5"><IconTruck size={20} className="shrink-0 text-navy-600" /><span>التوصيل خلال <b className="num">2–5</b> أيام عمل حسب المحافظة. <Link href="/shipping" className="font-bold text-navy-600 underline">أسعار الشحن</Link></span></li>
-        <li className="flex gap-2.5"><IconCheck size={20} className="shrink-0 text-navy-600" /><span>الدفع عند الاستلام متاح، والاستبدال خلال <b className="num">14</b> يوم. <Link href="/returns" className="font-bold text-navy-600 underline">التفاصيل</Link></span></li>
+        <li className="flex gap-2.5"><IconTruck size={20} className="shrink-0 text-navy-600" /><span>التوصيل لكل المحافظات، والسعر بيظهر في السلة حسب المحافظة. <Link href="/shipping" className="font-bold text-navy-600 underline">أسعار الشحن</Link></span></li>
+        <li className="flex gap-2.5"><IconCheck size={20} className="shrink-0 text-navy-600" /><span>الدفع عند الاستلام متاح، والاستبدال متاح. <Link href="/returns" className="font-bold text-navy-600 underline">التفاصيل</Link></span></li>
       </ul>
 
       {/* شريط الإضافة اللاصق على الموبايل */}

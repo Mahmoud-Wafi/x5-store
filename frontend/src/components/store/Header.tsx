@@ -1,9 +1,11 @@
 "use client";
 import { motion, useMotionValueEvent, useScroll, AnimatePresence } from "framer-motion";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Badge, IconButton, IconCart, IconClose, IconMenu, IconSearch, IconUser, Input, Sheet } from "@/components/ui";
+import { IconButton, IconCart, IconMenu, IconSearch, IconUser, Sheet } from "@/components/ui";
+import { MegaMenu } from "@/components/store/MegaMenu";
+import { SearchBox } from "@/components/store/SearchBox";
 import { useCart } from "@/store/cart";
 import { cn } from "@/lib/cn";
 import { dur, ease } from "@/lib/motion";
@@ -32,26 +34,18 @@ export function CartCount({ className }: { className?: string }) {
 }
 
 export function SearchSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const router = useRouter();
-  const [q, setQ] = useState("");
-  return (
-    <Sheet open={open} onClose={onClose} title="بحث">
-      <form onSubmit={(e) => { e.preventDefault(); if (q.trim()) { onClose(); router.push(`/search?q=${encodeURIComponent(q.trim())}`); } }} role="search" className="flex gap-2">
-        <Input data-autofocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="ابحث عن منتج…" aria-label="ابحث عن منتج" enterKeyHint="search" />
-        <IconButton type="submit" aria-label="بحث" variant="secondary"><IconSearch /></IconButton>
-      </form>
-    </Sheet>
-  );
+  return <Sheet open={open} onClose={onClose} title="بحث">{open && <SearchBox onDone={onClose} />}</Sheet>;
 }
 
 export function Header({ collections }: { collections: Collection[] }) {
   const [compact, setCompact] = useState(false);
   const [menu, setMenu] = useState(false);
   const [search, setSearch] = useState(false);
+  const [mega, setMega] = useState<string | null>(null);
   const path = usePathname();
   const { scrollY } = useScroll();
   useMotionValueEvent(scrollY, "change", (y) => setCompact(y > 24));
-  useEffect(() => setMenu(false), [path]);
+  useEffect(() => { setMenu(false); setMega(null); }, [path]);
 
   return (
     <>
@@ -60,10 +54,12 @@ export function Header({ collections }: { collections: Collection[] }) {
         <p className="mx-auto flex max-w-shell flex-wrap items-center justify-center gap-x-8 px-[var(--gutter)] py-2 text-center text-caption">
           <span>توصيل لكل محافظات مصر</span>
           <span className="hidden sm:inline">الدفع عند الاستلام</span>
-          <span className="hidden md:inline">استبدال خلال 14 يوم</span>
+          <span className="hidden md:inline">استبدال سهل</span>
         </p>
       </div>
-      <header className={cn("sticky top-0 z-header border-b bg-white/95 backdrop-blur transition-[border-color] duration-base ease-out",
+      <header onMouseLeave={() => setMega(null)} onKeyDown={(e) => e.key === "Escape" && setMega(null)}
+        onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setMega(null); }}
+        className={cn("sticky top-0 z-header border-b bg-white/95 backdrop-blur transition-[border-color] duration-base ease-out",
         compact ? "border-line" : "border-transparent")}>
         <div className={cn("relative mx-auto flex max-w-shell items-center gap-4 px-[var(--gutter)] transition-[height] duration-base ease-out", compact ? "h-14" : "h-16 md:h-[4.5rem]")}>
           <IconButton aria-label="القائمة" className="md:hidden" onClick={() => setMenu(true)}><IconMenu /></IconButton>
@@ -72,7 +68,7 @@ export function Header({ collections }: { collections: Collection[] }) {
             {collections.map((c) => {
               const active = path === `/collections/${c.slug}`;
               return (
-                <Link key={c.id} href={`/collections/${c.slug}`} aria-current={active ? "page" : undefined}
+                <Link key={c.id} href={`/collections/${c.slug}`} aria-current={active ? "page" : undefined} aria-expanded={mega === c.slug} onMouseEnter={() => setMega(c.slug)} onFocus={() => setMega(c.slug)}
                   className={cn("py-2 text-[0.9375rem] transition-colors hover:text-ink", active ? "font-bold text-ink underline decoration-yellow-400 decoration-2 underline-offset-[10px]" : "text-ink-muted")}>
                   {c.name_ar}
                 </Link>
@@ -85,6 +81,7 @@ export function Header({ collections }: { collections: Collection[] }) {
             <Link href="/cart" aria-label="السلة" data-cart-target className="relative grid h-11 w-11 place-items-center rounded-xs text-navy-900 hover:bg-neutral-100"><IconCart /><CartCount /></Link>
           </div>
         </div>
+        {mega && (() => { const c = collections.find((x) => x.slug === mega); return c ? <div className="absolute inset-x-0 top-full hidden border-b border-line md:block"><MegaMenu collection={c} onNavigate={() => setMega(null)} /></div> : null; })()}
       </header>
 
       <Sheet open={menu} onClose={() => setMenu(false)} title="القائمة" side="end">
@@ -92,7 +89,10 @@ export function Header({ collections }: { collections: Collection[] }) {
           {collections.map((c) => (
             <li key={c.id}><Link href={`/collections/${c.slug}`} className="block rounded-md px-3 py-3 text-lg font-bold hover:bg-neutral-100">{c.name_ar}</Link></li>
           ))}
-          <li className="mt-2 border-t border-line pt-2"><Link href="/size-guide" className="block rounded-md px-3 py-3 hover:bg-neutral-100">دليل المقاسات</Link></li>
+          <li className="mt-2 border-t border-line pt-2"><Link href="/search?sort=new" className="block rounded-md px-3 py-3 hover:bg-neutral-100">وصل حديثًا</Link></li>
+          <li><Link href="/search?on_sale=1" className="block rounded-md px-3 py-3 hover:bg-neutral-100">عروض وتخفيضات</Link></li>
+          <li className="mt-2 border-t border-line pt-2"><Link href="/about" className="block rounded-md px-3 py-3 hover:bg-neutral-100">من نحن</Link></li>
+          <li><Link href="/size-guide" className="block rounded-md px-3 py-3 hover:bg-neutral-100">دليل المقاسات</Link></li>
           <li><Link href="/shipping" className="block rounded-md px-3 py-3 hover:bg-neutral-100">الشحن والتوصيل</Link></li>
           <li><Link href="/returns" className="block rounded-md px-3 py-3 hover:bg-neutral-100">الاستبدال والاسترجاع</Link></li>
           <li><Link href="/contact" className="block rounded-md px-3 py-3 hover:bg-neutral-100">تواصل معنا</Link></li>

@@ -16,9 +16,9 @@ export const HeroSkeleton = () => <div className="h-[34rem] bg-navy-900 md:h-[40
 
 export function TrustStrip() {
   const items = [
-    { Icon: IconTruck, t: "توصيل لكل المحافظات", d: "من 2 لـ5 أيام عمل" },
+    { Icon: IconTruck, t: "توصيل لكل المحافظات", d: "السعر حسب المحافظة" },
     { Icon: IconCash, t: "الدفع عند الاستلام", d: "أو إنستا باي وفودافون كاش" },
-    { Icon: IconReturn, t: "استبدال سهل", d: "في خلال 14 يوم" },
+    { Icon: IconReturn, t: "استبدال سهل", d: "كلمنا على واتساب" },
     { Icon: IconShield, t: "جودة مضمونة", d: "خامات بنختارها بنفسنا" },
   ];
   return (

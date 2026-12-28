@@ -1,3 +1,4 @@
+import { BRAND } from "@/lib/brand";
 import { api } from "@/lib/api";
 import type { Collection, Paginated, ProductListItem } from "@/types";
 
@@ -16,5 +17,5 @@ export const getProducts = (qs: string) =>
   api<Paginated<ProductListItem>>(`/api/products?${qs}`).catch(() => ({ count: 0, next: null, previous: null, results: [] }) as Paginated<ProductListItem>);
 
 export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
-export const WHATSAPP = process.env.NEXT_PUBLIC_WHATSAPP || "201000000000";
+export const WHATSAPP = process.env.NEXT_PUBLIC_WHATSAPP || BRAND.phoneIntl;
 export const waLink = (text = "") => `https://wa.me/${WHATSAPP}${text ? `?text=${encodeURIComponent(text)}` : ""}`;
