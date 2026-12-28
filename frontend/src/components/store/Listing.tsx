@@ -1,13 +1,11 @@
-import { PageEnter } from "@/components/motion";
 import { Container, EmptyState, IconSearch, Pagination } from "@/components/ui";
 import { buttonClasses } from "@/components/ui/buttonStyles";
 import Link from "next/link";
 import type { Facets } from "@/lib/data";
 import type { Paginated, ProductListItem } from "@/types";
 import { FilterButton, FilterSidebar, SortSelect } from "./FilterPanel";
-import { ProductGrid } from "./ProductGrid";
-
-const PAGE_SIZE = 24;
+import { LoadMoreGrid } from "./LoadMoreGrid";
+import { QuickChips } from "./QuickChips";
 
 /** عرض نتائج مشترك بين صفحة القسم والبحث. الترقيم من next/previous بتوع DRF. */
 export function Listing({ data, facets, searchParams, basePath }: {
@@ -18,8 +16,13 @@ export function Listing({ data, facets, searchParams, basePath }: {
     const q = new URLSearchParams(searchParams); p > 1 ? q.set("page", String(p)) : q.delete("page");
     return `${basePath}${q.size ? `?${q}` : ""}`;
   };
+  const qp = new URLSearchParams(searchParams); qp.delete("page");
+  if (basePath.startsWith("/collections/")) qp.set("collection", decodeURIComponent(basePath.split("/")[2]));
+  const query = qp.toString();
+  const listKey = `${basePath}?${query}#${page}`;
   return (
     <Container className="py-8 md:py-12">
+      <QuickChips facets={facets} searchParams={searchParams} basePath={basePath} />
       <div className="mb-6 flex items-center justify-between gap-3">
         <p className="num text-sm text-ink-muted" aria-live="polite">{data.count} منتج</p>
         <div className="flex items-center gap-2"><SortSelect /><FilterButton facets={facets} /></div>
@@ -28,10 +31,10 @@ export function Listing({ data, facets, searchParams, basePath }: {
         <FilterSidebar facets={facets} />
         <div className="min-w-0">
           {data.results.length ? (
-            <PageEnter key={page + JSON.stringify(searchParams)}>
-              <ProductGrid products={data.results} className="lg:grid-cols-3 xl:grid-cols-4" />
-              <Pagination page={page} hasNext={!!data.next} hasPrev={!!data.previous} hrefFor={hrefFor} total={data.count} pageSize={PAGE_SIZE} />
-            </PageEnter>
+            <>
+              <LoadMoreGrid key={listKey} initial={data.results} hasNext={!!data.next} total={data.count} query={query} startPage={page} />
+              <noscript><Pagination page={page} hasNext={!!data.next} hasPrev={!!data.previous} hrefFor={hrefFor} total={data.count} pageSize={24} /></noscript>
+            </>
           ) : (
             <EmptyState icon={<IconSearch size={28} />} title="مفيش منتجات مطابقة"
               description="جرّب تشيل بعض الفلاتر أو تغيّر البحث."
