@@ -32,4 +32,24 @@ class OTPVerify(APIView):
         except OTPError as e:
             return Response({"detail": str(e)}, status=400)
         request.session["customer_id"] = customer.id
-        return Response({"ok": True, "phone": customer.phone})
+        return Response({"ok": True, "phone": customer.phone, "name": customer.name})
+
+
+class AuthMe(APIView):
+    def get(self, request):
+        cid = request.session.get("customer_id")
+        if not cid:
+            return Response({"logged_in": False})
+        from apps.customers.models import Customer
+
+        c = Customer.objects.filter(id=cid).first()
+        if not c:
+            request.session.pop("customer_id", None)
+            return Response({"logged_in": False})
+        return Response({"logged_in": True, "phone": c.phone, "name": c.name})
+
+
+class AuthLogout(APIView):
+    def post(self, request):
+        request.session.pop("customer_id", None)
+        return Response({"ok": True})

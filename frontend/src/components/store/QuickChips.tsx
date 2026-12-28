@@ -17,11 +17,11 @@ export function QuickChips({ facets, searchParams, basePath }: { facets: Facets;
     ...sizes.map((s) => ({ label: `مقاس ${s}`, on: searchParams.size === s, to: href({ size: searchParams.size === s ? null : s }) })),
   ];
   return (
-    <nav aria-label="فلاتر سريعة" className="hide-scrollbar -mx-[var(--gutter)] mb-6 flex gap-2 overflow-x-auto px-[var(--gutter)] md:mx-0 md:px-0">
+    <nav aria-label="فلاتر سريعة" className="hide-scrollbar -mx-[var(--gutter)] mb-6 flex gap-2 overflow-x-auto px-[var(--gutter)] pb-1 md:mx-0 md:px-0">
       {chips.map((c) => (
         <Link key={c.label} href={c.to} aria-current={c.on ? "true" : undefined} scroll={false}
-          className={cn("inline-flex min-h-11 shrink-0 items-center rounded-xs border px-4 text-sm transition-colors",
-            c.on ? "border-navy-900 bg-navy-900 text-white" : "border-line-strong bg-surface hover:border-navy-900")}>{c.label}</Link>))}
+          className={cn("inline-flex min-h-10 shrink-0 items-center rounded-full border px-4 text-sm font-medium shadow-xs transition-[background-color,border-color,color,box-shadow] duration-fast",
+            c.on ? "border-navy-900 bg-navy-900 font-bold text-white shadow-sm" : "border-line-strong bg-surface text-ink hover:border-navy-900 hover:bg-neutral-50")}>{c.label}</Link>))}
     </nav>
   );
 }

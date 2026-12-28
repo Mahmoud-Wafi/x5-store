@@ -31,30 +31,30 @@ export default function CartPage() {
       <Container className="py-6 md:py-10">
         <Breadcrumbs items={[{ label: "الرئيسية", href: "/" }, { label: "السلة" }]} />
         <h1 className="mb-6">سلة المشتريات</h1>
-        <div className="grid gap-8 lg:grid-cols-[1fr_24rem]">
-          <ul className="divide-y divide-line rounded-lg border border-line">
+        <div className="grid gap-6 lg:grid-cols-[1fr_24rem] lg:gap-8">
+          <ul className="min-w-0 divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface shadow-xs">
             <AnimatePresence initial={false}>
               {items.map((i) => {
                 const l = line(i.variant_id);
                 const off = l && Number(l.discount_amount) > 0;
                 return (
-                  <motion.li key={i.variant_id} layout exit={{ opacity: 0, x: -24 }} transition={{ duration: dur.base, ease: ease.out }} className="flex gap-4 bg-surface p-4">
-                    <Link href={i.slug ? `/products/${i.slug}` : "#"} className="block h-28 w-22 shrink-0 overflow-hidden rounded-md bg-surface-sunken" style={{ width: "5.25rem" }}>
+                  <motion.li key={i.variant_id} layout exit={{ opacity: 0, x: -24 }} transition={{ duration: dur.base, ease: ease.out }} className="flex gap-3 bg-surface p-3 sm:gap-4 sm:p-4">
+                    <Link href={i.slug ? `/products/${i.slug}` : "#"} className="block h-24 w-20 shrink-0 overflow-hidden rounded-lg bg-surface-sunken sm:h-28 sm:w-[5.25rem]">
                       {i.image
                         ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={i.image} alt="" className="h-full w-full object-cover" loading="lazy" />
                         : <span className="grid h-full place-items-center font-display text-2xl font-black text-navy-600/15">X5</span>}
                     </Link>
                     <div className="flex min-w-0 flex-1 flex-col">
                       <div className="flex items-start justify-between gap-2">
-                        <div className="min-w-0"><h2 className="line-clamp-2 text-base font-bold">{i.name}</h2><p className="text-sm text-ink-muted">{i.label}</p></div>
-                        <IconButton aria-label={`حذف ${i.name}`} className="shrink-0 text-ink-muted hover:text-danger" onClick={() => remove(i.variant_id)}><IconTrash size={18} /></IconButton>
+                        <div className="min-w-0"><h2 className="line-clamp-2 text-sm font-bold sm:text-base">{i.name}</h2><p className="text-caption text-ink-muted sm:text-sm">{i.label}</p></div>
+                        <IconButton aria-label={`حذف ${i.name}`} className="shrink-0 rounded-full text-ink-muted hover:text-danger" onClick={() => remove(i.variant_id)}><IconTrash size={18} /></IconButton>
                       </div>
-                      <div className="mt-auto flex items-end justify-between gap-3 pt-3">
+                      <div className="mt-auto flex flex-wrap items-end justify-between gap-2 pt-3">
                         <QuantityStepper size="sm" value={i.qty} onChange={(q) => setQty(i.variant_id, q)} />
                         <div className="price text-end">
                           {l ? <>
                             {off && <del className="block text-caption text-neutral-500">{egp(Number(l.original_unit_price) * l.qty)}</del>}
-                            <b className="text-lg text-navy-600">{egp(l.line_total)}</b>
+                            <b className="text-base text-navy-900 sm:text-lg">{egp(l.line_total)}</b>
                           </> : <Skeleton className="h-6 w-16" />}
                         </div>
                       </div>
@@ -68,10 +68,10 @@ export default function CartPage() {
             ))}
           </ul>
 
-          <aside className="h-fit space-y-5 rounded-lg border border-line bg-surface p-5 lg:sticky lg:top-24">
+          <aside className="h-fit min-w-0 space-y-5 rounded-xl border border-line bg-surface p-5 shadow-xs lg:sticky lg:top-24">
             <h2 className="text-xl">ملخص الطلب</h2>
             <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); setCoupon(code.trim()); }}>
-              <Input value={code} onChange={(e) => setCode(e.target.value)} placeholder="كود الخصم" aria-label="كود الخصم" dir="ltr" className="text-start" />
+              <Input value={code} onChange={(e) => setCode(e.target.value)} placeholder="كود الخصم" aria-label="كود الخصم" dir="ltr" className="min-w-0 flex-1 text-start" />
               <Button type="submit" variant="secondary" className="shrink-0">تطبيق</Button>
             </form>
             {coupon && <p className="-mt-3 text-caption text-ink-muted">الكود المُطبّق: <b dir="ltr">{coupon}</b> · <button className="font-bold underline" onClick={() => { setCoupon(""); setCode(""); }}>إزالة</button></p>}

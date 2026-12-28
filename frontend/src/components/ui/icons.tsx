@@ -34,3 +34,5 @@ export const IconInfo = mk(<><circle cx="12" cy="12" r="8.5" /><path d="M12 11v5
 export const IconAlert = mk(<><path d="M12 4 3 19.5h18z" /><path d="M12 10v4.5M12 17v.01" /></>);
 export const IconPhone = mk(<path d="M6 4h3l1.5 4-2 1.3a10 10 0 0 0 5.2 5.2L15 12.5l4 1.5v3a2 2 0 0 1-2 2A13 13 0 0 1 4 6a2 2 0 0 1 2-2z" />);
 export const IconPin = mk(<><path d="M12 21s6.5-5.7 6.5-11A6.5 6.5 0 0 0 5.5 10c0 5.3 6.5 11 6.5 11z" /><circle cx="12" cy="10" r="2.3" /></>);
+export const IconHeart = mk(<path d="M12 20.4s-7-4.4-9.2-8.7C1.4 9 3 5.5 6.6 5.5c2 0 3.6 1 5.4 2.8 1.8-1.8 3.4-2.8 5.4-2.8 3.6 0 5.2 3.5 3.8 6.2-2.2 4.3-9.2 8.7-9.2 8.7z" />);
+export const IconLogout = mk(<><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><path d="m16 17 5-5-5-5M21 12H9" /></>);

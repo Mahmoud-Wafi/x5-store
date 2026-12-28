@@ -57,27 +57,27 @@ export const ProductGallery = forwardRef<HTMLDivElement, { images: Img[]; name: 
   const n = images.length;
   if (!n) {
     return (
-      <div ref={ref} className="grid aspect-[3/4] place-items-center bg-gradient-to-br from-neutral-100 to-neutral-200">
-        <span className="font-display text-9xl font-black text-navy-600/15">X5</span>
+      <div ref={ref} className="hero-grid-pattern grid aspect-[3/4] place-items-center rounded-2xl bg-gradient-to-br from-neutral-100 to-neutral-200 ring-1 ring-inset ring-line">
+        <span className="font-display text-8xl font-black text-navy-600/20">X5</span>
       </div>
     );
   }
   const go = (d: number) => setI((x) => (x + d + n) % n);
   return (
-    <div className="flex flex-col md:grid md:grid-cols-[5rem_1fr] md:gap-4">
+    <div className={cn("flex flex-col", n > 1 && "lg:grid lg:grid-cols-[5rem_1fr] lg:gap-4")}>
       {n > 1 && (
-        <ul className="hide-scrollbar order-2 mt-3 flex gap-2 overflow-x-auto md:order-none md:mt-0 md:max-h-[40rem] md:flex-col md:overflow-y-auto" aria-label="صور المنتج">
+        <ul className="hide-scrollbar order-2 mt-3 flex gap-2 overflow-x-auto lg:order-none lg:mt-0 lg:max-h-[42rem] lg:flex-col lg:overflow-y-auto" aria-label="صور المنتج">
           {images.map((im, k) => (
             <li key={k} className="shrink-0">
               <button type="button" onClick={() => setI(k)} aria-label={`صورة ${k + 1}`} aria-current={k === i}
-                className={cn("block overflow-hidden border-2 transition-[border-color,opacity]", k === i ? "border-navy-900" : "border-transparent opacity-70 hover:opacity-100")}>
-                <Picture image={im} alt="" sizes="80px" className="aspect-[3/4] w-14 object-cover md:w-20" />
+                className={cn("block overflow-hidden rounded-lg border-2 transition-[border-color,opacity,box-shadow]", k === i ? "border-navy-900 shadow-xs" : "border-transparent opacity-65 hover:opacity-100")}>
+                <Picture image={im} alt="" sizes="80px" className="aspect-[3/4] w-16 object-cover sm:w-20" />
               </button>
             </li>
           ))}
         </ul>
       )}
-      <div ref={ref} data-fly-source className="relative overflow-hidden bg-surface-sunken">
+      <div ref={ref} data-fly-source className="relative w-full overflow-hidden rounded-2xl bg-surface-sunken shadow-card ring-1 ring-inset ring-line/80">
         <AnimatePresence initial={false} mode="popLayout">
           <motion.div key={i} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: dur.base }}
             drag={n > 1 ? "x" : false} dragConstraints={{ left: 0, right: 0 }} dragElastic={0.25}
@@ -88,8 +88,8 @@ export const ProductGallery = forwardRef<HTMLDivElement, { images: Img[]; name: 
           </motion.div>
         </AnimatePresence>
         <button type="button" onClick={() => setOpen(true)} aria-label="تكبير الصورة"
-          className="absolute bottom-3 start-3 grid h-11 w-11 place-items-center rounded-full bg-white/90 text-navy-600 shadow-sm backdrop-blur hover:bg-white"><IconZoom size={20} /></button>
-        {n > 1 && <span className="num absolute bottom-3 end-3 rounded-full bg-navy-900/60 px-2.5 py-1 text-caption text-white">{i + 1} / {n}</span>}
+          className="surface-glass absolute bottom-3.5 start-3.5 grid h-11 w-11 place-items-center rounded-full text-navy-900 shadow-sm ring-1 ring-inset ring-black/5 transition-colors hover:bg-yellow-400"><IconZoom size={20} /></button>
+        {n > 1 && <span className="num absolute bottom-3.5 end-3.5 rounded-full bg-navy-900/70 px-3 py-1 text-caption font-bold text-white backdrop-blur-sm">{i + 1} / {n}</span>}
       </div>
       <AnimatePresence>{open && <Lightbox images={images} index={i} onIndex={setI} onClose={() => setOpen(false)} />}</AnimatePresence>
     </div>

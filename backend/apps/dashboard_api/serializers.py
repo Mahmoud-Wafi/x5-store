@@ -127,6 +127,19 @@ class PromotionSerializer(serializers.ModelSerializer):
         model = Promotion
         fields = "__all__"
         read_only_fields = ["used_count", "created_by", "created_at"]
+        extra_kwargs = {"slug": {"required": False, "allow_blank": True}}
+
+    def create(self, data):
+        if not data.get("slug"):
+            max_len = Promotion._meta.get_field("slug").max_length
+            base = (slugify(data.get("name", ""), allow_unicode=True) or "promo")[:max_len].rstrip("-") or "promo"
+            slug, n = base, 1
+            while Promotion.objects.filter(slug=slug).exists():
+                n += 1
+                suffix = f"-{n}"
+                slug = f"{base[:max_len - len(suffix)].rstrip('-') or 'promo'}{suffix}"
+            data["slug"] = slug
+        return super().create(data)
 
     def validate(self, d):
         t = d.get("type", getattr(self.instance, "type", None))

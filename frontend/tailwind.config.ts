@@ -26,8 +26,8 @@ const config: Config = {
         warning: { bg: "#FDF3DC", fg: "#7A5212", DEFAULT: "#B7791F" },
         danger: { bg: "#FDECEC", fg: "#9B1C1C", DEFAULT: "#C53030" },
         info: { bg: "#E8F1FB", fg: "#1E4E8C", DEFAULT: "#2B6CB0" },
-        surface: { DEFAULT: "#FFFFFF", muted: neutral[50], sunken: neutral[100] },
-        line: { DEFAULT: neutral[200], strong: "#85859A" },
+        surface: { DEFAULT: "#FFFFFF", muted: "#FAF9F6", sunken: neutral[100] },
+        line: { DEFAULT: "#E8E8EE", strong: "#B5B5C6" },
         ink: { DEFAULT: navy[900], muted: neutral[600], subtle: neutral[500] },
       },
       fontFamily: {
@@ -50,10 +50,15 @@ const config: Config = {
       },
       letterSpacing: { normal: "0", tight: "0", wide: "0", wider: "0", widest: "0" }, // العربي مبيتباعدش أبدًا
       spacing: { section: "var(--section-y)", "tabbar": "4rem" },
-      borderRadius: { xs: "2px", sm: "2px", DEFAULT: "2px", md: "2px", lg: "2px", xl: "4px" },
+      borderRadius: {
+        xs: "4px", sm: "6px", DEFAULT: "8px", md: "10px", lg: "14px", xl: "18px", "2xl": "24px",
+      },
       boxShadow: {
-        sm: "0 1px 2px rgb(35 36 56 / 0.06), 0 1px 3px rgb(35 36 56 / 0.08)",
-        md: "0 8px 24px -6px rgb(35 36 56 / 0.18), 0 2px 6px rgb(35 36 56 / 0.08)",
+        xs: "0 1px 2px rgb(35 36 56 / 0.04)",
+        sm: "0 1px 3px rgb(35 36 56 / 0.06), 0 1px 2px rgb(35 36 56 / 0.04)",
+        card: "0 10px 30px -12px rgb(35 36 56 / 0.14), 0 2px 6px rgb(35 36 56 / 0.04)",
+        md: "0 16px 40px -12px rgb(35 36 56 / 0.22), 0 4px 10px rgb(35 36 56 / 0.06)",
+        lift: "0 20px 44px -16px rgb(35 36 56 / 0.24)",
         focus: "0 0 0 3px #FFFFFF, 0 0 0 5px #464763",
         "focus-dark": "0 0 0 3px #232438, 0 0 0 5px #F3C045",
       },

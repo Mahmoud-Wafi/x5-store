@@ -54,9 +54,9 @@ export default async function ProductPage({ params }: Props) {
       <JsonLd data={ld} />
       <JsonLd data={breadcrumbLd([{ name: "الرئيسية", url: SITE_URL }, ...(col ? [{ name: col.name_ar, url: `${SITE_URL}/collections/${col.slug}` }] : []), { name: p.name_ar, url: `${SITE_URL}/products/${p.slug}` }])} />
       <PageEnter>
-        <Container className="py-6 md:py-10">
+        <Container className="py-6 pb-24 md:py-10 md:pb-10">
           <Breadcrumbs items={[{ label: "الرئيسية", href: "/" }, ...(col ? [{ label: col.name_ar, href: `/collections/${col.slug}` }] : []), { label: p.name_ar }]} />
-          <div className="grid gap-8 md:grid-cols-[1.1fr_1fr] md:gap-12">
+          <div className="grid gap-8 md:grid-cols-[1.05fr_1fr] md:gap-10 lg:grid-cols-[1.15fr_1fr] lg:gap-12">
             <ProductGallery images={p.images} name={p.name_ar} />
             <div className="min-w-0">
               <h1 className="mb-4 text-3xl md:text-4xl">{p.name_ar}</h1>

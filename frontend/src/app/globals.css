@@ -24,11 +24,12 @@
     scroll-behavior: smooth;
     -webkit-text-size-adjust: 100%;
     scroll-padding-top: calc(var(--header-h) + 1rem);
+    overflow-x: clip;
   }
   body {
     @apply bg-surface font-body text-base text-ink antialiased;
     letter-spacing: 0; /* العربي مفيهوش تباعد حروف */
-    overflow-x: hidden;
+    overflow-x: clip;
   }
   ::placeholder { color: theme("colors.neutral.500"); opacity: 1; }
   h1, h2, h3, h4 { @apply font-body font-bold text-ink; letter-spacing: 0; text-wrap: balance; line-height: 1.3; }
@@ -57,12 +58,27 @@
   .skeleton { position: relative; overflow: hidden; background: theme("colors.neutral.100"); }
   .skeleton::after {
     content: ""; position: absolute; inset: 0;
-    background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.65), transparent);
+    background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.72), transparent);
     animation: shimmer 1.6s var(--ease-in-out) infinite;
   }
+  /* خلفية معمارية خفيفة للأقسام الداكنة */
+  .hero-grid-pattern {
+    background-image: radial-gradient(rgb(255 255 255 / 0.08) 1px, transparent 1px);
+    background-size: 22px 22px;
+  }
+  /* لمعة ناعمة فوق شريط الخصم */
+  .promo-surface {
+    background-image:
+      radial-gradient(circle at 12% 20%, rgb(255 255 255 / 0.36), transparent 46%),
+      linear-gradient(110deg, #F3C045 0%, #F7CF65 52%, #EBB530 100%);
+  }
+  .surface-glass {
+    background: rgb(255 255 255 / 0.86);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
   /* الهوفر على الأجهزة اللي فيها ماوس بس */
-  /* هوفر الكارت: الصورة scale 1.03 على الأجهزة اللي فيها ماوس بس (مفيش هوفر على اللمس) */
-  @media (hover: hover) and (pointer: fine) { .card-hover:hover .card-img { transform: scale(1.03); } }
+  @media (hover: hover) and (pointer: fine) { .card-hover:hover .card-img { transform: scale(1.045); } }
 }
 
 /* تقليل الحركة: كل الانتقالات والـtransforms تتحوّل لتغيير شفافية أو لا شيء */

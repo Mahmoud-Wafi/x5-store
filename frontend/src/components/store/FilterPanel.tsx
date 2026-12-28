@@ -40,7 +40,8 @@ function Panel({ facets }: { facets: Facets }) {
           {facets.sizes.map((s) => (
             <button key={s.size__label} type="button" aria-pressed={size === s.size__label}
               onClick={() => set({ size: size === s.size__label ? null : s.size__label })}
-              className={cn("h-10 min-w-11 rounded-md border px-3 text-sm font-bold transition-colors", size === s.size__label ? "border-navy-600 bg-navy-600 text-white" : "border-line-strong hover:border-navy-600")}>
+              className={cn("h-10 min-w-11 rounded-md border px-3 text-sm font-bold transition-[background-color,border-color,color,box-shadow] duration-fast",
+                size === s.size__label ? "border-navy-900 bg-navy-900 text-white shadow-xs" : "border-line-strong bg-surface hover:border-navy-900 hover:bg-neutral-50")}>
               {s.size__label}
             </button>
           ))}
@@ -57,10 +58,10 @@ function Panel({ facets }: { facets: Facets }) {
       </section>
       <section className={group}>
         <h3 className={h}>السعر (ج.م)</h3>
-        <form className="flex items-end gap-2" onSubmit={(e) => { e.preventDefault(); set({ min_price: min || null, max_price: max || null }); }}>
-          <Field label="من" className="flex-1"><Input inputMode="numeric" value={min} onChange={(e) => setMin(e.target.value.replace(/\D/g, ""))} placeholder={facets.price.min ? String(Math.floor(Number(facets.price.min))) : "0"} /></Field>
-          <Field label="إلى" className="flex-1"><Input inputMode="numeric" value={max} onChange={(e) => setMax(e.target.value.replace(/\D/g, ""))} placeholder={facets.price.max ? String(Math.ceil(Number(facets.price.max))) : ""} /></Field>
-          <Button type="submit" variant="secondary" className="shrink-0">تطبيق</Button>
+        <form className="grid grid-cols-2 gap-2 sm:flex sm:items-end" onSubmit={(e) => { e.preventDefault(); set({ min_price: min || null, max_price: max || null }); }}>
+          <Field label="من" className="min-w-0 flex-1"><Input inputMode="numeric" value={min} onChange={(e) => setMin(e.target.value.replace(/\D/g, ""))} placeholder={facets.price.min ? String(Math.floor(Number(facets.price.min))) : "0"} /></Field>
+          <Field label="إلى" className="min-w-0 flex-1"><Input inputMode="numeric" value={max} onChange={(e) => setMax(e.target.value.replace(/\D/g, ""))} placeholder={facets.price.max ? String(Math.ceil(Number(facets.price.max))) : ""} /></Field>
+          <Button type="submit" variant="secondary" className="col-span-2 shrink-0 sm:col-auto">تطبيق</Button>
         </form>
       </section>
       <section className={group}>
@@ -74,9 +75,9 @@ function Panel({ facets }: { facets: Facets }) {
 export function SortSelect() {
   const { sp, set } = useQuery();
   return (
-    <label className="flex items-center gap-2 text-sm">
+    <label className="flex min-w-0 flex-1 items-center gap-2 text-sm sm:flex-none">
       <span className="hidden text-ink-muted sm:inline">الترتيب</span>
-      <Select aria-label="ترتيب النتائج" className="!h-10 w-auto min-w-44 text-sm" value={sp.get("sort") ?? ""} onChange={(e) => set({ sort: e.target.value || null })}>
+      <Select aria-label="ترتيب النتائج" className="!h-10 w-full min-w-0 text-sm sm:w-auto sm:min-w-44" value={sp.get("sort") ?? ""} onChange={(e) => set({ sort: e.target.value || null })}>
         {SORTS.map((s) => <option key={s.v} value={s.v}>{s.t}</option>)}
       </Select>
     </label>
@@ -84,18 +85,22 @@ export function SortSelect() {
 }
 
 export function FilterSidebar({ facets }: { facets: Facets }) {
-  return <aside aria-label="الفلاتر" className="sticky top-24 hidden self-start md:block"><Panel facets={facets} /></aside>;
+  return (
+    <aside aria-label="الفلاتر" className="sticky top-24 hidden self-start rounded-xl border border-line bg-surface-muted/60 p-5 shadow-xs lg:block">
+      <Panel facets={facets} />
+    </aside>
+  );
 }
 
-/** موبايل: زرار بيفتح Sheet فيه نفس الفلاتر. */
+/** موبايل وتابلت: زرار بيفتح Sheet فيه نفس الفلاتر. */
 export function FilterButton({ facets }: { facets: Facets }) {
   const [open, setOpen] = useState(false);
   const { sp } = useQuery();
   const count = ["size", "color", "min_price", "max_price", "on_sale"].filter((k) => sp.get(k)).length;
   return (
-    <div className="md:hidden">
-      <Button variant="ghost" size="md" icon={<IconFilter size={18} />} onClick={() => setOpen(true)}>
-        فلترة{count > 0 && <span className="num ms-1 bg-yellow-400 px-1.5 text-caption text-navy-900">{count}</span>}
+    <div className="shrink-0 lg:hidden">
+      <Button variant="ghost" size="md" icon={<IconFilter size={18} />} onClick={() => setOpen(true)} className="rounded-full bg-surface shadow-xs">
+        فلترة{count > 0 && <span className="num ms-1 rounded-full bg-yellow-400 px-2 py-0.5 text-[11px] font-black text-navy-900">{count}</span>}
       </Button>
       <Sheet open={open} onClose={() => setOpen(false)} title="الفلاتر" footer={<Button fullWidth onClick={() => setOpen(false)}>عرض النتائج</Button>}>
         <Panel facets={facets} />

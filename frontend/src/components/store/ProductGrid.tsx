@@ -2,10 +2,11 @@ import { Stagger, StaggerItem } from "@/components/motion";
 import { cn } from "@/lib/cn";
 import type { ProductListItem } from "@/types";
 import { ProductCard, ProductCardSkeleton } from "./ProductCard";
+import { RailScroller } from "./RailScroller";
 
 export function ProductGrid({ products, className, priorityCount = 4 }: { products: ProductListItem[]; className?: string; priorityCount?: number }) {
   return (
-    <Stagger className={cn("grid grid-cols-2 gap-x-2 gap-y-8 md:grid-cols-3 md:gap-x-3 lg:grid-cols-4", className)}>
+    <Stagger className={cn("grid grid-cols-2 gap-x-3 gap-y-8 md:grid-cols-3 md:gap-x-4 lg:grid-cols-4 lg:gap-x-5", className)}>
       {products.map((p, i) => (
         <StaggerItem key={p.id} index={i}><ProductCard p={p} priority={i < priorityCount} /></StaggerItem>
       ))}
@@ -15,22 +16,24 @@ export function ProductGrid({ products, className, priorityCount = 4 }: { produc
 
 export function ProductGridSkeleton({ n = 8, className }: { n?: number; className?: string }) {
   return (
-    <div className={cn("grid grid-cols-2 gap-x-2 gap-y-8 md:grid-cols-3 md:gap-x-3 lg:grid-cols-4", className)} aria-busy aria-label="جاري التحميل">
+    <div className={cn("grid grid-cols-2 gap-x-3 gap-y-8 md:grid-cols-3 md:gap-x-4 lg:grid-cols-4 lg:gap-x-5", className)} aria-busy aria-label="جاري التحميل">
       {Array.from({ length: n }, (_, i) => <ProductCardSkeleton key={i} />)}
     </div>
   );
 }
 
-/** ريل أفقي بسناب. الكروت بعرض ثابت عشان مفيش قفزة. */
+/** ريل أفقي بسناب وأزرار تنقّل + مؤشر تقدم. الكروت بعرض ثابت عشان مفيش قفزة. */
 export function ProductRail({ products }: { products: ProductListItem[] }) {
   return (
-    <Stagger className="hide-scrollbar -mx-[var(--gutter)] flex snap-x snap-mandatory gap-2 overflow-x-auto px-[var(--gutter)] pb-2 md:mx-0 md:gap-3 md:px-0">
-      {products.map((p, i) => (
-        <StaggerItem key={p.id} index={i} className="w-[44vw] max-w-[16rem] shrink-0 snap-start md:w-[calc(25%-1rem)]">
-          <ProductCard p={p} sizes="(min-width:1024px) 22vw, 44vw" />
-        </StaggerItem>
-      ))}
-    </Stagger>
+    <RailScroller>
+      <Stagger className="flex gap-3 md:gap-4">
+        {products.map((p, i) => (
+          <StaggerItem key={p.id} index={i} className="w-[46vw] max-w-[17rem] shrink-0 snap-start md:w-[calc(25%-0.75rem)] md:max-w-none">
+            <ProductCard p={p} sizes="(min-width:1024px) 22vw, 46vw" />
+          </StaggerItem>
+        ))}
+      </Stagger>
+    </RailScroller>
   );
 }
 
