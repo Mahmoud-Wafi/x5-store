@@ -57,6 +57,8 @@ def filtered_products(params):
         qs = qs.filter(slug__in=[x for x in sl.split(",") if x][:12])  # "شوهد مؤخرًا"
     if g := params.get("gender"):
         qs = qs.filter(gender=g)
+    if xg := params.get("exclude_gender"):
+        qs = qs.exclude(gender=xg)
     if params.get("on_sale") in ("1", "true"):
         from django.utils import timezone
 
@@ -244,6 +246,16 @@ class ProductList(generics.ListAPIView):
     def get_queryset(self):
         qs = filtered_products(self.request.query_params)
         sort = self.request.query_params.get("sort")
+        if sort == "best":
+            # الأكثر مبيعًا: مجموع كميات الطلبات غير الملغية/المرتجعة، والمنتجات من غير مبيعات مش بتظهر
+            from django.db.models import IntegerField, OuterRef, Subquery, Sum
+            from apps.orders.models import Order, OrderItem
+
+            sold = (OrderItem.objects.filter(variant__product=OuterRef("pk"), is_gift=False)
+                    .exclude(order__status__in=[Order.Status.CANCELLED, Order.Status.RETURNED])
+                    .order_by().values("variant__product").annotate(t=Sum("qty")).values("t"))
+            qs = qs.annotate(sold_qty=Subquery(sold, output_field=IntegerField())).filter(sold_qty__gt=0).order_by("-sold_qty", "-created_at")
+            return qs.prefetch_related(Prefetch("images", queryset=ProductImage.objects.order_by("sort", "id")), "variants__color")
         order = {"price_asc": "base_price", "price_desc": "-base_price", "new": "-created_at"}.get(sort)
         if order:
             qs = qs.order_by(order)

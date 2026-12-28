@@ -248,3 +248,25 @@ class SlugsFilterTests(TestCase):
         make_variant(Decimal("10"), "slug-b", color, size)
         r = APIClient().get("/api/products?slugs=slug-a,nope")
         self.assertEqual([x["slug"] for x in r.json()["results"]], [a.product.slug])
+
+
+class BestSellersTests(Base):
+    addr = {"governorate": "القاهرة", "city": "مدينة نصر", "street": "شارع 1"}
+
+    def test_sort_best_by_sold_qty_excluding_cancelled(self):
+        from django.core.cache import cache
+        from rest_framework.test import APIClient
+
+        cache.clear()
+        a = make_variant(Decimal("100"), "best-a", self.color, self.size)
+        b = make_variant(Decimal("100"), "best-b", self.color, self.size)
+        make_variant(Decimal("100"), "best-none", self.color, self.size)
+        c = Customer.objects.create(phone="+201000000001")
+        create_order(c, [{"variant_id": a.id, "qty": 1}], self.addr, "cod")
+        ob = create_order(c, [{"variant_id": b.id, "qty": 3}], self.addr, "cod")
+        slugs = lambda: [x["slug"] for x in APIClient().get("/api/products?sort=best").json()["results"]]
+        self.assertEqual(slugs(), ["best-b", "best-a"])
+        ob.status = Order.Status.CANCELLED
+        ob.save()
+        cache.clear()
+        self.assertEqual(slugs(), ["best-a"])
