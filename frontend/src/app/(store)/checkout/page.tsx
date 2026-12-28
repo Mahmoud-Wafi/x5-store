@@ -126,7 +126,7 @@ export default function Checkout() {
             </fieldset>
           </div>
 
-          <aside className="h-fit space-y-5 rounded-lg border border-line bg-surface p-5 shadow-sm lg:sticky lg:top-24">
+          <aside className="h-fit space-y-5 rounded-lg border border-line bg-surface p-5 lg:sticky lg:top-24">
             <h2 className="text-xl">ملخص الطلب</h2>
             <ul className="space-y-1 text-sm text-ink-muted">{items.map((i) => <li key={i.variant_id} className="flex justify-between gap-2"><span className="truncate">{i.name} · {i.label}</span><span className="num shrink-0">× {i.qty}</span></li>)}</ul>
             <div aria-busy={loading} className={loading ? "opacity-60 transition-opacity" : "transition-opacity"}>

@@ -47,7 +47,7 @@ export default function CartPage() {
                     <div className="flex min-w-0 flex-1 flex-col">
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0"><h2 className="line-clamp-2 text-base font-bold">{i.name}</h2><p className="text-sm text-ink-muted">{i.label}</p></div>
-                        <IconButton size="sm" aria-label={`حذف ${i.name}`} className="shrink-0 text-ink-muted hover:text-danger" onClick={() => remove(i.variant_id)}><IconTrash size={18} /></IconButton>
+                        <IconButton aria-label={`حذف ${i.name}`} className="shrink-0 text-ink-muted hover:text-danger" onClick={() => remove(i.variant_id)}><IconTrash size={18} /></IconButton>
                       </div>
                       <div className="mt-auto flex items-end justify-between gap-3 pt-3">
                         <QuantityStepper size="sm" value={i.qty} onChange={(q) => setQty(i.variant_id, q)} />
@@ -68,7 +68,7 @@ export default function CartPage() {
             ))}
           </ul>
 
-          <aside className="h-fit space-y-5 rounded-lg border border-line bg-surface p-5 shadow-sm lg:sticky lg:top-24">
+          <aside className="h-fit space-y-5 rounded-lg border border-line bg-surface p-5 lg:sticky lg:top-24">
             <h2 className="text-xl">ملخص الطلب</h2>
             <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); setCoupon(code.trim()); }}>
               <Input value={code} onChange={(e) => setCode(e.target.value)} placeholder="كود الخصم" aria-label="كود الخصم" dir="ltr" className="text-start" />

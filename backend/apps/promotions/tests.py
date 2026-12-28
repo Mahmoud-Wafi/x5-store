@@ -202,3 +202,16 @@ class FillImagesTests(TestCase):
             self.assertEqual(p.images.count(), 2)
             self.assertEqual(k.images.count(), 1)
             self.assertNotIn("old-demo", k.images.first().url)
+
+
+class FacetScopeTests(Base):
+    def test_filters_can_be_scoped_to_a_collection(self):
+        from apps.catalog.models import Collection
+        v = make_variant(Decimal("100"), "scoped", self.color, self.size)
+        other = Collection.objects.create(name_ar="تانية", slug="other-coll")
+        v.product.collection = other
+        v.product.save()
+        all_sizes = self.client.get("/api/filters").json()["sizes"]
+        scoped = self.client.get("/api/filters?collection=nope-none").json()["sizes"]
+        self.assertTrue(all_sizes)
+        self.assertEqual(scoped, [])

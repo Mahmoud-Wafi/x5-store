@@ -5,7 +5,7 @@ import { IconMinus, IconPlus } from "./icons";
 export function QuantityStepper({ value, onChange, min = 1, max = 99, size = "md", label = "الكمية" }: {
   value: number; onChange: (n: number) => void; min?: number; max?: number; size?: "sm" | "md"; label?: string;
 }) {
-  const h = size === "sm" ? "h-9" : "h-11";
+  const h = "h-11";
   const btn = cn("grid aspect-square place-items-center text-navy-600 transition-colors hover:bg-neutral-100 disabled:opacity-40 disabled:hover:bg-transparent", h);
   return (
     <div role="group" aria-label={label} className={cn("inline-flex items-center overflow-hidden rounded-xs border border-line-strong bg-surface", h)}>

@@ -92,11 +92,11 @@ export function PromotionForm({ id }: { id?: string }) {
         {!prev && <p className="text-sm text-gray-500">املا التواريخ والنوع عشان تظهر المعاينة.</p>}
         {prev?.products.map((p: any, i: number) => (
           <div key={i} className="rounded-lg bg-white p-3 text-sm shadow-sm">
-            <div className="mb-1 flex items-center justify-between"><b>{p.name}</b><span className="rounded bg-brand-yellow px-2 text-xs font-bold text-brand-navy">{p.badge}</span></div>
-            <span className="text-gray-400 line-through">{egp(p.old_price)}</span> <b className="text-brand-navy">{egp(p.new_price)}</b>
+            <div className="mb-1 flex items-center justify-between"><b>{p.name}</b><span className="rounded bg-yellow-400 px-2 text-xs font-bold text-navy-900">{p.badge}</span></div>
+            <span className="text-gray-400 line-through">{egp(p.old_price)}</span> <b className="text-navy-900">{egp(p.new_price)}</b>
             {p.free_qty > 0 && <div className="text-xs text-gray-600">{p.qty - p.free_qty} مدفوع + {p.free_qty} ببلاش</div>}
           </div>))}
-        {prev && <p className="rounded bg-brand-navy p-2 text-sm text-white">{prev.headline}</p>}
+        {prev && <p className="rounded bg-navy-900 p-2 text-sm text-white">{prev.headline}</p>}
         {prev?.warnings.map((w: string, i: number) => <p key={i} className="rounded bg-red-50 p-2 text-xs text-red-700">⚠ {w}</p>)}
       </aside>
     </div>

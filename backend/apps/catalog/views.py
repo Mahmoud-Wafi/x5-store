@@ -123,16 +123,23 @@ class Filters(APIView):
         from django.core.cache import cache
         from django.db.models import Count
 
-        data = cache.get("filters:facets")
+        coll = request.query_params.get("collection") or ""
+        key = f"filters:facets:{coll}"
+        data = cache.get(key)
         if data is None:
             base = Variant.objects.filter(is_active=True, product__is_active=True)
+            if coll:
+                base = base.filter(product__collection__slug=coll)
             sizes = (base.values("size__label", "size__kind", "size__sort")
                      .annotate(n=Count("product", distinct=True)).order_by("size__kind", "size__sort"))
             colors = base.values("color__slug", "color__name_ar", "color__hex").annotate(n=Count("product", distinct=True))
             from django.db.models import Max, Min
-            pr = Product.objects.filter(is_active=True).aggregate(lo=Min("base_price"), hi=Max("base_price"))
+            pq = Product.objects.filter(is_active=True)
+            if coll:
+                pq = pq.filter(collection__slug=coll)
+            pr = pq.aggregate(lo=Min("base_price"), hi=Max("base_price"))
             data = {"sizes": list(sizes), "colors": list(colors), "price": {"min": pr["lo"], "max": pr["hi"]}}
-            cache.set("filters:facets", data, 300)
+            cache.set(key, data, 300)
         return Response(data)
 
 

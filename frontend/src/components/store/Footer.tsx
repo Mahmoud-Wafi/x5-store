@@ -5,7 +5,7 @@ import type { Collection } from "@/types";
 
 export function Footer({ collections }: { collections: Collection[] }) {
   const h = "mb-3 text-base font-medium text-white";
-  const a = "block py-1.5 text-sm text-navy-100 hover:text-white hover:underline";
+  const a = "py-1.5 text-sm text-navy-100 hover:text-white hover:underline flex min-h-11 items-center";
   return (
     <footer className="on-dark mt-section border-t border-white/10 bg-navy-900 pb-24 pt-14 text-white md:pb-10">
       <Container>

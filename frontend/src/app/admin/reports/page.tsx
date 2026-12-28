@@ -16,12 +16,12 @@ export default function Reports() {
       {d && (<>
         <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
           {[["الأوردرات", d.orders], ["المبيعات", egp(d.revenue)], ["الخصومات", egp(d.discounts)], ["مدفوعات معلّقة", d.pending_payments], ["مخزون منخفض", d.low_stock]].map(([t, v]) => (
-            <div key={String(t)} className="rounded-xl bg-brand-navy p-4 text-white"><div className="text-xs text-white/70">{t}</div><div className="text-xl font-bold text-brand-yellow">{v}</div></div>))}
+            <div key={String(t)} className="rounded-xl bg-navy-900 p-4 text-white"><div className="text-xs text-white/70">{t}</div><div className="text-xl font-bold text-brand-yellow">{v}</div></div>))}
         </div>
         <div>
           <h2 className="mb-2 font-bold">المبيعات اليومية</h2>
           <div className="flex h-40 items-end gap-1">{d.daily.map((x: any) => (
-            <div key={x.day} title={`${x.day}: ${egp(x.revenue)} (${x.orders})`} className="flex-1 rounded-t bg-brand-yellow" style={{ height: `${(Number(x.revenue) / max) * 100}%` }} />))}</div>
+            <div key={x.day} title={`${x.day}: ${egp(x.revenue)} (${x.orders})`} className="flex-1 rounded-t bg-yellow-400" style={{ height: `${(Number(x.revenue) / max) * 100}%` }} />))}</div>
         </div>
         <div className="grid gap-6 md:grid-cols-3">
           <div><h2 className="mb-2 font-bold">حسب الحالة</h2>{Object.entries(d.by_status).map(([k, v]: any) => <div key={k} className="flex justify-between border-t py-1 text-sm"><span>{STATUS_AR[k]}</span><b>{v}</b></div>)}</div>

@@ -31,12 +31,12 @@ export function Section({ children, className, title, subtitle, action, tone = "
 
 export function Breadcrumbs({ items }: { items: { label: string; href?: string }[] }) {
   return (
-    <nav aria-label="مسار الصفحة" className="mb-5">
+    <nav aria-label="مسار الصفحة" className="mb-3">
       <ol className="flex flex-wrap items-center gap-1.5 text-sm text-ink-muted">
         {items.map((it, i) => (
           <li key={i} className="flex items-center gap-1.5">
             {i > 0 && <IconChevronRight size={14} className="rotate-180 text-neutral-400" />}
-            {it.href ? <Link href={it.href} className="hover:text-navy-600 hover:underline">{it.label}</Link>
+            {it.href ? <Link href={it.href} className="inline-flex min-h-11 items-center hover:text-ink hover:underline">{it.label}</Link>
               : <span aria-current="page" className="font-medium text-ink">{it.label}</span>}
           </li>
         ))}

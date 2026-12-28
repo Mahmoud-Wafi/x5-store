@@ -76,7 +76,7 @@ function ProofUpload({ o, onDone }: { o: Order; onDone: () => void }) {
     catch (e: any) { setErr(e.message); } finally { setBusy(false); }
   }
   return (
-    <section className="space-y-4 rounded-lg border border-line bg-surface p-5 shadow-sm" aria-labelledby="proof-h">
+    <section className="space-y-4 rounded-lg border border-line bg-surface p-5" aria-labelledby="proof-h">
       <h2 id="proof-h" className="text-xl">ارفع صورة التحويل</h2>
       <p className="text-sm text-ink-muted">المبلغ المطلوب تحويله: <b className="price text-ink">{egp(Number(o.deposit_amount) > 0 ? o.deposit_amount : o.total)}</b></p>
       <div role="button" tabIndex={0} aria-label="اضغط أو اسحب الصورة هنا"
@@ -122,7 +122,7 @@ export default function OrderPage({ params }: { params: { number: string } }) {
           <h1>طلب <span className="num">#{o.number}</span></h1>
           {o.status === "pending" && <span className="text-sm text-ink-muted" aria-live="polite">بنحدّث الحالة تلقائيًا</span>}
         </div>
-        <div className="mb-8 rounded-lg border border-line bg-surface p-5 shadow-sm"><Stepper o={o} /></div>
+        <div className="mb-8 rounded-lg border border-line bg-surface p-5"><Stepper o={o} /></div>
 
         <div className="grid gap-6 md:grid-cols-[1fr_20rem]">
           <div className="space-y-6">
@@ -145,7 +145,7 @@ export default function OrderPage({ params }: { params: { number: string } }) {
             </section>
           </div>
 
-          <aside className="h-fit space-y-4 rounded-lg border border-line bg-surface p-5 shadow-sm">
+          <aside className="h-fit space-y-4 rounded-lg border border-line bg-surface p-5">
             <h2 className="text-xl">الفاتورة</h2>
             <dl className="space-y-2 text-sm">
               <div className="flex justify-between"><dt className="text-ink-muted">المجموع</dt><dd className="price">{egp(o.subtotal)}</dd></div>

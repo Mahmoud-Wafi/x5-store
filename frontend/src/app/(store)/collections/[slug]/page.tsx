@@ -22,25 +22,22 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function CollectionPage({ params, searchParams }: Props) {
   const qs = new URLSearchParams({ ...searchParams, collection: params.slug }).toString();
-  const [c, data, facets] = await Promise.all([getCollection(params.slug), getProducts(qs), getFacets()]);
+  const [c, data, facets] = await Promise.all([getCollection(params.slug), getProducts(qs), getFacets(params.slug)]);
   if (!c) notFound();
   return (
     <>
-      <header className="relative isolate overflow-hidden bg-navy-600 text-white">
-        {c.hero_image
-          ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={c.hero_image} alt="" className="absolute inset-0 -z-10 h-full w-full object-cover opacity-50" />
-          : <div aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(60%_90%_at_90%_0%,theme(colors.navy.400),transparent)]" />}
-        <Container className="on-dark py-10 md:py-16">
-          <div className="[&_*]:!text-navy-100 [&_[aria-current]]:!text-white">
-            <Breadcrumbs items={[{ label: "الرئيسية", href: "/" }, { label: c.name_ar }]} />
-          </div>
-          <h1 className="!text-white text-display-sm md:text-display">{c.name_ar}</h1>
+      <header className="border-b border-line">
+        <Container className="pb-6 pt-6 md:pb-8 md:pt-8">
+          <Breadcrumbs items={[{ label: "الرئيسية", href: "/" }, { label: c.name_ar }]} />
+          <h1 className="text-3xl md:text-4xl">{c.name_ar}</h1>
           {/* البانر بيتكتب من الداتا ويختفي لوحده لما العرض يخلص */}
-          <div className="mt-4 flex flex-wrap gap-2">
-            {c.active_promotions.map((p) => (
-              <Badge key={p.id} tone="brand" className="!px-3 !py-1.5 !text-sm">{p.text} · لحد {dateAr(p.end_at)}</Badge>
-            ))}
-          </div>
+          {c.active_promotions.length > 0 && (
+            <div className="mt-4 flex flex-wrap gap-2">
+              {c.active_promotions.map((p) => (
+                <Badge key={p.id} tone="brand" className="!px-3 !py-1.5 !text-sm">{p.text} · لحد {dateAr(p.end_at)}</Badge>
+              ))}
+            </div>
+          )}
         </Container>
       </header>
       <Listing data={data} facets={facets} searchParams={searchParams} basePath={`/collections/${c.slug}`} />

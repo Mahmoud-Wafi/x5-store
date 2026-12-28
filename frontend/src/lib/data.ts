@@ -10,7 +10,7 @@ export type ShippingRate = { governorate: string; price: string };
 
 /** أدوات جلب للـRSC. السيرفر بس هو اللي بيحسب الفلوس، هنا قراءة فقط. */
 export const getCollections = () => api<Collection[] | Paginated<Collection>>("/api/collections").then((r) => (Array.isArray(r) ? r : r.results)).catch(() => [] as Collection[]);
-export const getFacets = () => api<Facets>("/api/filters").catch(() => ({ sizes: [], colors: [], price: { min: null, max: null } }) as Facets);
+export const getFacets = (collection = "") => api<Facets>(`/api/filters${collection ? `?collection=${encodeURIComponent(collection)}` : ""}`).catch(() => ({ sizes: [], colors: [], price: { min: null, max: null } }) as Facets);
 export const getShippingRates = () => api<ShippingRate[]>("/api/shipping-rates").catch(() => [] as ShippingRate[]);
 export const getProducts = (qs: string) =>
   api<Paginated<ProductListItem>>(`/api/products?${qs}`).catch(() => ({ count: 0, next: null, previous: null, results: [] }) as Paginated<ProductListItem>);
