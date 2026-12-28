@@ -1,3 +1,4 @@
+import { Logo } from "@/components/ui/Logo";
 import Link from "next/link";
 import { Container, IconWhatsapp } from "@/components/ui";
 import { BRAND, FULL_ADDRESS } from "@/lib/brand";
@@ -12,7 +13,7 @@ export function Footer({ collections }: { collections: Collection[] }) {
       <Container>
         <div className="grid gap-10 md:grid-cols-4">
           <div>
-            <div className="font-display text-4xl font-black text-white">X<span className="text-yellow-400">5</span></div>
+            <Logo className="h-9 text-white" />
             <p className="mt-3 max-w-xs text-sm text-navy-100">ملابس بتقدر تلبسها كل يوم. توصيل لكل محافظات مصر والدفع عند الاستلام.</p>
             <p className="mt-2 max-w-xs text-sm text-navy-100">{FULL_ADDRESS} · <span dir="ltr" className="inline-block">{BRAND.phoneLocal}</span></p>
             <a href={waLink("أهلاً X5، عندي استفسار")} target="_blank" rel="noopener" className="mt-4 inline-flex h-11 items-center gap-2 rounded-xs bg-yellow-400 px-4 text-sm font-medium text-navy-900 hover:bg-yellow-300">

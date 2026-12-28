@@ -1,4 +1,5 @@
 "use client";
+import { Logo } from "@/components/ui/Logo";
 import { motion, useMotionValueEvent, useScroll, AnimatePresence } from "framer-motion";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -63,7 +64,7 @@ export function Header({ collections }: { collections: Collection[] }) {
         compact ? "border-line" : "border-transparent")}>
         <div className={cn("relative mx-auto flex max-w-shell items-center gap-4 px-[var(--gutter)] transition-[height] duration-base ease-out", compact ? "h-14" : "h-16 md:h-[4.5rem]")}>
           <IconButton aria-label="القائمة" className="md:hidden" onClick={() => setMenu(true)}><IconMenu /></IconButton>
-          <Link href="/" dir="ltr" aria-label="X5 الرئيسية" className="absolute start-1/2 flex h-11 -translate-x-1/2 items-center px-2 font-display text-[2rem] font-black leading-none text-navy-900 rtl:translate-x-1/2">X<span className="text-yellow-400">5</span></Link>
+          <Link href="/" dir="ltr" aria-label="X5 الرئيسية" className="absolute start-1/2 flex h-11 -translate-x-1/2 items-center px-2 text-navy-900 rtl:translate-x-1/2"><Logo className="h-6" aria-hidden /></Link>
           <nav aria-label="الأقسام" className="hidden items-center gap-6 md:flex">
             {collections.map((c) => {
               const active = path === `/collections/${c.slug}`;

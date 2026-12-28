@@ -1,4 +1,5 @@
 "use client";
+import { Logo } from "@/components/ui/Logo";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -65,10 +66,10 @@ export function AdminGate({ children }: { children: React.ReactNode }) {
         {/* موبايل: شريط علوي + قائمة في Sheet. ديسكتوب: عمود ثابت */}
         <header className="sticky top-0 z-header flex h-14 items-center gap-2 bg-navy-900 px-3 text-white md:hidden">
           <IconButton aria-label="القائمة" variant="ghost" className="!text-white hover:!bg-white/10" onClick={() => setMenu(true)}><IconMenu /></IconButton>
-          <span dir="ltr" className="font-display text-xl font-black text-white">X<span className="text-yellow-400">5</span></span>
+          <Logo className="h-5 text-white" />
         </header>
         <aside className="on-dark sticky top-0 hidden h-screen w-56 shrink-0 overflow-y-auto bg-navy-900 p-4 text-white md:block">
-          <div dir="ltr" className="mb-6 flex items-baseline gap-2 text-start"><span className="font-display text-2xl font-black text-white">X<span className="text-yellow-400">5</span></span><span className="text-xs text-white/70">لوحة التحكم</span></div>
+          <div dir="ltr" className="mb-6 flex items-baseline gap-2 text-start"><Logo className="h-7 text-white" /><span className="text-xs text-white/70">لوحة التحكم</span></div>
           <Nav path={path} user={user} />
         </aside>
         <Sheet open={menu} onClose={() => setMenu(false)} title="لوحة التحكم" side="end"><div className="rounded-xs bg-navy-900 p-3 text-white"><Nav path={path} user={user} onNav={() => setMenu(false)} /></div></Sheet>
