@@ -15,7 +15,7 @@ import {
   shippedWaMsg,
   type ProofItem,
 } from "@/components/admin/workflow";
-import { IconCheck, IconClose, IconPhone, IconWhatsapp, Sheet, useToast } from "@/components/ui";
+import { IconCheck, IconClose, IconPhone, IconWhatsapp, PaginationBar, Sheet, useToast } from "@/components/ui";
 import { send, useAdminData } from "@/hooks/useAdmin";
 import { cn } from "@/lib/cn";
 import { dateTimeAr, egp } from "@/lib/format";
@@ -245,11 +245,14 @@ function OrderDetailPanel({
   );
 }
 
+const ORDERS_PAGE_SIZE = 20;
+
 function OrdersContent() {
   const sp = useSearchParams();
   const [status, setStatus] = useState(sp.get("status") ?? "");
   const [payMethod, setPayMethod] = useState("");
   const [q, setQ] = useState("");
+  const [page, setPage] = useState(1);
   const [open, setOpen] = useState<number | null>(() => {
     const id = Number(sp.get("order"));
     return Number.isFinite(id) && id > 0 ? id : null;
@@ -257,9 +260,10 @@ function OrdersContent() {
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
 
-  const list = useAdminData<OrderRow[]>(
-    `/admin/api/orders?status=${status}&payment_method=${payMethod}&q=${encodeURIComponent(q)}`,
+  const list = useAdminData<{ count: number; results: OrderRow[] }>(
+    `/admin/api/orders?status=${status}&payment_method=${payMethod}&q=${encodeURIComponent(q)}&page=${page}&page_size=${ORDERS_PAGE_SIZE}`,
   );
+  const rows = list.data?.results ?? null;
   const overview = useAdminData<{ counts: { by_status: Record<string, number>; total_orders: number } }>("/admin/api/overview");
   const det = useAdminData<OrderDetailData>(open ? `/admin/api/orders/${open}` : null);
   const toast = useToast();
@@ -269,7 +273,7 @@ function OrdersContent() {
     const id = Number(sp.get("order"));
     if (Number.isFinite(id) && id > 0) setOpen(id);
     const st = sp.get("status");
-    if (st !== null) setStatus(st);
+    if (st !== null) { setStatus(st); setPage(1); }
   }, [sp]);
 
   const refreshAll = () => { list.reload(); det.reload(); overview.reload(); };
@@ -378,7 +382,7 @@ function OrdersContent() {
             <button
               key={t.key || "all"}
               type="button"
-              onClick={() => setStatus(t.key)}
+              onClick={() => { setStatus(t.key); setPage(1); }}
               className={cn(
                 "inline-flex h-9 shrink-0 items-center gap-2 rounded-full border px-3.5 text-xs font-bold transition-all",
                 active
@@ -401,13 +405,13 @@ function OrdersContent() {
           aria-label="بحث في الطلبات"
           placeholder="ابحث برقم الطلب (#101) أو الموبايل أو الاسم…"
           value={q}
-          onChange={(e) => setQ(e.target.value)}
+          onChange={(e) => { setQ(e.target.value); setPage(1); }}
           className={inp + " w-full sm:w-80"}
         />
         <select
           aria-label="طريقة الدفع"
           value={payMethod}
-          onChange={(e) => setPayMethod(e.target.value)}
+          onChange={(e) => { setPayMethod(e.target.value); setPage(1); }}
           className={inp + " w-full sm:w-44"}
         >
           <option value="">كل طرق الدفع</option>
@@ -422,9 +426,9 @@ function OrdersContent() {
       <div className={cn("grid gap-5", open ? "lg:grid-cols-[minmax(0,1fr)_27rem]" : "")}>
         {/* الجدول على الديسكتوب / الكروت على الموبايل */}
         <div className="min-w-0">
-          {!list.data ? (
+          {!rows ? (
             <div className="skeleton h-64 rounded-2xl" aria-busy />
-          ) : list.data.length === 0 ? (
+          ) : rows.length === 0 ? (
             <p className="rounded-2xl border border-dashed border-line-strong bg-surface-muted/60 p-10 text-center text-sm text-ink-muted">
               مفيش طلبات مطابقة للبحث أو الفلتر الحالي
             </p>
@@ -442,7 +446,7 @@ function OrdersContent() {
                     </tr>
                   </thead>
                   <tbody>
-                    {list.data.map((o) => {
+                    {rows.map((o) => {
                       const sel = open === o.id;
                       return (
                         <tr
@@ -492,7 +496,7 @@ function OrdersContent() {
               </div>
 
               <ul className="space-y-3 md:hidden">
-                {list.data.map((o) => (
+                {rows.map((o) => (
                   <li key={o.id}>
                     <button
                       type="button"
@@ -521,6 +525,12 @@ function OrdersContent() {
                   </li>
                 ))}
               </ul>
+              <PaginationBar
+                page={page}
+                total={list.data?.count}
+                pageSize={ORDERS_PAGE_SIZE}
+                onChange={(p) => { setPage(p); window.scrollTo({ top: 0, behavior: "smooth" }); }}
+              />
             </>
           )}
         </div>

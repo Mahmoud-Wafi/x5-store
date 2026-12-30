@@ -4,22 +4,20 @@ import Link from "next/link";
 import type { Facets } from "@/lib/data";
 import type { Paginated, ProductListItem } from "@/types";
 import { FilterButton, FilterSidebar, SortSelect } from "./FilterPanel";
-import { LoadMoreGrid } from "./LoadMoreGrid";
+import { ProductGrid } from "./ProductGrid";
 import { QuickChips } from "./QuickChips";
 
-/** عرض نتائج مشترك بين صفحة القسم والبحث. الترقيم من next/previous بتوع DRF. */
+/** عرض نتائج مشترك بين صفحة القسم والبحث بترقيم كامل (SEO + URL). */
 export function Listing({ data, facets, searchParams, basePath }: {
   data: Paginated<ProductListItem>; facets: Facets; searchParams: Record<string, string>; basePath: string;
 }) {
   const page = Math.max(1, Number(searchParams.page) || 1);
+  const pageSize = Math.min(48, Math.max(1, Number(searchParams.page_size) || 24));
   const hrefFor = (p: number) => {
-    const q = new URLSearchParams(searchParams); p > 1 ? q.set("page", String(p)) : q.delete("page");
+    const q = new URLSearchParams(searchParams);
+    p > 1 ? q.set("page", String(p)) : q.delete("page");
     return `${basePath}${q.size ? `?${q}` : ""}`;
   };
-  const qp = new URLSearchParams(searchParams); qp.delete("page");
-  if (basePath.startsWith("/collections/")) qp.set("collection", decodeURIComponent(basePath.split("/")[2]));
-  const query = qp.toString();
-  const listKey = `${basePath}?${query}#${page}`;
   return (
     <Container className="py-8 md:py-12">
       <QuickChips facets={facets} searchParams={searchParams} basePath={basePath} />
@@ -32,8 +30,15 @@ export function Listing({ data, facets, searchParams, basePath }: {
         <div className="min-w-0">
           {data.results.length ? (
             <>
-              <LoadMoreGrid key={listKey} initial={data.results} hasNext={!!data.next} total={data.count} query={query} startPage={page} />
-              <noscript><Pagination page={page} hasNext={!!data.next} hasPrev={!!data.previous} hrefFor={hrefFor} total={data.count} pageSize={24} /></noscript>
+              <ProductGrid products={data.results} className="lg:grid-cols-3 xl:grid-cols-4" />
+              <Pagination
+                page={page}
+                hasNext={!!data.next}
+                hasPrev={!!data.previous}
+                hrefFor={hrefFor}
+                total={data.count}
+                pageSize={pageSize}
+              />
             </>
           ) : (
             <EmptyState icon={<IconSearch size={28} />} title="مفيش منتجات مطابقة"

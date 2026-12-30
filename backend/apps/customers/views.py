@@ -2,6 +2,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.catalog.models import Product
+from apps.core.pagination import paginate_qs
 from apps.orders.models import Order
 
 from .models import Address, Customer, WishlistItem
@@ -59,17 +60,21 @@ class WishlistItemView(APIView):
 class MyOrders(APIView):
     @_guard
     def get(self, request, c):
-        orders = Order.objects.filter(customer=c).prefetch_related("items")[:50]
-        return Response([
-            {
+        qs = Order.objects.filter(customer=c).prefetch_related("items")
+
+        def serialize(o):
+            return {
                 "number": o.number, "status": o.status, "status_label": Order.Status(o.status).label,
                 "total": o.total, "created_at": o.created_at,
                 "items_count": sum(i.qty for i in o.items.all() if not i.is_gift),
                 "preview": [i.name_snapshot for i in o.items.all() if not i.is_gift][:3],
                 "lines_count": sum(1 for i in o.items.all() if not i.is_gift),
             }
-            for o in orders
-        ])
+
+        if "page" in request.query_params:
+            items, meta = paginate_qs(request, qs, default_size=10, max_size=50)
+            return Response({**meta, "results": [serialize(o) for o in items]})
+        return Response([serialize(o) for o in qs[:50]])
 
 
 class MyAddresses(APIView):

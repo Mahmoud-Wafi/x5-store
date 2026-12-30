@@ -4,6 +4,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.catalog.services.stock import manual_adjust
+from apps.core.pagination import paginate_qs
 from apps.orders.models import Order
 from apps.orders.services.transitions import InvalidTransition, move
 from apps.payments.models import PaymentProof
@@ -59,6 +60,9 @@ class OrderList(APIView):
             if num.isdigit():
                 cond |= Q(number=int(num))
             qs = qs.filter(cond)
+        if "page" in request.query_params:
+            items, meta = paginate_qs(request, qs, default_size=20, max_size=100)
+            return Response({**meta, "results": [_order_summary(o) for o in items]})
         return Response([_order_summary(o) for o in qs[:150]])
 
 

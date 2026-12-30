@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { Badge, Btn, Err, ResponsiveTable, Title, inp } from "@/components/admin/ui";
+import { PaginationBar } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useAdminData } from "@/hooks/useAdmin";
 import { egp } from "@/lib/format";
@@ -45,10 +46,14 @@ export default function Products() {
           { key: "state", label: "الحالة", render: (p: any) => (p.is_active ? <Badge tone="green">ظاهر</Badge> : <Badge>مخفي</Badge>) },
         ]}
         actions={(p: any) => <Link href={`/admin/products/${p.id}`} className="inline-flex min-h-11 items-center px-2 text-sm font-bold text-navy-900 underline underline-offset-4 hover:text-navy-600">تعديل</Link>} />
-      <div className="mt-3 flex gap-2">
-        <Btn kind="ghost" disabled={!list.data?.previous} onClick={() => setPage(page - 1)}>السابق</Btn>
-        <Btn kind="ghost" disabled={!list.data?.next} onClick={() => setPage(page + 1)}>التالي</Btn>
-      </div>
+      <PaginationBar
+        page={page}
+        total={list.data?.count}
+        pageSize={30}
+        hasNext={!!list.data?.next}
+        hasPrev={!!list.data?.previous}
+        onChange={(p) => { setPage(p); window.scrollTo({ top: 0, behavior: "smooth" }); }}
+      />
     </div>
   );
 }

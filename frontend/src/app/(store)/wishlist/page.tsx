@@ -3,14 +3,24 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { PageEnter } from "@/components/motion";
 import { ProductGrid } from "@/components/store/ProductGrid";
-import { Badge, Breadcrumbs, Button, Container, EmptyState, IconHeart, IconTrash, Skeleton } from "@/components/ui";
+import { Badge, Breadcrumbs, Button, Container, EmptyState, IconHeart, IconTrash, PaginationBar, Skeleton } from "@/components/ui";
 import { buttonClasses } from "@/components/ui/buttonStyles";
 import { useWishlist } from "@/store/wishlist";
+
+const WISHLIST_PAGE_SIZE = 12;
 
 export default function WishlistPage() {
   const { items, clear } = useWishlist();
   const [mounted, setMounted] = useState(false);
+  const [page, setPage] = useState(1);
   useEffect(() => setMounted(true), []);
+
+  const totalPages = Math.max(1, Math.ceil(items.length / WISHLIST_PAGE_SIZE));
+  useEffect(() => {
+    if (page > totalPages) setPage(totalPages);
+  }, [page, totalPages]);
+
+  const pageItems = items.slice((page - 1) * WISHLIST_PAGE_SIZE, page * WISHLIST_PAGE_SIZE);
 
   if (!mounted) {
     return (
@@ -31,7 +41,7 @@ export default function WishlistPage() {
             {items.length > 0 && <Badge tone="brand" className="num">{items.length}</Badge>}
           </div>
           {items.length > 0 && (
-            <Button variant="ghost" size="sm" icon={<IconTrash size={16} />} onClick={clear}>
+            <Button variant="ghost" size="sm" icon={<IconTrash size={16} />} onClick={() => { clear(); setPage(1); }}>
               مسح الكل
             </Button>
           )}
@@ -45,10 +55,17 @@ export default function WishlistPage() {
             action={<Link href="/" className={buttonClasses()}>تصفّح المنتجات</Link>}
           />
         ) : (
-          <ProductGrid products={items} />
+          <>
+            <ProductGrid products={pageItems} />
+            <PaginationBar
+              page={page}
+              total={items.length}
+              pageSize={WISHLIST_PAGE_SIZE}
+              onChange={(p) => { setPage(p); window.scrollTo({ top: 0, behavior: "smooth" }); }}
+            />
+          </>
         )}
       </Container>
     </PageEnter>
   );
 }
-

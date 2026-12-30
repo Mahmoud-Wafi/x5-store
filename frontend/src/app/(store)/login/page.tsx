@@ -19,8 +19,10 @@ const safeNext = (n: string | null) => (n && n.startsWith("/") && !n.startsWith(
 function readSent(): number[] {
   try { const a: number[] = JSON.parse(sessionStorage.getItem("otp-sent") || "[]"); return a.filter((t) => Date.now() - t < 3600_000); } catch {
     return [];
+  }
+}
 
-    function LoginForm() {
+function LoginForm() {
       const router = useRouter();
       const next = safeNext(useSearchParams().get("next"));
       const { me, logout } = useCustomer();

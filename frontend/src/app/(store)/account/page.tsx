@@ -2,14 +2,17 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { PageEnter } from "@/components/motion";
-import { Badge, Breadcrumbs, Button, Container, EmptyState, IconTrash, Skeleton, useToast } from "@/components/ui";
+import { Badge, Breadcrumbs, Button, Container, EmptyState, IconTrash, PaginationBar, Skeleton, useToast } from "@/components/ui";
 import { buttonClasses } from "@/components/ui/buttonStyles";
 import { shortPhone, useCustomer } from "@/hooks/useAuth";
 import { api } from "@/lib/api";
 import { dateAr, egp } from "@/lib/format";
 
 type MyOrder = { number: number; status: string; status_label: string; total: string; created_at: string; items_count: number; lines_count: number; preview: string[] };
+type MyOrdersPage = { count: number; page: number; page_size: number; total_pages: number; next: number | null; previous: number | null; results: MyOrder[] };
 type MyAddress = { id: number; governorate: string; city: string; area: string; street: string; building: string; landmark: string; is_default: boolean };
+
+const ORDERS_PAGE_SIZE = 10;
 
 const TONE: Record<string, "success" | "danger" | "brand" | "neutral"> = {
   delivered: "success", cancelled: "danger", returned: "danger", shipped: "brand", ready: "brand", paid: "brand", pending: "neutral",
@@ -18,16 +21,25 @@ const TONE: Record<string, "success" | "danger" | "brand" | "neutral"> = {
 export default function AccountPage() {
   const { me, logout } = useCustomer();
   const toast = useToast();
-  const [orders, setOrders] = useState<MyOrder[] | null>(null);
+  const [page, setPage] = useState(1);
+  const [ordersPage, setOrdersPage] = useState<MyOrdersPage | null>(null);
   const [addresses, setAddresses] = useState<MyAddress[] | null>(null);
 
-  const load = useCallback(() => {
-    api<MyOrder[]>("/api/me/orders").then(setOrders).catch(() => setOrders([]));
+  const loadOrders = useCallback((p: number) => {
+    api<MyOrdersPage>(`/api/me/orders?page=${p}&page_size=${ORDERS_PAGE_SIZE}`)
+      .then(setOrdersPage)
+      .catch(() => setOrdersPage({ count: 0, page: p, page_size: ORDERS_PAGE_SIZE, total_pages: 1, next: null, previous: null, results: [] }));
+  }, []);
+  const loadAddresses = useCallback(() => {
     api<MyAddress[]>("/api/me/addresses").then(setAddresses).catch(() => setAddresses([]));
   }, []);
   useEffect(() => {
-    if (me?.logged_in) load();
-  }, [me?.logged_in, load]);
+    if (me?.logged_in) loadOrders(page);
+  }, [me?.logged_in, page, loadOrders]);
+  useEffect(() => {
+    if (me?.logged_in) loadAddresses();
+  }, [me?.logged_in, loadAddresses]);
+  const orders = ordersPage?.results ?? null;
 
   const removeAddress = async (id: number) => {
     try {
@@ -74,23 +86,31 @@ export default function AccountPage() {
             <EmptyState title="لسه معملتش طلبات" description="أول ما تطلب هتلاقي تتبّع الطلب هنا."
               action={<Link href="/" className={buttonClasses()}>ابدأ التسوق</Link>} />
           ) : (
-            <ul className="space-y-3">
-              {orders.map((o) => (
-                <li key={o.number}>
-                  <Link href={`/orders/${o.number}`} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-surface p-4 shadow-xs transition-shadow hover:shadow-card md:p-5">
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-2">
-                        <span className="num font-black">طلب #{o.number}</span>
-                        <Badge tone={TONE[o.status] ?? "neutral"}>{o.status_label}</Badge>
+            <>
+              <ul className="space-y-3">
+                {orders.map((o) => (
+                  <li key={o.number}>
+                    <Link href={`/orders/${o.number}`} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-surface p-4 shadow-xs transition-shadow hover:shadow-card md:p-5">
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2">
+                          <span className="num font-black">طلب #{o.number}</span>
+                          <Badge tone={TONE[o.status] ?? "neutral"}>{o.status_label}</Badge>
+                        </div>
+                        <p className="mt-1 truncate text-sm text-ink-muted">{o.preview.join("، ")}{o.lines_count > o.preview.length ? " ..." : ""}</p>
+                        <p className="num mt-0.5 text-caption text-ink-muted">{dateAr(o.created_at, { day: "numeric", month: "long", year: "numeric" })} · {o.items_count} قطعة</p>
                       </div>
-                      <p className="mt-1 truncate text-sm text-ink-muted">{o.preview.join("، ")}{o.lines_count > o.preview.length ? " ..." : ""}</p>
-                      <p className="num mt-0.5 text-caption text-ink-muted">{dateAr(o.created_at, { day: "numeric", month: "long", year: "numeric" })} · {o.items_count} قطعة</p>
-                    </div>
-                    <div className="num text-lg font-black">{egp(o.total)}</div>
-                  </Link>
-                </li>
-              ))}
-            </ul>
+                      <div className="num text-lg font-black">{egp(o.total)}</div>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+              <PaginationBar
+                page={page}
+                total={ordersPage?.count}
+                pageSize={ORDERS_PAGE_SIZE}
+                onChange={(p) => { setPage(p); window.scrollTo({ top: 0, behavior: "smooth" }); }}
+              />
+            </>
           )}
         </section>
 

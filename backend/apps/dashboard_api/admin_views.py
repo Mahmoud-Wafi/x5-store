@@ -23,6 +23,7 @@ from rest_framework.views import APIView
 from apps.catalog.models import Banner, Collection, Color, Product, ProductImage, Size, StockMovement, Variant
 from apps.catalog.services import stock
 from apps.core.models import StoreSettings
+from apps.core.pagination import OptionalPagePagination, paginate_qs
 from apps.core.storage import save_product_image
 from apps.customers.models import Customer
 from apps.orders.models import Order, OrderItem
@@ -178,6 +179,7 @@ class SizeVS(AdminVS):
 class BannerVS(AdminVS):
     serializer_class = S.BannerSerializer
     queryset = Banner.objects.all()
+    pagination_class = OptionalPagePagination
 
     @action(detail=False, methods=["post"], parser_classes=[MultiPartParser, FormParser], url_path="upload")
     def upload(self, request):
@@ -203,6 +205,7 @@ class ShippingVS(AdminVS):
 
 class PromotionVS(AdminVS):
     serializer_class = S.PromotionSerializer
+    pagination_class = OptionalPagePagination
 
     def get_queryset(self):
         qs = Promotion.objects.order_by("-created_at")
@@ -302,6 +305,9 @@ class InventoryList(APIView):
             qs = qs.filter(Q(product__name_ar__icontains=q) | Q(sku__icontains=q))
         if p.get("low") == "1":
             qs = qs.filter(stock_qty__lte=F("reserved_qty") + F("low_stock_threshold"))
+        if "page" in p:
+            items, meta = paginate_qs(request, qs, default_size=30, max_size=100)
+            return Response({**meta, "results": S.AdminVariantSerializer(items, many=True).data})
         return Response(S.AdminVariantSerializer(qs[:300], many=True).data)
 
 
@@ -321,6 +327,9 @@ class CustomerList(APIView):
         qs = Customer.objects.annotate(spent=Sum("orders__total", filter=Q(orders__status="delivered"))).order_by("-created_at")
         if q := request.query_params.get("q"):
             qs = qs.filter(Q(phone__icontains=q) | Q(name__icontains=q))
+        if "page" in request.query_params:
+            items, meta = paginate_qs(request, qs, default_size=30, max_size=100)
+            return Response({**meta, "results": [{**S.CustomerAdminSerializer(c).data, "spent": c.spent or 0} for c in items]})
         return Response([{**S.CustomerAdminSerializer(c).data, "spent": c.spent or 0} for c in qs[:200]])
 
 
@@ -471,6 +480,23 @@ class PaymentQueueFull(APIView):
         counts = {"pending": 0, "approved": 0, "rejected": 0}
         for r in counts_raw:
             counts[r["status"]] = r["n"]
+        if "page" in request.query_params:
+            page_items, meta = paginate_qs(request, qs, default_size=12, max_size=100)
+            serialized = [{
+                "id": p.id, "order_id": p.order_id, "order_number": p.order.number,
+                "order_status": p.order.status, "payment_method": p.order.payment_method,
+                "phone": p.order.customer.phone, "customer_name": p.order.customer.name,
+                "total": p.order.total, "deposit": p.order.deposit_amount,
+                "amount_claimed": p.amount_claimed, "reference": p.reference_no, "sender_phone": p.sender_phone,
+                "uploaded_at": p.uploaded_at, "status": p.status,
+                "reviewed_by": p.reviewed_by, "reviewed_at": p.reviewed_at,
+                "image": f"/admin/api/proofs/{p.id}/image",
+                "reject_reason": p.reject_reason,
+            } for p in page_items]
+            resp = {**meta, "results": serialized}
+            if request.query_params.get("with_counts") == "1":
+                resp["counts"] = counts
+            return Response(resp)
         items = [{
             "id": p.id, "order_id": p.order_id, "order_number": p.order.number,
             "order_status": p.order.status, "payment_method": p.order.payment_method,

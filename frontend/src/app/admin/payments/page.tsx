@@ -9,15 +9,21 @@ import {
   rejectedWaMsg,
   type ProofItem,
 } from "@/components/admin/workflow";
-import { IconCheck, IconWhatsapp, useToast } from "@/components/ui";
+import { IconCheck, IconWhatsapp, PaginationBar, useToast } from "@/components/ui";
 import { send, useAdminData } from "@/hooks/useAdmin";
 import { cn } from "@/lib/cn";
 import { egp } from "@/lib/format";
 
 type QueueRes = {
   counts: { pending: number; approved: number; rejected: number };
+  count: number;
+  page: number;
+  page_size: number;
+  total_pages: number;
   results: ProofItem[];
 };
+
+const PAYMENTS_PAGE_SIZE = 12;
 
 const TABS: { key: "pending" | "approved" | "rejected"; label: string }[] = [
   { key: "pending", label: "في الانتظار" },
@@ -29,7 +35,8 @@ type LastAction = { kind: "approved" | "rejected"; orderNumber: number; orderId:
 
 export default function Payments() {
   const [tab, setTab] = useState<"pending" | "approved" | "rejected">("pending");
-  const q = useAdminData<QueueRes>(`/admin/api/payments?status=${tab}&with_counts=1`);
+  const [page, setPage] = useState(1);
+  const q = useAdminData<QueueRes>(`/admin/api/payments?status=${tab}&with_counts=1&page=${page}&page_size=${PAYMENTS_PAGE_SIZE}`);
   const [busy, setBusy] = useState<number | null>(null);
   const [last, setLast] = useState<LastAction | null>(null);
   const toast = useToast();
@@ -152,7 +159,7 @@ export default function Payments() {
             <button
               key={t.key}
               type="button"
-              onClick={() => setTab(t.key)}
+              onClick={() => { setTab(t.key); setPage(1); }}
               className={cn(
                 "inline-flex h-10 items-center gap-2 rounded-full border px-4 text-sm font-bold transition-all",
                 active
@@ -200,6 +207,12 @@ export default function Payments() {
           ))}
         </div>
       )}
+      <PaginationBar
+        page={page}
+        total={q.data?.count}
+        pageSize={PAYMENTS_PAGE_SIZE}
+        onChange={(p) => { setPage(p); window.scrollTo({ top: 0, behavior: "smooth" }); }}
+      />
     </div>
   );
 }

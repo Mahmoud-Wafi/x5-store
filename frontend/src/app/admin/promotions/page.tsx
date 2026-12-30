@@ -2,14 +2,18 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Badge, Btn, Err, ResponsiveTable, Title, useDialogs } from "@/components/admin/ui";
-import { useToast } from "@/components/ui";
+import { PaginationBar, useToast } from "@/components/ui";
 import { send, useAdminData } from "@/hooks/useAdmin";
 
 const T: Record<string, string> = { percentage: "نسبة", fixed_amount: "مبلغ", bundle: "باندل", buy_x_get_y: "X وY" };
+const PAGE_SIZE = 20;
 
 export default function Promotions() {
   const [state, setState] = useState("");
-  const list = useAdminData<any[]>(`/admin/api/promotions/?state=${state}`);
+  const [page, setPage] = useState(1);
+  const list = useAdminData<{ count: number; results: any[] }>(
+    `/admin/api/promotions/?state=${state}&page=${page}&page_size=${PAGE_SIZE}`,
+  );
   const toast = useToast();
   const { confirm } = useDialogs();
   const now = Date.now();
@@ -19,10 +23,10 @@ export default function Promotions() {
   }
   return (
     <div>
-      <Title right={<Link href="/admin/promotions/new" className="inline-flex min-h-11 items-center rounded-xs bg-navy-900 px-4 text-sm font-medium text-white hover:bg-navy-600">+ عرض</Link>}>العروض</Title>
-      <div className="mb-3 flex flex-wrap gap-2">{[["", "الكل"], ["active", "النشط"], ["ended", "المنتهي"]].map(([k, v]) => <Btn key={k} kind={state === k ? "primary" : "ghost"} onClick={() => setState(k)}>{v}</Btn>)}</div>
+      <Title right={<Link href="/admin/promotions/new" className="inline-flex min-h-11 items-center rounded-md bg-navy-900 px-4 text-sm font-medium text-white hover:bg-navy-600">+ عرض</Link>}>العروض</Title>
+      <div className="mb-3 flex flex-wrap gap-2">{[["", "الكل"], ["active", "النشط"], ["ended", "المنتهي"]].map(([k, v]) => <Btn key={k} kind={state === k ? "primary" : "ghost"} onClick={() => { setState(k); setPage(1); }}>{v}</Btn>)}</div>
       <Err msg={list.error} />
-      <ResponsiveTable rows={list.data} rowKey={(p) => p.id} empty="مفيش عروض"
+      <ResponsiveTable rows={list.data?.results} rowKey={(p) => p.id} empty="مفيش عروض"
         columns={[
           { key: "name", label: "العرض" },
           { key: "type", label: "النوع", render: (p) => `${T[p.type]} ${p.type === "percentage" ? `${Number(p.value)}%` : p.type === "bundle" ? `${p.bundle_qty}/${p.bundle_pay}` : ""}` },
@@ -32,6 +36,12 @@ export default function Promotions() {
           { key: "live", label: "حالة", render: (p) => (p.is_active && new Date(p.start_at).getTime() <= now && new Date(p.end_at).getTime() >= now ? <Badge tone="green">شغّال</Badge> : <Badge>متوقف/منتهي</Badge>) },
         ]}
         actions={(p) => <><Link className="inline-flex min-h-11 items-center px-2 text-sm font-bold text-navy-900 underline underline-offset-4 hover:text-navy-600" href={`/admin/promotions/${p.id}`}>تعديل</Link> <Btn kind="danger" onClick={() => del(p)}>حذف</Btn></>} />
+      <PaginationBar
+        page={page}
+        total={list.data?.count}
+        pageSize={PAGE_SIZE}
+        onChange={(p) => { setPage(p); window.scrollTo({ top: 0, behavior: "smooth" }); }}
+      />
     </div>
   );
 }
