@@ -137,13 +137,13 @@ export function SearchBox({ onDone }: { onDone: () => void }) {
                     <div className="h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-navy-900">
                       {c.hero_image
                         ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={c.hero_image} alt="" className="h-full w-full object-cover" />
-                        : <div className="grid h-full w-full place-items-center font-display text-sm font-black text-yellow-400">X5</div>}
+                        : <div className="grid h-full w-full place-items-center font-display text-sm font-black text-accent-300">X5</div>}
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="truncate text-sm font-bold text-ink">{c.name_ar}</div>
                       <div className="num text-caption text-ink-muted">{c.product_count} منتج</div>
                     </div>
-                    <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white text-navy-900 ring-1 ring-inset ring-line transition-colors group-hover:bg-yellow-400 group-hover:ring-yellow-400">
+                    <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white text-navy-900 ring-1 ring-inset ring-line transition-colors group-hover:bg-navy-900 group-hover:text-white group-hover:ring-navy-900">
                       <IconChevronLeft size={16} />
                     </span>
                   </Link>
@@ -175,7 +175,7 @@ export function SearchBox({ onDone }: { onDone: () => void }) {
                       <span className="flex items-center gap-2">
                         <span className="line-clamp-1 text-sm font-semibold text-ink">{p.name_ar}</span>
                         {p.badges[0] && (
-                          <span className="shrink-0 rounded-full bg-yellow-400 px-2 py-0.5 text-[10px] font-black text-navy-900">
+                          <span className="shrink-0 rounded-xs bg-navy-900 px-1.5 py-0.5 text-[10px] font-bold text-white">
                             <span dir={/^-\d+%$/.test(p.badges[0]) ? "ltr" : "rtl"} className="inline-block">{p.badges[0]}</span>
                           </span>
                         )}
@@ -192,7 +192,7 @@ export function SearchBox({ onDone }: { onDone: () => void }) {
               className="mt-4 flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-navy-900 text-sm font-bold text-white shadow-xs transition-colors hover:bg-navy-700"
             >
               <span>عرض كل النتائج</span>
-              <span className="num text-yellow-300">({state.status === "ready" ? state.count : 0})</span>
+              <span className="num text-accent-300">({state.status === "ready" ? state.count : 0})</span>
             </button>
           </div>
         )}
@@ -234,7 +234,7 @@ export function SearchBox({ onDone }: { onDone: () => void }) {
                     <button
                       type="button"
                       onClick={() => setQ(item)}
-                      className="inline-flex min-h-9 items-center rounded-full bg-surface-muted px-3.5 text-sm font-medium text-ink ring-1 ring-inset ring-line transition-colors hover:bg-yellow-100 hover:ring-yellow-400"
+                      className="inline-flex min-h-9 items-center rounded-md bg-surface-muted px-3.5 text-sm font-medium text-ink ring-1 ring-inset ring-line transition-colors hover:bg-surface-sunken hover:ring-line-strong"
                     >
                       {item}
                     </button>

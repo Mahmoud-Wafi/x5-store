@@ -98,7 +98,7 @@ export default function TrackPage() {
                     return (
                       <li key={s.id} className="relative flex items-center gap-3 sm:flex-col sm:gap-0 sm:text-center">
                         {i > 0 && <span aria-hidden className={cn("absolute end-1/2 top-4 hidden h-0.5 w-full sm:block", i <= cur ? "bg-navy-900" : "bg-neutral-200")} />}
-                        <span className={cn("relative z-10 grid h-8 w-8 shrink-0 place-items-center rounded-full border-2 text-xs font-bold", done ? "border-navy-900 bg-navy-900 text-white" : now ? "border-yellow-400 bg-yellow-400 text-navy-900" : "border-neutral-300 bg-white text-neutral-400")}>
+                        <span className={cn("relative z-10 grid h-8 w-8 shrink-0 place-items-center rounded-full border-2 text-xs font-bold", done ? "border-navy-900 bg-navy-900 text-white" : now ? "border-accent-500 bg-accent-500 text-white" : "border-neutral-300 bg-white text-neutral-400")}>
                           {done ? <IconCheck size={15} /> : <span className="num">{i + 1}</span>}
                         </span>
                         <span className={cn("text-xs font-bold sm:mt-2", now || done ? "text-ink" : "text-neutral-400")}>{s.label}</span>

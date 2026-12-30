@@ -43,7 +43,7 @@ function Stepper({ o }: { o: Order }) {
               </>
             )}
             <span className={cn("relative z-10 grid h-8 w-8 shrink-0 place-items-center rounded-full border-2 text-xs font-bold transition-colors duration-base",
-              done ? "border-navy-600 bg-navy-600 text-white" : now ? "border-yellow-400 bg-yellow-400 text-navy-900" : "border-neutral-300 bg-white text-neutral-400")}>
+              done ? "border-navy-600 bg-navy-600 text-white" : now ? "border-accent-500 bg-accent-500 text-white" : "border-neutral-300 bg-white text-neutral-400")}>
               {done ? <IconCheck size={16} /> : <span className="num">{i + 1}</span>}
             </span>
             <div className="min-w-0 sm:mt-2">
@@ -183,12 +183,12 @@ export default function OrderPage({ params }: { params: { number: string } }) {
               <div className="flex justify-between"><dt className="text-ink-muted">الشحن</dt><dd className="price">{Number(o.shipping) === 0 ? "مجاني" : egp(o.shipping)}</dd></div>
               <div className="flex justify-between border-t border-line pt-2 text-lg font-bold"><dt>الإجمالي</dt><dd className="price">{egp(o.total)}</dd></div>
             </dl>
-            <div className="space-y-1.5 rounded-md bg-yellow-50 p-3 text-sm">
+            <div className="space-y-1.5 rounded-md bg-surface-muted p-3 text-sm">
               {deposit && <div className="flex justify-between"><span>العربون</span><b className="price">{egp(o.deposit_amount)}</b></div>}
               <div className="flex justify-between"><span>{deposit ? "المتبقي عند الاستلام" : "المطلوب عند الاستلام"}</span><b className="price">{egp(o.amount_due_on_delivery)}</b></div>
               <div className="text-caption text-ink-muted">طريقة الدفع: {PAY_LABEL[o.payment_method] ?? o.payment_method}</div>
               {o.tracking_no && (
-                <div className="mt-2 flex items-center justify-between gap-2 border-t border-yellow-200 pt-2 text-xs">
+                <div className="mt-2 flex items-center justify-between gap-2 border-t border-line pt-2 text-xs">
                   <span>رقم التتبع: <b dir="ltr" className="font-mono">{o.tracking_no}</b></span>
                   <CopyButton value={o.tracking_no} />
                 </div>

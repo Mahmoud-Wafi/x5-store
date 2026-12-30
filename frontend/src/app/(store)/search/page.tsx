@@ -26,8 +26,8 @@ export default async function Search({ searchParams }: { searchParams: Record<st
   return (
     <>
       <section className="on-dark relative overflow-hidden bg-navy-900 py-10 text-white md:py-14">
-        <div aria-hidden className="hero-grid-pattern pointer-events-none absolute inset-0 opacity-55" />
-        <div aria-hidden className="pointer-events-none absolute -top-20 end-1/4 h-60 w-60 rounded-full bg-yellow-400/15 blur-3xl" />
+        <div aria-hidden className="pointer-events-none absolute inset-0 opacity-55" />
+        <div aria-hidden className="pointer-events-none absolute -top-20 end-1/4 h-60 w-60 rounded-full bg-transparent blur-3xl" />
         <Container className="relative space-y-6 text-center">
           <div className="space-y-2">
             <h1 className="font-display text-3xl font-black !text-white md:text-4xl">{title}</h1>
@@ -45,7 +45,7 @@ export default async function Search({ searchParams }: { searchParams: Record<st
         <section aria-label="الأقسام المطابقة" className="border-b border-line bg-surface-muted/70 py-8">
           <Container>
             <div className="mb-4 flex items-center gap-2.5">
-              <span aria-hidden className="h-5 w-1 rounded-full bg-yellow-400" />
+              <span aria-hidden className="h-5 w-1 rounded-full bg-navy-900" />
               <h2 className="font-display text-xl font-black">الأقسام المطابقة</h2>
             </div>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -58,13 +58,13 @@ export default async function Search({ searchParams }: { searchParams: Record<st
                   <div className="h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-navy-900">
                     {c.hero_image
                       ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={c.hero_image} alt="" className="card-img h-full w-full object-cover transition-transform duration-500" />
-                      : <div className="grid h-full w-full place-items-center font-display text-lg font-black text-yellow-400">X5</div>}
+                      : <div className="grid h-full w-full place-items-center font-display text-lg font-black text-accent-300">X5</div>}
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="truncate font-display text-lg font-black text-navy-900">{c.name_ar}</div>
                     <div className="num text-caption text-ink-muted">{c.product_count} منتج</div>
                   </div>
-                  <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-surface-muted text-navy-900 transition-colors group-hover:bg-yellow-400">
+                  <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-surface-muted text-navy-900 transition-colors group-hover:bg-navy-900 group-hover:text-white">
                     <IconChevronLeft size={18} />
                   </span>
                 </Link>

@@ -30,8 +30,7 @@ export function Countdown({ endAt, className }: { endAt: string; className?: str
         : `ينتهي خلال ${mins} دقيقة`;
 
   return (
-    <span className={cn("num inline-flex items-center gap-1.5 rounded-full bg-navy-900/10 px-2.5 py-0.5 text-[11px] font-bold text-navy-900", className)}>
-      <span className="h-1.5 w-1.5 rounded-full bg-danger animate-pulse" aria-hidden />
+    <span className={cn("num inline-flex items-center gap-1.5 rounded-xs border border-line-strong px-2 py-0.5 text-[11px] font-bold text-navy-900", className)}>
       {text}
     </span>
   );

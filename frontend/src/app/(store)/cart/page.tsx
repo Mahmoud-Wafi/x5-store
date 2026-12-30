@@ -64,7 +64,7 @@ export default function CartPage() {
               })}
             </AnimatePresence>
             {gifts.map((g) => (
-              <li key={`g${g.variant_id}`} className="flex items-center gap-3 bg-yellow-50 px-4 py-3 text-sm"><span aria-hidden>🎁</span><b>قطعة هدية</b><span className="num text-ink-muted">× {g.qty}</span><b className="ms-auto text-success-fg">مجانًا</b></li>
+              <li key={`g${g.variant_id}`} className="flex items-center gap-3 bg-surface-muted px-4 py-3 text-sm"><span aria-hidden>🎁</span><b>قطعة هدية</b><span className="num text-ink-muted">× {g.qty}</span><b className="ms-auto text-success-fg">مجانًا</b></li>
             ))}
           </ul>
 

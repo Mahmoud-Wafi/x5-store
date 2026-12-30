@@ -47,7 +47,7 @@ export function QuickAdd({ p }: { p: ProductListItem }) {
   return (
     <>
       <IconButton aria-label={`إضافة سريعة: ${p.name_ar}`} onClick={() => setOpen(true)}
-        className="surface-glass absolute bottom-2.5 end-2.5 h-10 w-10 rounded-full text-navy-900 shadow-sm ring-1 ring-inset ring-black/5 transition-all duration-fast hover:!bg-yellow-400 hover:text-navy-900 md:translate-y-1 md:opacity-0 md:group-hover/card:translate-y-0 md:group-hover/card:opacity-100 md:focus-visible:translate-y-0 md:focus-visible:opacity-100">
+        className="surface-glass absolute bottom-2.5 end-2.5 h-10 w-10 rounded-full text-navy-900 shadow-sm ring-1 ring-inset ring-line transition-all duration-fast hover:!bg-navy-900 hover:text-white md:translate-y-1 md:opacity-0 md:group-hover/card:translate-y-0 md:group-hover/card:opacity-100 md:focus-visible:translate-y-0 md:focus-visible:opacity-100">
         <IconCart size={18} />
       </IconButton>
       <Sheet open={open} onClose={() => setOpen(false)} title={p.name_ar}>

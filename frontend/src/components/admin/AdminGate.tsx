@@ -132,7 +132,7 @@ export function AdminGate({ children }: { children: React.ReactNode }) {
   if (state === "loading") return <div className="p-6" aria-busy><div className="skeleton h-8 w-40 rounded-md" /></div>;
   if (state === "out")
     return (
-      <div className="hero-grid-pattern grid min-h-screen place-items-center bg-surface-muted p-4">
+      <div className="grid min-h-screen place-items-center bg-surface-muted p-4">
         <form className="w-full max-w-sm space-y-4 rounded-2xl border border-line bg-surface p-7 shadow-card" onSubmit={(e) => {
           e.preventDefault(); setBusy(true); setErr("");
           api("/admin/api/auth/login", { method: "POST", body: JSON.stringify(f) }).then(() => location.reload()).catch((x) => { setErr(x.message); setBusy(false); });

@@ -27,7 +27,7 @@
     overflow-x: clip;
   }
   body {
-    @apply bg-surface font-body text-base text-ink antialiased;
+    @apply bg-page font-body text-base text-ink antialiased;
     letter-spacing: 0; /* العربي مفيهوش تباعد حروف */
     overflow-x: clip;
   }
@@ -39,7 +39,7 @@
   p, li { text-wrap: pretty; }
   /* الأسعار والأرقام بعرض ثابت عشان متتهزش */
   .num, .price { font-variant-numeric: tabular-nums lining-nums; }
-  ::selection { background: #F3C045; color: #232438; }
+  ::selection { background: #252832; color: #FFFFFF; }
   img { @apply max-w-full; }
   /* حلقة تركيز ظاهرة على أي عنصر تفاعلي */
   :where(a, button, input, select, textarea, summary, [role="button"], [tabindex]):focus-visible {
@@ -61,24 +61,10 @@
     background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.72), transparent);
     animation: shimmer 1.6s var(--ease-in-out) infinite;
   }
-  /* خلفية معمارية خفيفة للأقسام الداكنة */
-  .hero-grid-pattern {
-    background-image: radial-gradient(rgb(255 255 255 / 0.08) 1px, transparent 1px);
-    background-size: 22px 22px;
-  }
-  /* لمعة ناعمة فوق شريط الخصم */
-  .promo-surface {
-    background-image:
-      radial-gradient(circle at 12% 20%, rgb(255 255 255 / 0.36), transparent 46%),
-      linear-gradient(110deg, #F3C045 0%, #F7CF65 52%, #EBB530 100%);
-  }
-  .surface-glass {
-    background: rgb(255 255 255 / 0.86);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-  }
+  /* هيدر: أبيض مصمت بخط سفلي، من غير blur */
+  .surface-glass { background: #FFFFFF; }
   /* الهوفر على الأجهزة اللي فيها ماوس بس */
-  @media (hover: hover) and (pointer: fine) { .card-hover:hover .card-img { transform: scale(1.045); } }
+  @media (hover: hover) and (pointer: fine) { .card-hover:hover .card-img { transform: scale(1.03); } }
 }
 
 /* تقليل الحركة: كل الانتقالات والـtransforms تتحوّل لتغيير شفافية أو لا شيء */

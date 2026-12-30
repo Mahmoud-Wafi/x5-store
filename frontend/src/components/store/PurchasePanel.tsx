@@ -88,7 +88,7 @@ export function PurchasePanel({ product: p, sizeRows }: { product: ProductDetail
       <div>
         <Price base={p.base_price} sale={p.sale_price} size="lg" />
         {p.badges?.length > 0 && (
-          <div className="mt-3 space-y-2 rounded-xl bg-yellow-50 p-3.5 text-sm ring-1 ring-inset ring-yellow-300/60">
+          <div className="mt-3 space-y-2 rounded-xl bg-surface-muted p-3.5 text-sm ring-1 ring-inset ring-line">
             <div className="flex flex-wrap gap-1.5">{p.badges.map((b) => <Badge key={b} tone="brand">{b}</Badge>)}</div>
             <p className="flex gap-2 text-ink-muted"><IconInfo size={16} className="mt-1 shrink-0" />العرض بيتطبق تلقائيًا في السلة، والسعر النهائي بيظهر قبل ما تأكد الطلب.</p>
           </div>

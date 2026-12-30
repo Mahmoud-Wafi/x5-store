@@ -45,7 +45,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             <motion.div key={t.id} layout role={t.tone === "error" ? "alert" : "status"}
               initial={{ opacity: 0, y: 16, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 8 }}
               transition={{ duration: dur.base, ease: ease.out }}
-              className={cn("pointer-events-auto flex w-full max-w-sm items-center gap-3 rounded-lg border bg-surface/95 px-4 py-3 text-sm font-medium shadow-lift backdrop-blur-md", tone[t.tone].cls)}>
+              className={cn("pointer-events-auto flex w-full max-w-sm items-center gap-3 rounded-lg border bg-surface px-4 py-3 text-sm font-medium shadow-lift", tone[t.tone].cls)}>
               {tone[t.tone].icon}
               <span className="flex-1">{t.message}</span>
               <button type="button" onClick={() => dismiss(t.id)} aria-label="إغلاق الإشعار" className="rounded-xs p-1 text-neutral-500 hover:text-ink"><IconClose size={14} /></button>

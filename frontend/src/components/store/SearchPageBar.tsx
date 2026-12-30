@@ -20,7 +20,7 @@ export function SearchPageBar({ initial = "" }: { initial?: string }) {
       <form
         role="search"
         onSubmit={(e) => { e.preventDefault(); submit(val); }}
-        className="mx-auto flex max-w-2xl items-center gap-2 rounded-full bg-white p-1.5 shadow-card ring-1 ring-inset ring-white/20"
+        className="mx-auto flex max-w-2xl items-center gap-2 rounded-lg bg-white p-1.5"
       >
         <div className="relative flex-1">
           <IconSearch size={19} className="pointer-events-none absolute start-4 top-1/2 -translate-y-1/2 text-ink-muted" />
@@ -31,7 +31,7 @@ export function SearchPageBar({ initial = "" }: { initial?: string }) {
             placeholder="ابحث باسم المنتج أو الكوليكشن (مثال: الشتاء، هودي، kids)…"
             aria-label="ابحث باسم المنتج أو الكوليكشن"
             enterKeyHint="search"
-            className="h-11 w-full rounded-full bg-transparent pe-10 ps-11 text-base text-navy-900 placeholder:text-neutral-400 focus:outline-none focus:shadow-none"
+            className="h-11 w-full rounded-md bg-transparent pe-10 ps-11 text-base text-navy-900 placeholder:text-neutral-400 focus:outline-none focus:shadow-none"
           />
           {val && (
             <button
@@ -46,7 +46,7 @@ export function SearchPageBar({ initial = "" }: { initial?: string }) {
         </div>
         <button
           type="submit"
-          className="inline-flex h-11 shrink-0 items-center justify-center rounded-full bg-yellow-400 px-6 text-sm font-black text-navy-900 transition-colors hover:bg-yellow-300 active:scale-[0.98]"
+          className="inline-flex h-11 shrink-0 items-center justify-center rounded-md bg-navy-900 px-6 text-sm font-bold text-white transition-colors hover:bg-navy-700 active:scale-[0.98]"
         >
           بحث
         </button>
@@ -62,8 +62,8 @@ export function SearchPageBar({ initial = "" }: { initial?: string }) {
               onClick={() => { setVal(s); submit(s); }}
               className={
                 active
-                  ? "rounded-full bg-yellow-400 px-3.5 py-1.5 text-caption font-bold text-navy-900"
-                  : "rounded-full bg-white/10 px-3.5 py-1.5 text-caption font-medium text-white/90 ring-1 ring-inset ring-white/15 transition-colors hover:bg-white/20"
+                  ? "rounded-md bg-white px-3.5 py-1.5 text-caption font-bold text-navy-900"
+                  : "rounded-md px-3.5 py-1.5 text-caption font-medium text-white/90 ring-1 ring-inset ring-white/30 transition-colors hover:bg-white/10"
               }
             >
               {s}

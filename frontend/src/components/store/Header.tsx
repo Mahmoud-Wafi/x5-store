@@ -8,15 +8,12 @@ import {
   Badge,
   IconButton,
   IconCart,
-  IconCash,
   IconChevronDown,
   IconChevronLeft,
   IconHeart,
   IconLogout,
   IconMenu,
-  IconReturn,
   IconSearch,
-  IconTruck,
   IconUser,
   IconWhatsapp,
   Sheet,
@@ -59,7 +56,7 @@ export function CartCount({ className }: { className?: string }) {
           exit={{ opacity: 0 }}
           transition={{ type: "spring", stiffness: 500, damping: 20 }}
           className={cn(
-            "num absolute -end-1 -top-1 grid h-[1.125rem] min-w-[1.125rem] place-items-center rounded-full bg-[#F2C443] px-1 text-[10px] font-black text-[#222338] ring-2 ring-white",
+            "num absolute -end-1 -top-1 grid h-[1.125rem] min-w-[1.125rem] place-items-center rounded-full bg-navy-900 px-1 text-[10px] font-bold text-white ring-2 ring-white",
             className,
           )}
         >
@@ -82,7 +79,7 @@ export function WishlistCount({ className }: { className?: string }) {
           exit={{ opacity: 0 }}
           transition={{ type: "spring", stiffness: 500, damping: 20 }}
           className={cn(
-            "num absolute -end-1 -top-1 grid h-[1.125rem] min-w-[1.125rem] place-items-center rounded-full bg-danger px-1 text-[10px] font-black text-white ring-2 ring-white",
+            "num absolute -end-1 -top-1 grid h-[1.125rem] min-w-[1.125rem] place-items-center rounded-full bg-accent-500 px-1 text-[10px] font-bold text-white ring-2 ring-white",
             className,
           )}
         >
@@ -127,28 +124,24 @@ function AnnouncementBar({ promotions }: { promotions: ActivePromotion[] }) {
       aria-label="العروض الحالية"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
-      className="relative border-b border-[#222338]/12 bg-gradient-to-l from-[#F7D674] via-[#F2C443] to-[#E9B936] text-[#222338]"
+      className="relative bg-navy-900 text-white"
     >
       <div className="mx-auto max-w-shell px-[var(--gutter)]">
         {/* ديسكتوب وتابلت: جميع العروض واضحة ومتوازنة */}
-        <div className="hidden flex-wrap items-center justify-center gap-y-1.5 divide-x divide-x-reverse divide-[#222338]/15 py-2 md:flex">
+        <div className="hidden flex-wrap items-center justify-center gap-y-1.5 divide-x divide-x-reverse divide-white/15 py-2 md:flex">
           {promotions.map((p) => (
             <Link
               key={p.id}
               href={p.href || "/search?on_sale=1"}
               className="group inline-flex items-center gap-2 px-4 text-[12.5px] font-semibold transition-opacity hover:opacity-85 first:ps-0 last:pe-0"
             >
-              <span className="relative flex h-1.5 w-1.5 shrink-0" aria-hidden>
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#222338] opacity-40" />
-                <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-[#222338]" />
-              </span>
               <span className="font-bold group-hover:underline group-hover:underline-offset-4">{p.name}</span>
               {p.text && p.text !== p.name && (
-                <span className="rounded-full bg-[#222338] px-2 py-0.5 text-[11px] font-black leading-none text-[#F2C443]">
+                <span className="rounded-xs border border-white/35 px-1.5 py-0.5 text-[11px] font-bold leading-none text-white">
                   <span dir={p.type === "percentage" ? "ltr" : "rtl"} className="inline-block">{p.text}</span>
                 </span>
               )}
-              <span className="num text-[11.5px] font-medium text-[#222338]/75">حتى {dateAr(p.end_at)}</span>
+              <span className="num text-[11.5px] font-medium text-white/70">حتى {dateAr(p.end_at)}</span>
             </Link>
           ))}
         </div>
@@ -170,11 +163,11 @@ function AnnouncementBar({ promotions }: { promotions: ActivePromotion[] }) {
                 >
                   <span className="truncate">{active.name}</span>
                   {active.text && active.text !== active.name && (
-                    <span className="shrink-0 rounded-full bg-[#222338] px-2 py-0.5 text-[10px] font-black leading-none text-[#F2C443]">
+                    <span className="shrink-0 rounded-xs border border-white/35 px-1.5 py-0.5 text-[10px] font-bold leading-none text-white">
                       <span dir={active.type === "percentage" ? "ltr" : "rtl"} className="inline-block">{active.text}</span>
                     </span>
                   )}
-                  <span className="num hidden shrink-0 text-[11px] font-medium text-[#222338]/75 xs:inline sm:inline">
+                  <span className="num hidden shrink-0 text-[11px] font-medium text-white/70 xs:inline sm:inline">
                     حتى {dateAr(active.end_at)}
                   </span>
                 </Link>
@@ -191,48 +184,13 @@ function AnnouncementBar({ promotions }: { promotions: ActivePromotion[] }) {
                   onClick={() => setIdx(k)}
                   className={cn(
                     "h-1.5 rounded-full transition-all",
-                    k === idx % count ? "w-4 bg-[#222338]" : "w-1.5 bg-[#222338]/30",
+                    k === idx % count ? "w-4 bg-white" : "w-1.5 bg-white/35",
                   )}
                 />
               ))}
             </div>
           )}
         </div>
-      </div>
-    </div>
-  );
-}
-
-/** شريط الخدمات العلوي بأيقونات موحّدة ورابط واتساب تفاعلي. */
-function ServiceUtilityBar() {
-  return (
-    <div className="border-b border-white/10 bg-[#222338] text-white/90">
-      <div className="mx-auto flex max-w-shell items-center justify-between gap-3 px-[var(--gutter)] py-1.5 text-[11.5px] sm:justify-center sm:gap-7 sm:text-[12px]">
-        <span className="inline-flex items-center gap-1.5 whitespace-nowrap font-medium">
-          <IconTruck size={14} className="shrink-0 text-[#F2C443]" />
-          <span>توصيل لكل محافظات مصر</span>
-        </span>
-        <span aria-hidden className="hidden text-white/20 sm:inline">|</span>
-        <span className="hidden items-center gap-1.5 whitespace-nowrap font-medium sm:inline-flex">
-          <IconCash size={14} className="shrink-0 text-[#F2C443]" />
-          <span>الدفع عند الاستلام</span>
-        </span>
-        <span aria-hidden className="hidden text-white/20 md:inline">|</span>
-        <span className="hidden items-center gap-1.5 whitespace-nowrap font-medium md:inline-flex">
-          <IconReturn size={14} className="shrink-0 text-[#F2C443]" />
-          <span>استبدال سهل</span>
-        </span>
-        <span aria-hidden className="hidden text-white/20 sm:inline">|</span>
-        <a
-          href={waLink("أهلاً X5، محتاج مساعدة")}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="group inline-flex items-center gap-1.5 whitespace-nowrap font-semibold text-[#F2C443] transition-colors hover:text-white"
-        >
-          <IconWhatsapp size={14} className="shrink-0 transition-transform group-hover:scale-110" />
-          <span className="hidden sm:inline">واتساب:</span>
-          <span dir="ltr" className="num">{BRAND.phoneLocal}</span>
-        </a>
       </div>
     </div>
   );
@@ -269,21 +227,20 @@ export function Header({ collections, promotions = [] }: { collections: Collecti
     <>
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:fixed focus:start-3 focus:top-3 focus:z-[100] focus:rounded-md focus:bg-[#F2C443] focus:px-4 focus:py-2 focus:font-bold focus:text-[#222338]"
+        className="sr-only focus:not-sr-only focus:fixed focus:start-3 focus:top-3 focus:z-[100] focus:rounded-md focus:bg-navy-900 focus:px-4 focus:py-2 focus:font-bold focus:text-white"
       >
         تخطي إلى المحتوى
       </a>
 
       <AnnouncementBar promotions={promotions} />
-      <ServiceUtilityBar />
 
       <header
         onMouseLeave={() => setMega(null)}
         onKeyDown={(e) => { if (e.key === "Escape") { setMega(null); setAcctOpen(false); } }}
         onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setMega(null); }}
         className={cn(
-          "sticky top-0 z-header border-b bg-white/95 backdrop-blur-md transition-[border-color,box-shadow] duration-base ease-out",
-          compact ? "border-line shadow-sm" : "border-line/70",
+          "sticky top-0 z-header border-b border-line bg-white transition-shadow duration-base ease-out",
+          compact && "shadow-sm",
         )}
       >
         <div
@@ -294,17 +251,17 @@ export function Header({ collections, promotions = [] }: { collections: Collecti
         >
           {/* Start (يمين في RTL): قائمة+بحث للموبايل، والشعار للديسكتوب */}
           <div className="flex items-center gap-1 justify-self-start">
-            <IconButton aria-label="القائمة" className="rounded-full lg:hidden" onClick={() => setMenu(true)}>
+            <IconButton aria-label="القائمة" className="lg:hidden" onClick={() => setMenu(true)}>
               <IconMenu />
             </IconButton>
-            <IconButton aria-label="بحث" className="rounded-full lg:hidden" onClick={() => setSearch(true)}>
+            <IconButton aria-label="بحث" className="lg:hidden" onClick={() => setSearch(true)}>
               <IconSearch />
             </IconButton>
             <Link
               href="/"
               dir="ltr"
               aria-label="X5 الرئيسية"
-              className="hidden items-center py-1 text-[#222338] transition-transform duration-fast hover:scale-[1.03] lg:inline-flex"
+              className="hidden items-center py-1 text-navy-900 lg:inline-flex"
             >
               <Logo className="h-7 md:h-8" aria-hidden />
             </Link>
@@ -316,7 +273,7 @@ export function Header({ collections, promotions = [] }: { collections: Collecti
               href="/"
               dir="ltr"
               aria-label="X5 الرئيسية"
-              className="inline-flex h-11 items-center px-2 text-[#222338] transition-transform hover:scale-[1.03] lg:hidden"
+              className="inline-flex h-11 items-center px-2 text-navy-900 lg:hidden"
             >
               <Logo className="h-6 sm:h-7" aria-hidden />
             </Link>
@@ -335,14 +292,14 @@ export function Header({ collections, promotions = [] }: { collections: Collecti
                     onFocus={() => setMega(c.slug)}
                     className={cn(
                       "group relative whitespace-nowrap px-3.5 py-2 text-[0.9375rem] transition-colors duration-fast",
-                      active || hovering ? "font-bold text-[#222338]" : "font-medium text-ink-muted hover:text-[#222338]",
+                      active || hovering ? "font-bold text-navy-900" : "font-medium text-ink-muted hover:text-navy-900",
                     )}
                   >
                     <span>{c.name_ar}</span>
                     <span
                       aria-hidden
                       className={cn(
-                        "absolute inset-x-3.5 -bottom-[1px] h-0.5 rounded-full bg-[#F2C443] transition-transform duration-base origin-center",
+                        "absolute inset-x-3.5 -bottom-[1px] h-0.5 bg-navy-900 transition-transform duration-base origin-center",
                         active ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100",
                       )}
                     />
@@ -351,15 +308,11 @@ export function Header({ collections, promotions = [] }: { collections: Collecti
               })}
               <Link
                 href="/search?on_sale=1"
-                className={cn(
-                  "group relative inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-1.5 text-[0.9rem] font-bold transition-all duration-fast",
-                  path === "/search"
-                    ? "bg-[#222338] text-[#F2C443]"
-                    : "bg-[#F2C443]/20 text-[#222338] hover:bg-[#F2C443]",
-                )}
+                aria-current={path === "/search" ? "page" : undefined}
+                className="group relative whitespace-nowrap px-3.5 py-2 text-[0.9375rem] font-bold text-accent-600 transition-colors duration-fast hover:text-navy-900"
               >
-                <span className="h-1.5 w-1.5 rounded-full bg-current" aria-hidden />
                 <span>العروض</span>
+                <span aria-hidden className={cn("absolute inset-x-3.5 -bottom-[1px] h-0.5 bg-navy-900 transition-transform duration-base origin-center", path === "/search" ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100")} />
               </Link>
             </nav>
           </div>
@@ -370,25 +323,35 @@ export function Header({ collections, promotions = [] }: { collections: Collecti
               type="button"
               onClick={() => setSearch(true)}
               aria-label="بحث"
-              className="hidden h-10 w-52 items-center gap-2 rounded-full border border-line bg-[#FAF9F6] px-3.5 text-sm text-ink-muted transition-all hover:border-[#222338]/30 hover:bg-white hover:text-[#222338] xl:flex"
+              className="hidden h-10 w-56 items-center gap-2 rounded-md border border-line bg-page px-3 text-sm text-ink-muted transition-colors hover:border-line-control hover:bg-white xl:flex"
             >
-              <IconSearch size={16} className="shrink-0 text-[#222338]/70" />
+              <IconSearch size={16} className="shrink-0 text-navy-900/70" />
               <span className="truncate">ابحث عن منتج أو كوليكشن…</span>
             </button>
-            <IconButton aria-label="بحث" className="hidden rounded-full lg:grid xl:hidden" onClick={() => setSearch(true)}>
+            <IconButton aria-label="بحث" className="hidden lg:grid xl:hidden" onClick={() => setSearch(true)}>
               <IconSearch />
             </IconButton>
 
+            <a
+              href={waLink("أهلاً X5، محتاج مساعدة")}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`واتساب ${BRAND.phoneLocal}`}
+              className="hidden h-10 items-center gap-1.5 rounded-md px-2.5 text-sm font-medium text-ink-muted transition-colors hover:bg-surface-muted hover:text-navy-900 2xl:inline-flex"
+            >
+              <IconWhatsapp size={17} />
+              <span dir="ltr" className="num">{BRAND.phoneLocal}</span>
+            </a>
             {/* المفضلة */}
             <Link
               href="/wishlist"
               aria-label="المفضلة"
               className={cn(
-                "relative grid h-10 w-10 place-items-center rounded-full text-[#222338] transition-colors hover:bg-neutral-100",
-                path === "/wishlist" && "bg-danger-bg text-danger",
+                "relative grid h-10 w-10 place-items-center rounded-md text-navy-900 transition-colors hover:bg-surface-muted",
+                path === "/wishlist" && "bg-surface-muted",
               )}
             >
-              <IconHeart size={20} className={path === "/wishlist" ? "fill-danger" : ""} />
+              <IconHeart size={20} className={path === "/wishlist" ? "fill-navy-900" : ""} />
               <WishlistCount />
             </Link>
 
@@ -398,8 +361,8 @@ export function Header({ collections, promotions = [] }: { collections: Collecti
               aria-label="السلة"
               data-cart-target
               className={cn(
-                "relative grid h-10 w-10 place-items-center rounded-full text-[#222338] transition-colors hover:bg-neutral-100",
-                path === "/cart" && "bg-[#222338]/8",
+                "relative grid h-10 w-10 place-items-center rounded-md text-navy-900 transition-colors hover:bg-surface-muted",
+                path === "/cart" && "bg-surface-muted",
               )}
             >
               <IconCart size={20} />
@@ -415,7 +378,7 @@ export function Header({ collections, promotions = [] }: { collections: Collecti
                     aria-expanded={acctOpen}
                     aria-haspopup="menu"
                     onClick={() => setAcctOpen((v) => !v)}
-                    className="inline-flex h-10 items-center gap-2 rounded-full bg-[#222338] px-3.5 text-sm font-bold text-white transition-colors hover:bg-[#2E304B]"
+                    className="inline-flex h-10 items-center gap-2 rounded-md bg-navy-900 px-3.5 text-sm font-bold text-white transition-colors hover:bg-navy-700"
                   >
                     <span className="h-2 w-2 rounded-full bg-emerald-400 ring-2 ring-emerald-400/30" aria-hidden />
                     <span className="max-w-[7rem] truncate" dir={me?.name ? undefined : "ltr"}>{userLabel}</span>
@@ -431,20 +394,20 @@ export function Header({ collections, promotions = [] }: { collections: Collecti
                         transition={{ duration: 0.16 }}
                         className="absolute end-0 top-[calc(100%+0.5rem)] z-50 w-60 overflow-hidden rounded-xl border border-line bg-white p-2 shadow-lift"
                       >
-                        <div className="mb-1 rounded-lg bg-[#FAF9F6] px-3 py-2.5">
+                        <div className="mb-1 rounded-lg bg-surface-muted px-3 py-2.5">
                           <Badge tone="success" className="mb-1">مسجل الدخول</Badge>
                           {me?.name && <div className="text-sm font-bold text-ink">{me.name}</div>}
                           <div dir="ltr" className="num text-caption text-ink-muted">{me?.phone}</div>
                         </div>
-                        <Link href="/wishlist" role="menuitem" onClick={() => setAcctOpen(false)} className="flex items-center justify-between rounded-lg px-3 py-2 text-sm font-medium hover:bg-[#FAF9F6]">
+                        <Link href="/wishlist" role="menuitem" onClick={() => setAcctOpen(false)} className="flex items-center justify-between rounded-lg px-3 py-2 text-sm font-medium hover:bg-surface-muted">
                           <span className="flex items-center gap-2"><IconHeart size={16} /> المفضلة</span>
                           {wishCount > 0 && <span className="num rounded-full bg-danger-bg px-2 py-0.5 text-[11px] font-bold text-danger-fg">{wishCount}</span>}
                         </Link>
-                        <Link href="/cart" role="menuitem" onClick={() => setAcctOpen(false)} className="flex items-center justify-between rounded-lg px-3 py-2 text-sm font-medium hover:bg-[#FAF9F6]">
+                        <Link href="/cart" role="menuitem" onClick={() => setAcctOpen(false)} className="flex items-center justify-between rounded-lg px-3 py-2 text-sm font-medium hover:bg-surface-muted">
                           <span className="flex items-center gap-2"><IconCart size={16} /> السلة</span>
-                          {cartCount > 0 && <span className="num rounded-full bg-yellow-100 px-2 py-0.5 text-[11px] font-bold text-[#222338]">{cartCount}</span>}
+                          {cartCount > 0 && <span className="num rounded-full bg-surface-muted px-2 py-0.5 text-[11px] font-bold text-navy-900">{cartCount}</span>}
                         </Link>
-                        <Link href="/account" role="menuitem" onClick={() => setAcctOpen(false)} className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium hover:bg-[#FAF9F6]">
+                        <Link href="/account" role="menuitem" onClick={() => setAcctOpen(false)} className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium hover:bg-surface-muted">
                           <IconUser size={16} /> حسابي وطلباتي
                         </Link>
                         <button
@@ -462,7 +425,7 @@ export function Header({ collections, promotions = [] }: { collections: Collecti
               ) : (
                 <Link
                   href="/login"
-                  className="inline-flex h-10 items-center gap-1.5 rounded-full border border-[#222338]/20 bg-white px-4 text-sm font-bold text-[#222338] transition-colors hover:border-[#222338] hover:bg-[#222338] hover:text-white"
+                  className="inline-flex h-10 items-center gap-1.5 rounded-md border border-line-control bg-white px-4 text-sm font-bold text-navy-900 transition-colors hover:border-navy-900 hover:bg-navy-900 hover:text-white"
                 >
                   <IconUser size={16} />
                   <span>دخول</span>
@@ -480,7 +443,7 @@ export function Header({ collections, promotions = [] }: { collections: Collecti
 
       {/* قائمة الموبايل والتابلت */}
       <Sheet open={menu} onClose={() => setMenu(false)} title="القائمة" side="end">
-        <div className="mb-4 rounded-xl border border-line bg-[#FAF9F6] p-4">
+        <div className="mb-4 rounded-xl border border-line bg-surface-muted p-4">
           {loggedIn ? (
             <div className="space-y-3">
               <div className="flex items-center justify-between gap-2">
@@ -491,7 +454,7 @@ export function Header({ collections, promotions = [] }: { collections: Collecti
                 </div>
                 <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-emerald-500 ring-4 ring-emerald-500/20" aria-hidden />
               </div>
-              <Link href="/account" onClick={() => setMenu(false)} className="flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-[#222338] text-sm font-bold text-white hover:bg-[#2E304B]">
+              <Link href="/account" onClick={() => setMenu(false)} className="flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-navy-900 text-sm font-bold text-white hover:bg-navy-700">
                 حسابي وطلباتي
               </Link>
               <button
@@ -503,7 +466,7 @@ export function Header({ collections, promotions = [] }: { collections: Collecti
               </button>
             </div>
           ) : (
-            <Link href="/login" onClick={() => setMenu(false)} className="flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#222338] text-sm font-bold text-white hover:bg-[#2E304B]">
+            <Link href="/login" onClick={() => setMenu(false)} className="flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-navy-900 text-sm font-bold text-white hover:bg-navy-700">
               <IconUser size={18} /> تسجيل الدخول
             </Link>
           )}
@@ -515,7 +478,7 @@ export function Header({ collections, promotions = [] }: { collections: Collecti
               <Link
                 href={`/collections/${c.slug}`}
                 onClick={() => setMenu(false)}
-                className="flex items-center justify-between rounded-lg px-3.5 py-3 text-base font-bold text-[#222338] transition-colors hover:bg-[#FAF9F6]"
+                className="flex items-center justify-between rounded-lg px-3.5 py-3 text-base font-bold text-navy-900 transition-colors hover:bg-surface-muted"
               >
                 <span>{c.name_ar}</span>
                 <IconChevronLeft size={16} className="text-ink-muted" />
@@ -523,24 +486,24 @@ export function Header({ collections, promotions = [] }: { collections: Collecti
             </li>
           ))}
           <li className="mt-3 border-t border-line pt-3">
-            <Link href="/wishlist" onClick={() => setMenu(false)} className="flex items-center justify-between rounded-lg px-3.5 py-2.5 font-bold hover:bg-danger-bg/50">
-              <span className="flex items-center gap-2"><IconHeart size={18} className="text-danger" /> المفضلة</span>
-              {wishCount > 0 && <span className="num rounded-full bg-danger px-2 py-0.5 text-[11px] font-black text-white">{wishCount}</span>}
+            <Link href="/wishlist" onClick={() => setMenu(false)} className="flex items-center justify-between rounded-lg px-3.5 py-2.5 font-bold hover:bg-surface-muted">
+              <span className="flex items-center gap-2"><IconHeart size={18} /> المفضلة</span>
+              {wishCount > 0 && <span className="num rounded-full bg-accent-500 px-2 py-0.5 text-[11px] font-bold text-white">{wishCount}</span>}
             </Link>
           </li>
-          <li><Link href="/search?sort=new" onClick={() => setMenu(false)} className="block rounded-lg px-3.5 py-2.5 font-medium hover:bg-[#FAF9F6]">وصل حديثًا</Link></li>
+          <li><Link href="/search?sort=new" onClick={() => setMenu(false)} className="block rounded-lg px-3.5 py-2.5 font-medium hover:bg-surface-muted">وصل حديثًا</Link></li>
           <li>
-            <Link href="/search?on_sale=1" onClick={() => setMenu(false)} className="flex items-center justify-between rounded-lg px-3.5 py-2.5 font-bold text-[#222338] hover:bg-yellow-50">
+            <Link href="/search?on_sale=1" onClick={() => setMenu(false)} className="flex items-center justify-between rounded-lg px-3.5 py-2.5 font-bold text-navy-900 hover:bg-surface-muted">
               <span>عروض وتخفيضات</span>
-              <span className="rounded-full bg-[#F2C443] px-2.5 py-0.5 text-[11px] font-black text-[#222338]">خصم</span>
+              <span className="rounded-xs bg-navy-900 px-2 py-0.5 text-[11px] font-bold text-white">خصم</span>
             </Link>
           </li>
-          <li><Link href="/track" onClick={() => setMenu(false)} className="block rounded-lg px-3.5 py-2.5 font-medium hover:bg-[#FAF9F6]">تتبع طلبك</Link></li>
-          <li className="mt-3 border-t border-line pt-3"><Link href="/about" onClick={() => setMenu(false)} className="block rounded-lg px-3.5 py-2.5 text-ink-muted hover:bg-[#FAF9F6] hover:text-ink">من نحن</Link></li>
-          <li><Link href="/size-guide" onClick={() => setMenu(false)} className="block rounded-lg px-3.5 py-2.5 text-ink-muted hover:bg-[#FAF9F6] hover:text-ink">دليل المقاسات</Link></li>
-          <li><Link href="/shipping" onClick={() => setMenu(false)} className="block rounded-lg px-3.5 py-2.5 text-ink-muted hover:bg-[#FAF9F6] hover:text-ink">الشحن والتوصيل</Link></li>
-          <li><Link href="/returns" onClick={() => setMenu(false)} className="block rounded-lg px-3.5 py-2.5 text-ink-muted hover:bg-[#FAF9F6] hover:text-ink">الاستبدال والاسترجاع</Link></li>
-          <li><Link href="/contact" onClick={() => setMenu(false)} className="block rounded-lg px-3.5 py-2.5 text-ink-muted hover:bg-[#FAF9F6] hover:text-ink">تواصل معنا</Link></li>
+          <li><Link href="/track" onClick={() => setMenu(false)} className="block rounded-lg px-3.5 py-2.5 font-medium hover:bg-surface-muted">تتبع طلبك</Link></li>
+          <li className="mt-3 border-t border-line pt-3"><Link href="/about" onClick={() => setMenu(false)} className="block rounded-lg px-3.5 py-2.5 text-ink-muted hover:bg-surface-muted hover:text-ink">من نحن</Link></li>
+          <li><Link href="/size-guide" onClick={() => setMenu(false)} className="block rounded-lg px-3.5 py-2.5 text-ink-muted hover:bg-surface-muted hover:text-ink">دليل المقاسات</Link></li>
+          <li><Link href="/shipping" onClick={() => setMenu(false)} className="block rounded-lg px-3.5 py-2.5 text-ink-muted hover:bg-surface-muted hover:text-ink">الشحن والتوصيل</Link></li>
+          <li><Link href="/returns" onClick={() => setMenu(false)} className="block rounded-lg px-3.5 py-2.5 text-ink-muted hover:bg-surface-muted hover:text-ink">الاستبدال والاسترجاع</Link></li>
+          <li><Link href="/contact" onClick={() => setMenu(false)} className="block rounded-lg px-3.5 py-2.5 text-ink-muted hover:bg-surface-muted hover:text-ink">تواصل معنا</Link></li>
         </ul>
       </Sheet>
       <SearchSheet open={search} onClose={() => setSearch(false)} />

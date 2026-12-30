@@ -99,8 +99,8 @@ export function FilterButton({ facets }: { facets: Facets }) {
   const count = ["size", "color", "min_price", "max_price", "on_sale"].filter((k) => sp.get(k)).length;
   return (
     <div className="shrink-0 lg:hidden">
-      <Button variant="ghost" size="md" icon={<IconFilter size={18} />} onClick={() => setOpen(true)} className="rounded-full bg-surface shadow-xs">
-        فلترة{count > 0 && <span className="num ms-1 rounded-full bg-yellow-400 px-2 py-0.5 text-[11px] font-black text-navy-900">{count}</span>}
+      <Button variant="ghost" size="md" icon={<IconFilter size={18} />} onClick={() => setOpen(true)} className="bg-surface">
+        فلترة{count > 0 && <span className="num ms-1 rounded-xs bg-navy-900 px-1.5 py-0.5 text-[11px] font-bold text-white">{count}</span>}
       </Button>
       <Sheet open={open} onClose={() => setOpen(false)} title="الفلاتر" footer={<Button fullWidth onClick={() => setOpen(false)}>عرض النتائج</Button>}>
         <Panel facets={facets} />

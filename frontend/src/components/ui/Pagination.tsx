@@ -80,7 +80,7 @@ export function Pagination({
                 <span
                   key={n}
                   aria-current="page"
-                  className={cn(numBtnBase, "border-navy-900 bg-navy-900 text-yellow-400 shadow-xs")}
+                  className={cn(numBtnBase, "border-navy-900 bg-navy-900 text-white")}
                 >
                   {n}
                 </span>
@@ -185,7 +185,7 @@ export function PaginationBar({
                 <span
                   key={n}
                   aria-current="page"
-                  className={cn(numBtnBase, "border-navy-900 bg-navy-900 text-yellow-400 shadow-xs")}
+                  className={cn(numBtnBase, "border-navy-900 bg-navy-900 text-white")}
                 >
                   {n}
                 </span>

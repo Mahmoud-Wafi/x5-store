@@ -64,7 +64,7 @@ export function HeroCarousel({ banners }: { banners: Banner[] }) {
       }}
     >
       {/* ارتفاع متجاوب ثابت لمنع أي اهتزاز عند تبديل السلايدات */}
-      <div className="relative h-[34rem] w-full sm:h-[38rem] md:h-[42rem] lg:h-[45rem]">
+      <div className="relative h-[30rem] w-full sm:h-[34rem] md:h-[38rem] lg:h-[40rem]">
         <AnimatePresence initial={false}>
           <motion.div
             key={b.id}
@@ -101,9 +101,8 @@ export function HeroCarousel({ banners }: { banners: Banner[] }) {
               </motion.div>
 
               {/* 2) طبقات التدرج الداكن لضمان وضوح النص فوق أي صورة */}
-              <div className="absolute inset-0 bg-gradient-to-t from-navy-900/95 via-navy-900/50 to-navy-900/25" />
-              <div className="hidden md:block md:absolute md:inset-0 md:bg-gradient-to-l md:from-navy-900/90 md:via-navy-900/55 md:to-navy-900/15" />
-              <div className="hero-grid-pattern absolute inset-0 opacity-20" />
+              <div className="absolute inset-0 bg-gradient-to-t from-navy-900/80 via-navy-900/25 to-transparent" />
+              <div className="hidden md:block md:absolute md:inset-0 md:bg-gradient-to-l md:from-navy-900/70 md:via-navy-900/25 md:to-transparent" />
             </div>
 
             {/* 3) طبقة المحتوى متراكبة مباشرة فوق الصورة */}
@@ -116,26 +115,18 @@ export function HeroCarousel({ banners }: { banners: Banner[] }) {
               >
                 {/* شارة الحالة + عداد السلايد */}
                 <div className="mb-3.5 flex flex-wrap items-center gap-2 sm:mb-4">
-                  <span
-                    className={cn(
-                      "inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-caption font-bold shadow-xs",
-                      isPromo
-                        ? "bg-yellow-400 text-navy-900"
-                        : "bg-white/15 text-white ring-1 ring-inset ring-white/25 backdrop-blur-md",
-                    )}
-                  >
-                    <span className={cn("h-1.5 w-1.5 rounded-full", isPromo ? "bg-navy-900" : "bg-yellow-400")} aria-hidden />
-                    {isPromo ? "عرض خاص لفترة محدودة" : "تشكيلة X5"}
+                  <span className="inline-flex items-center rounded-xs border border-white/45 px-2 py-0.5 text-caption font-bold text-white">
+                    {isPromo ? "عرض لفترة محدودة" : "تشكيلة X5"}
                   </span>
                   {n > 1 && (
-                    <span className="num rounded-full bg-black/25 px-2.5 py-1 text-caption font-medium text-white/80 backdrop-blur-sm">
+                    <span className="num text-caption font-medium text-white/80">
                       {String(i + 1).padStart(2, "0")} / {String(n).padStart(2, "0")}
                     </span>
                   )}
                 </div>
 
                 {/* العنوان الرئيسي */}
-                <h2 className="break-words !font-display text-[clamp(1.85rem,4.5vw,3.75rem)] font-black leading-[1.12] !text-white drop-shadow-[0_2px_18px_rgba(0,0,0,0.4)]">
+                <h2 className="break-words !font-display text-[clamp(1.85rem,4.5vw,3.75rem)] font-black leading-[1.12] !text-white drop-shadow-[0_1px_10px_rgba(0,0,0,0.3)]">
                   {b.title}
                 </h2>
 
@@ -151,12 +142,7 @@ export function HeroCarousel({ banners }: { banners: Banner[] }) {
                   {b.cta_text && (
                     <Link
                       href={b.cta_link || "/"}
-                      className={cn(
-                        "inline-flex h-11 items-center gap-2 rounded-full px-7 text-sm font-bold shadow-lift transition-all duration-fast active:scale-[0.98] sm:h-12 sm:px-8 sm:text-base",
-                        isPromo
-                          ? "bg-yellow-400 text-navy-900 hover:bg-yellow-300"
-                          : "bg-white text-navy-900 hover:bg-yellow-400",
-                      )}
+                      className="inline-flex h-11 items-center gap-2 rounded-md bg-white px-7 text-sm font-bold text-navy-900 transition-colors duration-fast hover:bg-surface-muted sm:h-12 sm:px-8 sm:text-base"
                     >
                       <span>{b.cta_text}</span>
                       <IconChevronLeft size={18} />
@@ -164,7 +150,7 @@ export function HeroCarousel({ banners }: { banners: Banner[] }) {
                   )}
                   <Link
                     href={secondaryHref}
-                    className="inline-flex h-11 items-center gap-2 rounded-full border border-white/35 bg-white/10 px-6 text-sm font-bold text-white backdrop-blur-md transition-colors duration-fast hover:border-white/60 hover:bg-white/20 sm:h-12 sm:px-7 sm:text-base"
+                    className="inline-flex h-11 items-center gap-2 rounded-md border border-white/60 px-6 text-sm font-bold text-white transition-colors duration-fast hover:bg-white/15 sm:h-12 sm:px-7 sm:text-base"
                   >
                     <span>{secondaryLabel}</span>
                   </Link>
@@ -177,7 +163,7 @@ export function HeroCarousel({ banners }: { banners: Banner[] }) {
                       <li key={p.id} className="min-w-0">
                         <Link
                           href={`/products/${p.slug}`}
-                          className="group flex items-center gap-2.5 rounded-xl bg-navy-900/55 p-2 ring-1 ring-inset ring-white/15 backdrop-blur-md transition-all hover:bg-navy-900/75 hover:ring-yellow-400/70"
+                          className="group flex items-center gap-2.5 rounded-lg bg-white p-2 transition-colors hover:bg-surface-muted"
                         >
                           {p.cover && (
                             // eslint-disable-next-line @next/next/no-img-element
@@ -186,11 +172,11 @@ export function HeroCarousel({ banners }: { banners: Banner[] }) {
                               alt=""
                               loading="lazy"
                               decoding="async"
-                              className="h-12 w-10 shrink-0 rounded-md object-cover"
+                              className="h-12 w-10 shrink-0 rounded-sm object-cover"
                             />
                           )}
                           <div className="min-w-0 flex-1">
-                            <div className="line-clamp-1 text-caption font-semibold text-white group-hover:text-yellow-300">
+                            <div className="line-clamp-1 text-caption font-semibold text-navy-900">
                               {p.name_ar}
                             </div>
                             <Price
@@ -198,7 +184,6 @@ export function HeroCarousel({ banners }: { banners: Banner[] }) {
                               sale={p.sale_price}
                               size="sm"
                               showBadge={false}
-                              className="[&_span]:!text-xs [&_span]:!text-white/85 [&_del]:!text-[11px] [&_del]:!text-white/50"
                             />
                           </div>
                         </Link>
@@ -221,7 +206,7 @@ export function HeroCarousel({ banners }: { banners: Banner[] }) {
               type="button"
               aria-label="التالي"
               onClick={() => go(1)}
-              className="grid h-11 w-11 place-items-center rounded-full bg-navy-900/45 text-white ring-1 ring-inset ring-white/25 backdrop-blur-md transition-colors hover:bg-yellow-400 hover:text-navy-900 hover:ring-yellow-400"
+              className="grid h-11 w-11 place-items-center rounded-md bg-white text-navy-900 transition-colors hover:bg-surface-muted"
             >
               <IconChevronLeft size={20} />
             </button>
@@ -229,7 +214,7 @@ export function HeroCarousel({ banners }: { banners: Banner[] }) {
               type="button"
               aria-label="السابق"
               onClick={() => go(-1)}
-              className="grid h-11 w-11 place-items-center rounded-full bg-navy-900/45 text-white ring-1 ring-inset ring-white/25 backdrop-blur-md transition-colors hover:bg-yellow-400 hover:text-navy-900 hover:ring-yellow-400"
+              className="grid h-11 w-11 place-items-center rounded-md bg-white text-navy-900 transition-colors hover:bg-surface-muted"
             >
               <IconChevronRight size={20} />
             </button>
@@ -246,14 +231,14 @@ export function HeroCarousel({ banners }: { banners: Banner[] }) {
                 onClick={() => setI(k)}
                 className="group grid h-6 w-8 place-items-center sm:w-10"
               >
-                <span className="relative block h-1 w-full overflow-hidden rounded-full bg-white/35">
+                <span className="relative block h-0.5 w-full overflow-hidden bg-white/40">
                   {k === i && (
                     <motion.span
                       key={`${i}-${paused}-${reduced}`}
                       initial={{ scaleX: reduced || paused ? 1 : 0 }}
                       animate={{ scaleX: 1 }}
                       transition={{ duration: reduced || paused ? 0 : (banners[i]?.autoplay_seconds || 5), ease: "linear" }}
-                      className="absolute inset-0 origin-right rounded-full bg-yellow-400"
+                      className="absolute inset-0 origin-right bg-white"
                     />
                   )}
                 </span>

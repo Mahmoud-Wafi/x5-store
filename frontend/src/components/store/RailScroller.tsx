@@ -64,7 +64,7 @@ export function RailScroller({ children }: { children: ReactNode }) {
             className={cn(
               "surface-glass absolute start-2 top-[34%] z-10 hidden h-11 w-11 -translate-y-1/2 place-items-center rounded-full text-navy-900 shadow-card ring-1 ring-inset ring-black/10 transition-all duration-fast md:grid",
               state.canPrev
-                ? "hover:bg-yellow-400 hover:text-navy-900"
+                ? "hover:bg-white hover:text-navy-900"
                 : "pointer-events-none opacity-0",
             )}
           >
@@ -78,7 +78,7 @@ export function RailScroller({ children }: { children: ReactNode }) {
             className={cn(
               "surface-glass absolute end-2 top-[34%] z-10 hidden h-11 w-11 -translate-y-1/2 place-items-center rounded-full text-navy-900 shadow-card ring-1 ring-inset ring-black/10 transition-all duration-fast md:grid",
               state.canNext
-                ? "hover:bg-yellow-400 hover:text-navy-900"
+                ? "hover:bg-white hover:text-navy-900"
                 : "pointer-events-none opacity-0",
             )}
           >

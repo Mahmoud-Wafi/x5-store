@@ -5,10 +5,10 @@ export type ButtonVariant = "primary" | "accent" | "secondary" | "ghost" | "dang
 export type ButtonSize = "sm" | "md" | "lg";
 
 const variants: Record<ButtonVariant, string> = {
-  primary: "bg-navy-900 text-white shadow-xs hover:bg-navy-700 hover:shadow-sm active:bg-navy-800",
-  accent: "bg-yellow-400 text-navy-900 shadow-xs hover:bg-yellow-300 hover:shadow-sm active:bg-yellow-500",
+  primary: "bg-navy-900 text-white hover:bg-navy-700 active:bg-navy-800",
+  accent: "bg-accent-500 text-white hover:bg-accent-600 active:bg-accent-700",
   secondary: "bg-white text-navy-900 border border-navy-900/80 hover:bg-navy-900 hover:text-white hover:border-navy-900",
-  ghost: "bg-transparent text-navy-900 hover:bg-neutral-100 active:bg-neutral-200 border border-line-strong/80 hover:border-navy-600/40",
+  ghost: "bg-transparent text-navy-900 hover:bg-surface-muted active:bg-surface-sunken border border-line-control hover:border-navy-900",
   danger: "bg-danger text-white shadow-xs hover:brightness-95 active:brightness-90",
 };
 const sizes: Record<ButtonSize, string> = {

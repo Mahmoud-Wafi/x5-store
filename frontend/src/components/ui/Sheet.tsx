@@ -65,7 +65,7 @@ export function Sheet({ open, onClose, title, children, footer, side = "end", cl
     <AnimatePresence>
       {open && (
         <div className="fixed inset-0 z-sheet" role="presentation">
-          <motion.div className="absolute inset-0 bg-navy-900/50 backdrop-blur-[2px]" onClick={onClose}
+          <motion.div className="absolute inset-0 bg-navy-900/50" onClick={onClose}
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: dur.base, ease: ease.out }} />
           <motion.div ref={panel} role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1}
             initial={initial} animate={{ x: 0, y: 0 }} exit={initial} transition={spring}

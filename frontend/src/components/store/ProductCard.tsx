@@ -20,7 +20,7 @@ export function ProductCard({ p, priority, sizes = "(min-width:1024px) 25vw, 50v
             <Picture image={p.cover} alt="" sizes={sizes} priority={priority}
               className="card-img h-full w-full object-cover transition-transform duration-500 ease-out" />
           ) : (
-            <div className="hero-grid-pattern grid h-full w-full place-items-center bg-neutral-100">
+            <div className="grid h-full w-full place-items-center bg-neutral-100">
               <span className="font-display text-5xl font-black text-navy-600/20">X5</span>
             </div>
           )}
@@ -28,7 +28,7 @@ export function ProductCard({ p, priority, sizes = "(min-width:1024px) 25vw, 50v
           {p.hover && <Picture image={p.hover} alt="" sizes={sizes} className="absolute inset-0 hidden h-full w-full object-cover opacity-0 transition-opacity duration-base ease-out md:block md:group-hover:opacity-100 motion-reduce:transition-none" />}
         </Link>
         {p.badges.length > 0 && (
-          <span className="pointer-events-none absolute start-2.5 top-2.5 rounded-full bg-yellow-400 px-2.5 py-1 text-[11px] font-black text-navy-900 shadow-xs ring-1 ring-inset ring-yellow-500/30">
+          <span className="pointer-events-none absolute start-2.5 top-2.5 rounded-xs bg-navy-900 px-2 py-1 text-[11px] font-bold text-white ring-0 ">
             <span dir={/^-\d+%$/.test(p.badges[0]) ? "ltr" : "rtl"} className="inline-block">{p.badges[0]}</span>
           </span>
         )}

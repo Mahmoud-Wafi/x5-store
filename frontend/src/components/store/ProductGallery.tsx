@@ -57,7 +57,7 @@ export const ProductGallery = forwardRef<HTMLDivElement, { images: Img[]; name: 
   const n = images.length;
   if (!n) {
     return (
-      <div ref={ref} className="hero-grid-pattern grid aspect-[3/4] place-items-center rounded-2xl bg-gradient-to-br from-neutral-100 to-neutral-200 ring-1 ring-inset ring-line">
+      <div ref={ref} className="grid aspect-[3/4] place-items-center rounded-2xl bg-gradient-to-br from-neutral-100 to-neutral-200 ring-1 ring-inset ring-line">
         <span className="font-display text-8xl font-black text-navy-600/20">X5</span>
       </div>
     );
@@ -88,8 +88,8 @@ export const ProductGallery = forwardRef<HTMLDivElement, { images: Img[]; name: 
           </motion.div>
         </AnimatePresence>
         <button type="button" onClick={() => setOpen(true)} aria-label="تكبير الصورة"
-          className="surface-glass absolute bottom-3.5 start-3.5 grid h-11 w-11 place-items-center rounded-full text-navy-900 shadow-sm ring-1 ring-inset ring-black/5 transition-colors hover:bg-yellow-400"><IconZoom size={20} /></button>
-        {n > 1 && <span className="num absolute bottom-3.5 end-3.5 rounded-full bg-navy-900/70 px-3 py-1 text-caption font-bold text-white backdrop-blur-sm">{i + 1} / {n}</span>}
+          className="surface-glass absolute bottom-3.5 start-3.5 grid h-11 w-11 place-items-center rounded-full text-navy-900 shadow-sm ring-1 ring-inset ring-black/5 transition-colors hover:bg-surface-muted"><IconZoom size={20} /></button>
+        {n > 1 && <span className="num absolute bottom-3.5 end-3.5 rounded-full bg-navy-900/70 px-3 py-1 text-caption font-bold text-white">{i + 1} / {n}</span>}
       </div>
       <AnimatePresence>{open && <Lightbox images={images} index={i} onIndex={setI} onClose={() => setOpen(false)} />}</AnimatePresence>
     </div>

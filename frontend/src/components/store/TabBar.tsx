@@ -38,7 +38,7 @@ export function TabBar() {
                   )}
                 </span>
                 {label}
-                {active && <span className="absolute -top-2 h-1 w-6 rounded-full bg-yellow-400" />}
+                {active && <span className="absolute -top-2 h-1 w-6 rounded-full bg-navy-900" />}
               </Link>
             </li>
           );

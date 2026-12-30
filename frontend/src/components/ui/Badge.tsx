@@ -2,8 +2,8 @@ import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
 const tones = {
-  neutral: "bg-neutral-100 text-neutral-700 ring-1 ring-inset ring-neutral-200/80",
-  brand: "bg-yellow-400 text-navy-900 ring-1 ring-inset ring-yellow-500/30",
+  neutral: "bg-surface-muted text-neutral-700 ring-1 ring-inset ring-line",
+  brand: "bg-accent-50 text-accent-700 ring-1 ring-inset ring-accent-200",
   navy: "bg-navy-900 text-white",
   success: "bg-success-bg text-success-fg ring-1 ring-inset ring-success/20",
   warning: "bg-warning-bg text-warning-fg ring-1 ring-inset ring-warning/20",
@@ -13,5 +13,5 @@ const tones = {
 export type BadgeTone = keyof typeof tones;
 
 export function Badge({ tone = "neutral", children, className }: { tone?: BadgeTone; children: ReactNode; className?: string }) {
-  return <span className={cn("inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-0.5 text-caption font-bold", tones[tone], className)}>{children}</span>;
+  return <span className={cn("inline-flex items-center gap-1 whitespace-nowrap rounded-xs px-2 py-0.5 text-caption font-bold", tones[tone], className)}>{children}</span>;
 }
