@@ -4,9 +4,20 @@ import uuid
 from pathlib import Path
 
 from django.conf import settings
-from PIL import Image
+from PIL import Image, ImageOps
 
 SIZES = (400, 800, 1600)
+ALLOWED_FORMATS = {"JPEG", "PNG", "WEBP"}
+# حماية ضد decompression bomb
+Image.MAX_IMAGE_PIXELS = 25_000_000
+
+
+def _open_validated(file) -> Image.Image:
+    img = Image.open(file)
+    if (img.format or "").upper() not in ALLOWED_FORMATS:
+        raise ValueError("صيغة الصورة غير مدعومة (المسموح: JPG, PNG, WEBP)")
+    img = ImageOps.exif_transpose(img)
+    return img.convert("RGB")
 
 
 def _r2():
@@ -39,10 +50,10 @@ def public_url(key: str) -> str:
 
 def save_product_image(file) -> dict:
     """يرجّع url (أكبر مقاس) + width/height + مفاتيح المقاسات."""
-    img = Image.open(file)
-    img = img.convert("RGB")
+    img = _open_validated(file)
     uid = uuid.uuid4().hex
     urls = {}
+    width = height = 0
     for w in SIZES:
         copy = img.copy()
         copy.thumbnail((w, w * 2))
@@ -59,7 +70,7 @@ def save_product_image(file) -> dict:
 
 def save_private_image(file, prefix="proofs") -> str:
     """صور التحويل: بترجع key بس (مش لينك عام)."""
-    img = Image.open(file).convert("RGB")
+    img = _open_validated(file)
     img.thumbnail((1600, 3200))
     buf = io.BytesIO()
     img.save(buf, "JPEG", quality=85)

@@ -65,6 +65,36 @@ class CartPrice(APIView):
 
 
 class OrderCreate(APIView):
+    throttle_scope = "order_create"
+
+    def get(self, request):
+        customer = _session_customer(request)
+        if customer is None:
+            return Response({"detail": "سجّل دخول بالـOTP الأول"}, status=401)
+        qs = (
+            Order.objects.filter(customer=customer)
+            .prefetch_related("items", "proofs")
+            .order_by("-created_at")[:50]
+        )
+        out = []
+        for o in qs:
+            latest_proof = o.proofs.order_by("-uploaded_at").first()
+            out.append({
+                "number": o.number,
+                "status": o.status,
+                "total": o.total,
+                "payment_method": o.payment_method,
+                "deposit_amount": o.deposit_amount,
+                "amount_due_on_delivery": o.amount_due_on_delivery,
+                "items_count": sum(i.qty for i in o.items.all()),
+                "created_at": o.created_at,
+                "latest_proof": {
+                    "status": latest_proof.status,
+                    "reject_reason": latest_proof.reject_reason,
+                } if latest_proof else None,
+            })
+        return Response(out)
+
     def post(self, request):
         customer = _session_customer(request)
         if customer is None:
@@ -90,7 +120,11 @@ class OrderCreate(APIView):
 class OrderDetail(APIView):
     def get(self, request, number):
         customer = _session_customer(request)
-        order = Order.objects.filter(number=number, customer=customer).prefetch_related("items", "events").first()
+        order = (
+            Order.objects.filter(number=number, customer=customer)
+            .prefetch_related("items", "events", "proofs")
+            .first()
+        )
         if not order:
             return Response(status=404)  # بجلسة صاحب الرقم بس
         return Response({
@@ -98,9 +132,50 @@ class OrderDetail(APIView):
             "deposit_amount": order.deposit_amount,
             "subtotal": order.subtotal, "discount_total": order.discount_total, "shipping": order.shipping,
             "amount_due_on_delivery": order.amount_due_on_delivery, "coupon_code": order.coupon_code,
+            "tracking_no": order.tracking_no, "created_at": order.created_at,
             "address": order.address_snapshot,
             "items": [{"name": i.name_snapshot, "variant": i.variant_snapshot, "qty": i.qty,
                        "unit_price": i.unit_price, "is_gift": i.is_gift} for i in order.items.all()],
+            "timeline": [{"to": e.to_status, "at": e.created_at, "note": e.note} for e in order.events.all()],
+            "proofs": [{
+                "id": p.id, "status": p.status, "amount_claimed": p.amount_claimed,
+                "reference_no": p.reference_no, "reject_reason": p.reject_reason,
+                "uploaded_at": p.uploaded_at, "reviewed_at": p.reviewed_at,
+            } for p in order.proofs.order_by("-uploaded_at")],
+        })
+
+
+class TrackOrder(APIView):
+    """تتبّع عام محمي برقم الطلب + رقم الموبايل (مع rate limit)."""
+    authentication_classes: list = []
+    permission_classes: list = []
+    throttle_scope = "order_track"
+
+    def post(self, request):
+        from apps.accounts.views import normalize_phone
+
+        raw_num = str(request.data.get("number", "")).strip().lstrip("#")
+        raw_phone = str(request.data.get("phone", "")).strip()
+        if not raw_num.isdigit() or not raw_phone:
+            return Response({"detail": "اكتب رقم الطلب ورقم الموبايل"}, status=400)
+        phone = normalize_phone(raw_phone)
+        order = (
+            Order.objects.filter(number=int(raw_num), customer__phone=phone)
+            .prefetch_related("items", "events")
+            .first()
+        )
+        if not order:
+            return Response({"detail": "لم نجد طلبًا مطابقًا للبيانات المدخلة"}, status=404)
+        return Response({
+            "number": order.number,
+            "status": order.status,
+            "total": order.total,
+            "payment_method": order.payment_method,
+            "deposit_amount": order.deposit_amount,
+            "amount_due_on_delivery": order.amount_due_on_delivery,
+            "tracking_no": order.tracking_no,
+            "created_at": order.created_at,
+            "items_count": sum(i.qty for i in order.items.all()),
             "timeline": [{"to": e.to_status, "at": e.created_at} for e in order.events.all()],
         })
 

@@ -12,7 +12,8 @@ from django.utils import timezone
 from django.utils.text import slugify
 from django.views.decorators.csrf import ensure_csrf_cookie
 from rest_framework import viewsets
-from rest_framework.decorators import action, api_view, permission_classes
+from rest_framework.decorators import action, api_view, permission_classes, throttle_classes
+from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.pagination import PageNumberPagination
 from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
 from rest_framework.permissions import AllowAny, IsAdminUser
@@ -43,12 +44,16 @@ def csrf(request):
 
 @api_view(["POST"])
 @permission_classes([AllowAny])
+@throttle_classes([ScopedRateThrottle])
 def admin_login(request):
     user = authenticate(request, username=request.data.get("username"), password=request.data.get("password"))
     if not user or not user.is_staff:
         return Response({"detail": "بيانات الدخول غلط"}, status=400)
     login(request, user)
     return Response({"username": user.username})
+
+
+admin_login.cls.throttle_scope = "admin_login"
 
 
 @api_view(["POST"])
@@ -97,6 +102,8 @@ class ProductVS(AdminVS):
         for f in request.FILES.getlist("images"):
             try:
                 saved = save_product_image(f)
+            except ValueError as e:
+                return Response({"detail": str(e)}, status=400)
             except Exception:
                 return Response({"detail": f"{f.name} مش صورة سليمة"}, status=400)
             order += 1
@@ -107,6 +114,44 @@ class ProductVS(AdminVS):
             )
             out.append(S.AdminImageSerializer(img, context={"request": request}).data)
         return Response(out, status=201)
+
+    @action(detail=True, methods=["post"], url_path="duplicate")
+    def duplicate(self, request, pk=None):
+        from apps.catalog.cache_utils import invalidate_facet_cache
+
+        orig = self.get_object()
+        base = f"{orig.slug}-copy"
+        slug, n = base, 1
+        while Product.objects.filter(slug=slug).exists():
+            n += 1
+            slug = f"{base}-{n}"
+        copy = Product.objects.create(
+            slug=slug,
+            name_ar=f"{orig.name_ar} (نسخة)",
+            description=orig.description,
+            collection=orig.collection,
+            category=orig.category,
+            gender=orig.gender,
+            base_price=orig.base_price,
+            sale_price=orig.sale_price,
+            sale_start=orig.sale_start,
+            sale_end=orig.sale_end,
+            is_active=False,
+        )
+        for v in orig.variants.all():
+            sku_base = f"{v.sku}-C"
+            sku, k = sku_base, 1
+            while Variant.objects.filter(sku=sku).exists():
+                k += 1
+                sku = f"{sku_base}{k}"
+            Variant.objects.create(
+                product=copy, color=v.color, size=v.size, sku=sku,
+                price_override=v.price_override, cost_price=v.cost_price,
+                stock_qty=0, reserved_qty=0, low_stock_threshold=v.low_stock_threshold,
+                is_active=v.is_active,
+            )
+        invalidate_facet_cache()
+        return Response(S.AdminProductSerializer(copy, context={"request": request}).data, status=201)
 
 
 class ImageVS(AdminVS):
@@ -139,8 +184,16 @@ class BannerVS(AdminVS):
         f = request.FILES.get("image")
         if not f:
             return Response({"detail": "ابعت صورة"}, status=400)
+        if f.size > 10 * 1024 * 1024:
+            return Response({"detail": "الصورة أكبر من 10MB"}, status=400)
+        try:
+            saved = save_product_image(f)
+        except ValueError as e:
+            return Response({"detail": str(e)}, status=400)
+        except Exception:
+            return Response({"detail": "الصورة مش سليمة"}, status=400)
         from apps.core.media import absolutize
-        return Response({"url": absolutize(save_product_image(f)["urls"][1600], request)}, status=201)
+        return Response({"url": absolutize(saved["urls"][1600], request)}, status=201)
 
 
 class ShippingVS(AdminVS):
@@ -275,19 +328,110 @@ class OrderAdminDetail(APIView):
     permission_classes = [IsAdminUser]
 
     def get(self, request, pk):
-        o = Order.objects.select_related("customer").prefetch_related("items", "events", "proofs").get(pk=pk)
+        o = (
+            Order.objects.select_related("customer")
+            .prefetch_related("items", "events", "proofs")
+            .filter(pk=pk)
+            .first()
+        )
+        if not o:
+            return Response({"detail": "الأوردر غير موجود"}, status=404)
         return Response({
             "id": o.id, "number": o.number, "status": o.status, "phone": o.customer.phone,
+            "customer_name": o.customer.name,
             "address": o.address_snapshot, "subtotal": o.subtotal, "discount_total": o.discount_total,
             "shipping": o.shipping, "deposit_amount": o.deposit_amount, "total": o.total,
             "amount_due_on_delivery": o.amount_due_on_delivery, "payment_method": o.payment_method,
+            "coupon_code": o.coupon_code,
             "is_first_order": o.is_first_order, "tracking_no": o.tracking_no, "note": o.customer_note,
+            "created_at": o.created_at, "confirmed_at": o.confirmed_at,
+            "shipped_at": o.shipped_at, "closed_at": o.closed_at,
             "items": [{"name": i.name_snapshot, "variant": i.variant_snapshot, "qty": i.qty,
                        "original": i.original_unit_price, "unit_price": i.unit_price,
+                       "line_total": i.line_total,
                        "promotion": i.promotion_name, "is_gift": i.is_gift} for i in o.items.all()],
             "events": [{"from": e.from_status, "to": e.to_status, "actor": e.actor, "note": e.note, "at": e.created_at} for e in o.events.all()],
-            "proofs": [{"id": p.id, "status": p.status, "amount": p.amount_claimed, "reference": p.reference_no} for p in o.proofs.all()],
+            "proofs": [{
+                "id": p.id, "order_id": o.id, "order_number": o.number, "order_status": o.status,
+                "payment_method": o.payment_method, "phone": o.customer.phone,
+                "total": o.total, "deposit": o.deposit_amount,
+                "status": p.status, "amount_claimed": p.amount_claimed, "reference": p.reference_no,
+                "sender_phone": p.sender_phone, "uploaded_at": p.uploaded_at,
+                "image": f"/admin/api/proofs/{p.id}/image",
+                "reviewed_by": p.reviewed_by, "reviewed_at": p.reviewed_at,
+                "reject_reason": p.reject_reason,
+            } for p in o.proofs.order_by("-uploaded_at")],
         })
+
+    def patch(self, request, pk):
+        from apps.orders.models import OrderEvent
+
+        o = Order.objects.filter(pk=pk).first()
+        if not o:
+            return Response({"detail": "الأوردر غير موجود"}, status=404)
+        changes = []
+        if "tracking_no" in request.data:
+            o.tracking_no = str(request.data.get("tracking_no") or "").strip()[:80]
+            changes.append(f"تحديث رقم التتبع: {o.tracking_no or '—'}")
+        if "customer_note" in request.data:
+            o.customer_note = str(request.data.get("customer_note") or "").strip()[:500]
+            changes.append("تحديث ملاحظة الطلب")
+        if changes:
+            o.save(update_fields=["tracking_no", "customer_note"])
+            OrderEvent.objects.create(
+                order=o, from_status=o.status, to_status=o.status,
+                actor="admin", note=f"{request.user.username}: {' · '.join(changes)}",
+            )
+        return Response({"ok": True, "tracking_no": o.tracking_no, "note": o.customer_note})
+
+
+class OrderAddNote(APIView):
+    """إضافة ملاحظة داخلية على سجل الطلب."""
+    permission_classes = [IsAdminUser]
+
+    def post(self, request, pk):
+        from apps.orders.models import OrderEvent
+
+        o = Order.objects.filter(pk=pk).first()
+        if not o:
+            return Response({"detail": "الأوردر غير موجود"}, status=404)
+        note = str(request.data.get("note", "")).strip()[:300]
+        if not note:
+            return Response({"detail": "اكتب الملاحظة"}, status=400)
+        OrderEvent.objects.create(
+            order=o, from_status=o.status, to_status=o.status,
+            actor="admin", note=f"ملاحظة ({request.user.username}): {note}",
+        )
+        return Response({"ok": True}, status=201)
+
+
+class OrderExportCSV(APIView):
+    """تصدير الطلبات إلى CSV متوافق مع Excel (UTF-8 BOM) لشركات الشحن."""
+    permission_classes = [IsAdminUser]
+
+    def get(self, request):
+        from django.http import HttpResponse
+
+        qs = Order.objects.select_related("customer").prefetch_related("items").order_by("-created_at")
+        if s := request.query_params.get("status"):
+            qs = qs.filter(status=s)
+        buf = io.StringIO()
+        w = csv.writer(buf)
+        w.writerow(["رقم الطلب", "الحالة", "طريقة الدفع", "العميل", "الموبايل", "المحافظة", "العنوان", "المنتجات", "الإجمالي", "العربون", "المطلوب عند الاستلام", "رقم التتبع", "التاريخ"])
+        for o in qs[:500]:
+            a = o.address_snapshot or {}
+            addr = " - ".join(x for x in [a.get("city"), a.get("area"), a.get("street"), a.get("building")] if x)
+            items_txt = " | ".join(f"{i.name_snapshot} ({i.variant_snapshot}) x{i.qty}" for i in o.items.all())
+            w.writerow([
+                o.number, o.get_status_display(), o.payment_method,
+                o.customer.name or a.get("recipient_name", ""),
+                o.customer.phone, a.get("governorate", ""), addr, items_txt,
+                o.total, o.deposit_amount, o.amount_due_on_delivery,
+                o.tracking_no, o.created_at.strftime("%Y-%m-%d %H:%M"),
+            ])
+        resp = HttpResponse("\ufeff" + buf.getvalue(), content_type="text/csv; charset=utf-8")
+        resp["Content-Disposition"] = 'attachment; filename="x5-orders.csv"'
+        return resp
 
 
 class ProofImage(APIView):
@@ -295,16 +439,25 @@ class ProofImage(APIView):
     permission_classes = [IsAdminUser]
 
     def get(self, request, pk):
+        import mimetypes
+        from pathlib import Path
+
         from django.conf import settings
         from django.http import FileResponse, HttpResponseRedirect
 
-        proof = PaymentProof.objects.get(pk=pk)
+        proof = PaymentProof.objects.filter(pk=pk).first()
+        if not proof:
+            return Response({"detail": "الإثبات غير موجود"}, status=404)
         if settings.R2_ENDPOINT_URL:
             from apps.core.storage import _r2
             url = _r2().generate_presigned_url(
                 "get_object", Params={"Bucket": settings.R2_BUCKET, "Key": proof.image_key}, ExpiresIn=300)
             return HttpResponseRedirect(url)
-        return FileResponse(open(settings.MEDIA_ROOT / proof.image_key, "rb"), content_type="image/jpeg")
+        file_path = Path(settings.MEDIA_ROOT) / proof.image_key
+        if not file_path.is_file():
+            return Response({"detail": "ملف الصورة غير موجود على السيرفر"}, status=404)
+        ctype = mimetypes.guess_type(str(file_path))[0] or "image/jpeg"
+        return FileResponse(file_path.open("rb"), content_type=ctype)
 
 
 class PaymentQueueFull(APIView):
@@ -312,14 +465,88 @@ class PaymentQueueFull(APIView):
 
     def get(self, request):
         st = request.query_params.get("status", "pending")
-        qs = PaymentProof.objects.filter(status=st).select_related("order__customer").order_by("uploaded_at")
-        return Response([{
+        order_by = "uploaded_at" if st == "pending" else "-reviewed_at"
+        qs = PaymentProof.objects.filter(status=st).select_related("order__customer").order_by(order_by)
+        counts_raw = PaymentProof.objects.values("status").annotate(n=Count("id"))
+        counts = {"pending": 0, "approved": 0, "rejected": 0}
+        for r in counts_raw:
+            counts[r["status"]] = r["n"]
+        items = [{
             "id": p.id, "order_id": p.order_id, "order_number": p.order.number,
-            "phone": p.order.customer.phone, "total": p.order.total, "deposit": p.order.deposit_amount,
+            "order_status": p.order.status, "payment_method": p.order.payment_method,
+            "phone": p.order.customer.phone, "customer_name": p.order.customer.name,
+            "total": p.order.total, "deposit": p.order.deposit_amount,
             "amount_claimed": p.amount_claimed, "reference": p.reference_no, "sender_phone": p.sender_phone,
-            "uploaded_at": p.uploaded_at, "image": f"/admin/api/proofs/{p.id}/image",
+            "uploaded_at": p.uploaded_at, "status": p.status,
+            "reviewed_by": p.reviewed_by, "reviewed_at": p.reviewed_at,
+            "image": f"/admin/api/proofs/{p.id}/image",
             "reject_reason": p.reject_reason,
-        } for p in qs[:100]])
+        } for p in qs[:100]]
+        if request.query_params.get("with_counts") == "1":
+            return Response({"counts": counts, "results": items})
+        return Response(items)
+
+
+class AdminOverview(APIView):
+    """ملخص حي للوحة التحكم + عدادات السايدبار."""
+    permission_classes = [IsAdminUser]
+
+    def get(self, request):
+        from .views import _order_summary
+
+        now = timezone.now()
+        today_start = now.replace(hour=0, minute=0, second=0, microsecond=0)
+
+        status_counts = {k: 0 for k, _ in Order.Status.choices}
+        for r in Order.objects.values("status").annotate(n=Count("id")):
+            status_counts[r["status"]] = r["n"]
+
+        today_qs = Order.objects.filter(created_at__gte=today_start).exclude(status__in=["cancelled", "returned"])
+        today_agg = today_qs.aggregate(n=Count("id"), rev=Sum("total"))
+
+        pending_payments = PaymentProof.objects.filter(status="pending").count()
+        low_stock = Variant.objects.filter(
+            is_active=True, stock_qty__lte=F("reserved_qty") + F("low_stock_threshold")
+        ).count()
+
+        recent_orders = (
+            Order.objects.select_related("customer")
+            .annotate(
+                items_count=Sum("items__qty"),
+                pending_proofs=Count("proofs", filter=Q(proofs__status="pending"), distinct=True),
+                approved_proofs=Count("proofs", filter=Q(proofs__status="approved"), distinct=True),
+            )
+            .order_by("-created_at")[:6]
+        )
+        pending_proofs = (
+            PaymentProof.objects.filter(status="pending")
+            .select_related("order__customer")
+            .order_by("uploaded_at")[:4]
+        )
+
+        return Response({
+            "counts": {
+                "by_status": status_counts,
+                "total_orders": sum(status_counts.values()),
+                "pending_payments": pending_payments,
+                "low_stock": low_stock,
+                "today_orders": today_agg["n"] or 0,
+                "today_revenue": today_agg["rev"] or 0,
+                "active_promotions": Promotion.objects.filter(
+                    is_active=True, start_at__lte=now, end_at__gte=now
+                ).count(),
+            },
+            "recent_orders": [_order_summary(o) for o in recent_orders],
+            "pending_proofs": [{
+                "id": p.id, "order_id": p.order_id, "order_number": p.order.number,
+                "order_status": p.order.status, "payment_method": p.order.payment_method,
+                "phone": p.order.customer.phone, "customer_name": p.order.customer.name,
+                "total": p.order.total, "deposit": p.order.deposit_amount,
+                "amount_claimed": p.amount_claimed, "reference": p.reference_no,
+                "sender_phone": p.sender_phone, "uploaded_at": p.uploaded_at,
+                "status": p.status, "image": f"/admin/api/proofs/{p.id}/image",
+            } for p in pending_proofs],
+        })
 
 
 # ───────── Settings / reports / import ─────────
@@ -399,5 +626,24 @@ class ProductImport(APIView):
                 updated += int(not vmade)
             except Exception as e:  # صف غلط ميوقفش الباقي
                 errors.append({"row": n, "error": str(e)})
-        cache.delete("filters:facets")
+        from apps.catalog.cache_utils import invalidate_facet_cache
+        invalidate_facet_cache()
         return Response({"created": created, "updated": updated, "errors": errors})
+
+
+@api_view(["POST"])
+@permission_classes([AllowAny])
+def cron_cleanup(request):
+    """نقطة نهاية للـ cron الخارجي لتقفيل الطلبات المنتهية عند عدم وجود Celery Beat."""
+    import hmac
+
+    from django.conf import settings
+
+    secret = getattr(settings, "CRON_SECRET", "")
+    provided = request.headers.get("X-Cron-Secret", "")
+    if not secret or not hmac.compare_digest(provided, secret):
+        return Response(status=403)
+    from apps.orders.tasks import close_expired_orders
+
+    close_expired_orders()
+    return Response({"ok": True})

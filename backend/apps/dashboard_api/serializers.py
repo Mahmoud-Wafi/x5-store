@@ -99,8 +99,8 @@ class AdminProductSerializer(serializers.ModelSerializer):
         p = super().update(inst, data)
         if rows is not None:
             self._sync_variants(p, rows, creating=False)
-        from django.core.cache import cache
-        cache.delete("filters:facets")
+        from apps.catalog.cache_utils import invalidate_facet_cache
+        invalidate_facet_cache()
         return p
 
 

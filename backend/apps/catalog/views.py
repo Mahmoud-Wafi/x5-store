@@ -357,6 +357,40 @@ class PromotionList(APIView):
         return Response(data)
 
 
+class OffersPageAPI(APIView):
+    """كل العروض النشطة + عينة من المنتجات المشمولة في كل عرض لصفحة /offers."""
+
+    def get(self, request):
+        from apps.promotions.engine import active_promotions
+
+        data = []
+        for p in active_promotions():
+            text = promo_text({
+                "type": p.type, "value": p.value, "bundle_qty": p.bundle_qty,
+                "bundle_pay": p.bundle_pay, "name": p.name,
+            })
+            href, scope_label, _ = promotion_target(p)
+            prods = promotion_banner_products(p, limit=8)
+            ctx = {"badges": promo_badges(prods), "request": request}
+            data.append({
+                "id": p.id,
+                "name": p.name,
+                "type": p.type,
+                "value": str(p.value),
+                "bundle_qty": p.bundle_qty,
+                "bundle_pay": p.bundle_pay,
+                "buy_qty": p.buy_qty,
+                "get_qty": p.get_qty,
+                "min_subtotal": str(p.min_subtotal) if p.min_subtotal else None,
+                "end_at": p.end_at.isoformat(),
+                "text": text,
+                "href": href,
+                "scope_label": scope_label,
+                "products": ProductListSerializer(prods, many=True, context=ctx).data,
+            })
+        return Response(data)
+
+
 class BannerList(APIView):
     """سلايدات الهيرو: العروض النشطة أوتوماتيك + السلايدات اليدوية."""
 

@@ -96,6 +96,17 @@ REST_FRAMEWORK = {
     "DEFAULT_FILTER_BACKENDS": ["django_filters.rest_framework.DjangoFilterBackend"],
     "DEFAULT_PAGINATION_CLASS": "apps.core.pagination.StorePagination",
     "PAGE_SIZE": 24,
+    "DEFAULT_THROTTLE_CLASSES": [
+        "rest_framework.throttling.ScopedRateThrottle",
+    ],
+    "DEFAULT_THROTTLE_RATES": {
+        "otp_request": "10/hour",
+        "otp_verify": "20/hour",
+        "order_create": "30/hour",
+        "proof_upload": "20/hour",
+        "order_track": "30/hour",
+        "admin_login": "20/hour",
+    },
 }
 
 # CORS / الكوكيز مع Next.js
@@ -144,3 +155,5 @@ WHATSAPP_PHONE_NUMBER_ID = env("WHATSAPP_PHONE_NUMBER_ID", default="")
 # OTP
 OTP_TTL_SECONDS = 300
 OTP_MAX_REQUESTS_PER_HOUR = 5
+OTP_MAX_ATTEMPTS = 5
+CRON_SECRET = env("CRON_SECRET", default="")

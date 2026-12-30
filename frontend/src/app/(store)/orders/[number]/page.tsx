@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { PageEnter } from "@/components/motion";
 import { Badge, Breadcrumbs, Button, Container, EmptyState, Field, IconCheck, IconUpload, IconWhatsapp, Input, Skeleton, useToast } from "@/components/ui";
+import { CopyButton } from "@/components/ui/CopyButton";
 import { buttonClasses } from "@/components/ui/buttonStyles";
 import { api } from "@/lib/api";
 import { waLink } from "@/lib/data";
@@ -11,9 +12,10 @@ import { cn } from "@/lib/cn";
 
 type Order = {
   number: number; status: string; total: string; payment_method: string; deposit_amount: string; subtotal: string; discount_total: string;
-  shipping: string; amount_due_on_delivery: string; coupon_code: string; address: Record<string, string>;
+  shipping: string; amount_due_on_delivery: string; coupon_code: string; tracking_no?: string; address: Record<string, string>;
   items: { name: string; variant: string; qty: number; unit_price: string; is_gift: boolean }[];
-  timeline: { to: string; at: string }[];
+  timeline: { to: string; at: string; note?: string }[];
+  proofs?: { id: number; status: string; amount_claimed?: string | null; reference_no?: string; reject_reason?: string; uploaded_at: string; reviewed_at?: string | null }[];
 };
 
 const STEPS = [
@@ -119,6 +121,7 @@ export default function OrderPage({ params }: { params: { number: string } }) {
   if (!o) return <Container className="py-10"><Skeleton className="h-96" /></Container>;
 
   const needsProof = o.status === "pending" && o.payment_method !== "cod";
+  const latestProof = o.proofs?.[0];
   const deposit = Number(o.deposit_amount) > 0;
   const a = o.address || {};
   return (
@@ -133,6 +136,26 @@ export default function OrderPage({ params }: { params: { number: string } }) {
 
         <div className="grid gap-6 lg:grid-cols-[1fr_21rem]">
           <div className="min-w-0 space-y-6">
+            {latestProof && (
+              <div className={cn(
+                "rounded-xl border p-4 text-sm",
+                latestProof.status === "approved" && "border-success/30 bg-success-bg text-success-fg",
+                latestProof.status === "rejected" && "border-danger/30 bg-danger-bg text-danger-fg",
+                latestProof.status === "pending" && "border-warning/30 bg-warning-bg text-warning-fg",
+              )}>
+                <div className="flex flex-wrap items-center justify-between gap-2 font-bold">
+                  <span>
+                    {latestProof.status === "approved" && "تم تأكيد صورة التحويل بنجاح ✓"}
+                    {latestProof.status === "pending" && "صورة التحويل وصلتنا وبانتظار مراجعة الفريق"}
+                    {latestProof.status === "rejected" && "تم رفض صورة التحويل — برجاء رفع صورة واضحة/صحيحة"}
+                  </span>
+                  <span className="num text-xs font-normal opacity-80">{dateTimeAr(latestProof.uploaded_at)}</span>
+                </div>
+                {latestProof.status === "rejected" && latestProof.reject_reason && (
+                  <p className="mt-1.5 text-xs"><b>السبب:</b> {latestProof.reject_reason}</p>
+                )}
+              </div>
+            )}
             {needsProof && <ProofUpload o={o} onDone={load} />}
             <section className="rounded-lg border border-line bg-surface p-5">
               <h2 className="mb-3 text-xl">المنتجات</h2>
@@ -164,6 +187,12 @@ export default function OrderPage({ params }: { params: { number: string } }) {
               {deposit && <div className="flex justify-between"><span>العربون</span><b className="price">{egp(o.deposit_amount)}</b></div>}
               <div className="flex justify-between"><span>{deposit ? "المتبقي عند الاستلام" : "المطلوب عند الاستلام"}</span><b className="price">{egp(o.amount_due_on_delivery)}</b></div>
               <div className="text-caption text-ink-muted">طريقة الدفع: {PAY_LABEL[o.payment_method] ?? o.payment_method}</div>
+              {o.tracking_no && (
+                <div className="mt-2 flex items-center justify-between gap-2 border-t border-yellow-200 pt-2 text-xs">
+                  <span>رقم التتبع: <b dir="ltr" className="font-mono">{o.tracking_no}</b></span>
+                  <CopyButton value={o.tracking_no} />
+                </div>
+              )}
             </div>
             <a href={waLink(`أهلاً X5، بخصوص طلب رقم ${o.number}`)} target="_blank" rel="noopener" className={buttonClasses({ variant: "secondary", fullWidth: true })}><IconWhatsapp size={18} /> كلمنا على واتساب</a>
           </aside>

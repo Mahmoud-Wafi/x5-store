@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import { PageEnter } from "@/components/motion";
 import { OrderSummary } from "@/components/store/OrderSummary";
 import { Breadcrumbs, Button, Container, EmptyState, Field, IconCart, Input, Select, Skeleton, Textarea, useToast } from "@/components/ui";
+import { CopyButton } from "@/components/ui/CopyButton";
 import { buttonClasses } from "@/components/ui/buttonStyles";
 import { useCartPrice } from "@/hooks/useCartPrice";
 import { api } from "@/lib/api";
@@ -32,7 +33,18 @@ export default function Checkout() {
   const [busy, setBusy] = useState(false);
   const [formErr, setFormErr] = useState("");
   const key = useState(() => crypto.randomUUID())[0]; // Idempotency-Key
-  useEffect(() => { setMounted(true); api<ShippingRate[]>("/api/shipping-rates").then(setRates).catch(() => setRates([])); }, []);
+  useEffect(() => {
+    setMounted(true);
+    try {
+      const draft = sessionStorage.getItem("x5:checkout-draft");
+      if (draft) setF((prev) => ({ ...prev, ...JSON.parse(draft) }));
+    } catch { /* ignore */ }
+    api<ShippingRate[]>("/api/shipping-rates").then(setRates).catch(() => setRates([]));
+  }, []);
+  useEffect(() => {
+    if (!mounted) return;
+    try { sessionStorage.setItem("x5:checkout-draft", JSON.stringify(f)); } catch { /* ignore */ }
+  }, [f, mounted]);
   const { price, loading } = useCartPrice({ coupon, governorate: f.governorate });
   const set = (k: keyof typeof f) => (e: { target: { value: string } }) => { setF((x) => ({ ...x, [k]: e.target.value })); setErrs((x) => ({ ...x, [k]: "" })); };
 
@@ -57,6 +69,7 @@ export default function Checkout() {
         method: "POST", headers: { "Idempotency-Key": key },
         body: JSON.stringify({ items: items.map(({ variant_id, qty }) => ({ variant_id, qty })), address: addr, payment_method, note: f.notes, coupon_code: coupon || undefined }),
       });
+      try { sessionStorage.removeItem("x5:checkout-draft"); } catch { /* ignore */ }
       clear();
       router.push(`/orders/${order.number}`);
     } catch (e: any) {
@@ -120,8 +133,18 @@ export default function Checkout() {
               </div>
               <div className="rounded-md bg-surface-muted p-4 text-sm" role="note">
                 {f.payment_method === "cod" && <p>هتدفع المبلغ بالكامل للمندوب عند الاستلام. لو ده أول طلب ليك هنطلب عربون بسيط لتأكيد الحجز، وبيتخصم من الفاتورة.</p>}
-                {f.payment_method === "instapay" && <p>بعد تأكيد الطلب حوّل المبلغ على إنستا باي{info?.instapay_handle && <> على <b dir="ltr" className="select-all">{info.instapay_handle}</b></>}، وارفع صورة التحويل في صفحة الطلب.</p>}
-                {f.payment_method === "vodafone_cash" && <p>بعد تأكيد الطلب حوّل المبلغ على فودافون كاش{info?.vodafone_cash_number && <> على <b dir="ltr" className="select-all">{info.vodafone_cash_number}</b></>}، وارفع صورة التحويل في صفحة الطلب.</p>}
+                {f.payment_method === "instapay" && (
+                  <p className="flex flex-wrap items-center gap-2">
+                    <span>بعد تأكيد الطلب حوّل المبلغ على إنستا باي{info?.instapay_handle && <> على <b dir="ltr" className="select-all">{info.instapay_handle}</b></>}، وارفع صورة التحويل في صفحة الطلب.</span>
+                    {info?.instapay_handle && <CopyButton value={info.instapay_handle} label="نسخ الحساب" />}
+                  </p>
+                )}
+                {f.payment_method === "vodafone_cash" && (
+                  <p className="flex flex-wrap items-center gap-2">
+                    <span>بعد تأكيد الطلب حوّل المبلغ على فودافون كاش{info?.vodafone_cash_number && <> على <b dir="ltr" className="select-all">{info.vodafone_cash_number}</b></>}، وارفع صورة التحويل في صفحة الطلب.</span>
+                    {info?.vodafone_cash_number && <CopyButton value={info.vodafone_cash_number} label="نسخ الرقم" />}
+                  </p>
+                )}
               </div>
             </fieldset>
           </div>

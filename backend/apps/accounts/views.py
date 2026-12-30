@@ -5,7 +5,7 @@ from .services import OTPError, request_otp, verify_otp
 
 
 def normalize_phone(raw: str) -> str:
-    p = "".join(ch for ch in raw if ch.isdigit() or ch == "+")
+    p = "".join(ch for ch in str(raw) if ch.isdigit() or ch == "+")
     if p.startswith("+20"):
         return p
     if p.startswith("20"):
@@ -16,6 +16,8 @@ def normalize_phone(raw: str) -> str:
 
 
 class OTPRequest(APIView):
+    throttle_scope = "otp_request"
+
     def post(self, request):
         try:
             request_otp(normalize_phone(request.data.get("phone", "")))
@@ -25,6 +27,8 @@ class OTPRequest(APIView):
 
 
 class OTPVerify(APIView):
+    throttle_scope = "otp_verify"
+
     def post(self, request):
         phone = normalize_phone(request.data.get("phone", ""))
         try:
@@ -46,6 +50,21 @@ class AuthMe(APIView):
         if not c:
             request.session.pop("customer_id", None)
             return Response({"logged_in": False})
+        return Response({"logged_in": True, "phone": c.phone, "name": c.name})
+
+    def patch(self, request):
+        cid = request.session.get("customer_id")
+        if not cid:
+            return Response({"detail": "سجّل دخول الأول"}, status=401)
+        from apps.customers.models import Customer
+
+        c = Customer.objects.filter(id=cid).first()
+        if not c:
+            request.session.pop("customer_id", None)
+            return Response({"detail": "سجّل دخول الأول"}, status=401)
+        name = str(request.data.get("name", "")).strip()[:120]
+        c.name = name
+        c.save(update_fields=["name"])
         return Response({"logged_in": True, "phone": c.phone, "name": c.name})
 
 

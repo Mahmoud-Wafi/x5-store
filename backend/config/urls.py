@@ -5,10 +5,10 @@ from django.urls import include, path
 from rest_framework.routers import DefaultRouter
 
 from apps.accounts.views import AuthLogout, AuthMe, OTPRequest, OTPVerify
-from apps.catalog.views import BannerList, CollectionDetail, CollectionList, Filters, ProductDetail, ProductList, PromotionList, SearchView
+from apps.catalog.views import BannerList, CollectionDetail, CollectionList, Filters, OffersPageAPI, ProductDetail, ProductList, PromotionList, SearchView
 from apps.dashboard_api import admin_views as adm
 from apps.dashboard_api import views as dash
-from apps.orders.views import CartPrice, OrderCreate, OrderDetail, PaymentInfo, ShippingRates
+from apps.orders.views import CartPrice, OrderCreate, OrderDetail, PaymentInfo, ShippingRates, TrackOrder
 from apps.payments.views import ConfirmPayment, ProofUpload, RejectPayment
 
 router = DefaultRouter(trailing_slash=False)
@@ -31,6 +31,7 @@ urlpatterns = [
     path("api/collections/<str:slug>", CollectionDetail.as_view()),
     path("api/banners", BannerList.as_view()),
     path("api/promotions", PromotionList.as_view()),
+    path("api/offers", OffersPageAPI.as_view()),
     path("api/products", ProductList.as_view()),
     path("api/search", SearchView.as_view()),
     path("api/products/<str:slug>", ProductDetail.as_view()),
@@ -50,8 +51,12 @@ urlpatterns = [
     path("api/orders", OrderCreate.as_view()),
     path("api/orders/<int:number>", OrderDetail.as_view()),
     path("api/orders/<int:number>/proof", ProofUpload.as_view()),
+    path("api/track", TrackOrder.as_view()),
+    path("internal/cron/cleanup", adm.cron_cleanup),
     # الأدمن
     path("admin/api/orders", dash.OrderList.as_view()),
+    path("admin/api/orders/export", adm.OrderExportCSV.as_view()),
+    path("admin/api/overview", adm.AdminOverview.as_view()),
     path("admin/api/auth/csrf", adm.csrf),
     path("admin/api/auth/login", adm.admin_login),
     path("admin/api/auth/logout", adm.admin_logout),
@@ -59,6 +64,7 @@ urlpatterns = [
     path("admin/api/payments", adm.PaymentQueueFull.as_view()),
     path("admin/api/proofs/<int:pk>/image", adm.ProofImage.as_view()),
     path("admin/api/orders/<int:pk>", adm.OrderAdminDetail.as_view()),
+    path("admin/api/orders/<int:pk>/note", adm.OrderAddNote.as_view()),
     path("admin/api/inventory", adm.InventoryList.as_view()),
     path("admin/api/variants/<int:pk>/movements", adm.MovementList.as_view()),
     path("admin/api/customers", adm.CustomerList.as_view()),

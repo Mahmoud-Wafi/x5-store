@@ -10,3 +10,5 @@ pillow>=10.4
 boto3>=1.35
 requests>=2.32
 packaging>=24
+gunicorn>=22.0
+whitenoise>=6.7

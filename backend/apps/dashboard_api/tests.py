@@ -165,6 +165,66 @@ class AdminAPITests(APITestCase):
         self.assertEqual(r.status_code, 200)
         self.assertIn("top_products", r.json())
 
+    def test_payment_review_and_overview_workflow(self):
+        from apps.customers.models import Customer
+        from apps.orders.models import Order, OrderEvent
+        from apps.payments.models import PaymentProof
+
+        self.client.force_login(self.admin)
+        cust = Customer.objects.create(phone="+201000000099", name="أحمد")
+        o = Order.objects.create(
+            number=9001, customer=cust, address_snapshot={"governorate": "القاهرة", "city": "مدينة نصر"},
+            status="pending", subtotal=Decimal("500"), shipping=Decimal("50"),
+            deposit_amount=Decimal("100"), total=Decimal("550"),
+            amount_due_on_delivery=Decimal("450"), payment_method="instapay",
+        )
+        p1 = PaymentProof.objects.create(order=o, image_key="proofs/test1.jpg", amount_claimed=Decimal("50"), reference_no="REF-1")
+        p2 = PaymentProof.objects.create(order=o, image_key="proofs/test2.jpg", amount_claimed=Decimal("100"), reference_no="REF-2")
+
+        # overview + counts
+        ov = self.client.get("/admin/api/overview")
+        self.assertEqual(ov.status_code, 200, ov.content)
+        self.assertEqual(ov.json()["counts"]["pending_payments"], 2)
+        self.assertEqual(ov.json()["counts"]["by_status"]["pending"], 1)
+
+        # queue with counts
+        q = self.client.get("/admin/api/payments?status=pending&with_counts=1").json()
+        self.assertEqual(q["counts"], {"pending": 2, "approved": 0, "rejected": 0})
+        self.assertEqual(len(q["results"]), 2)
+
+        # order detail includes full proof metadata
+        od = self.client.get(f"/admin/api/orders/{o.id}").json()
+        self.assertEqual(len(od["proofs"]), 2)
+        self.assertTrue(od["proofs"][0]["image"].startswith("/admin/api/proofs/"))
+
+        # reject requires reason
+        self.assertEqual(self.client.post(f"/admin/api/orders/{o.id}/reject-payment", {"proof_id": p1.id, "reason": ""}, format="json").status_code, 400)
+        # reject p1 logs order event & keeps order pending
+        rr = self.client.post(f"/admin/api/orders/{o.id}/reject-payment", {"proof_id": p1.id, "reason": "المبلغ ناقص"}, format="json")
+        self.assertEqual(rr.status_code, 200, rr.content)
+        o.refresh_from_db()
+        self.assertEqual(o.status, "pending")
+        self.assertTrue(OrderEvent.objects.filter(order=o, note__icontains="المبلغ ناقص").exists())
+
+        # double review rejected -> 400
+        self.assertEqual(self.client.post(f"/admin/api/orders/{o.id}/confirm-payment", {"proof_id": p1.id}, format="json").status_code, 400)
+
+        # approve p2 -> moves order to paid
+        ar = self.client.post(f"/admin/api/orders/{o.id}/confirm-payment", {"proof_id": p2.id}, format="json")
+        self.assertEqual(ar.status_code, 200, ar.content)
+        self.assertEqual(ar.json()["order_status"], "paid")
+        o.refresh_from_db()
+        self.assertEqual(o.status, "paid")
+        p2.refresh_from_db()
+        self.assertEqual(p2.reviewed_by, "boss")
+
+        # double approve -> 400
+        self.assertEqual(self.client.post(f"/admin/api/orders/{o.id}/confirm-payment", {"proof_id": p2.id}, format="json").status_code, 400)
+
+        # search orders by #number
+        found = self.client.get("/admin/api/orders?q=%239001").json()
+        self.assertEqual([x["number"] for x in found], [9001])
+
 
 class ImageUrlTests(APITestCase):
     """جذر مشكلة الصور: الروابط لازم تتحوّل لكاملة، والمقاسات التلاتة تتعرض."""
