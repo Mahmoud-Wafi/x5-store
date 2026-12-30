@@ -49,7 +49,7 @@ export default function Products() {
       <PaginationBar
         page={page}
         total={list.data?.count}
-        pageSize={30}
+        pageSize={10}
         hasNext={!!list.data?.next}
         hasPrev={!!list.data?.previous}
         onChange={(p) => { setPage(p); window.scrollTo({ top: 0, behavior: "smooth" }); }}

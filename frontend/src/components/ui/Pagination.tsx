@@ -27,7 +27,7 @@ export function Pagination({
   hasPrev,
   hrefFor,
   total,
-  pageSize = 24,
+  pageSize = 10,
   className,
 }: {
   page: number;

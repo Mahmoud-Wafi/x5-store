@@ -78,7 +78,7 @@ class AdminVS(viewsets.ModelViewSet):
 
 
 class Page(PageNumberPagination):
-    page_size = 30
+    page_size = 10
     page_size_query_param = "page_size"
 
 
@@ -219,6 +219,21 @@ class PromotionVS(AdminVS):
 
     def perform_create(self, ser):
         ser.save(created_by=self.request.user.username)
+
+    def destroy(self, request, *args, **kwargs):
+        from django.db.models import ProtectedError
+
+        instance = self.get_object()
+        try:
+            self.perform_destroy(instance)
+        except ProtectedError:
+            return Response(
+                {
+                    "detail": "لا يمكن حذف هذا العرض لأنه مستخدم في طلبات سابقة. يمكنك إيقافه (تعطيله) للحفاظ على سجل الطلبات."
+                },
+                status=409,
+            )
+        return Response(status=204)
 
     @action(detail=False, methods=["post"], url_path="preview")
     def preview(self, request):

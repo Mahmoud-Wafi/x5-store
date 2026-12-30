@@ -7,7 +7,7 @@ import { Badge, Breadcrumbs, Button, Container, EmptyState, IconHeart, IconTrash
 import { buttonClasses } from "@/components/ui/buttonStyles";
 import { useWishlist } from "@/store/wishlist";
 
-const WISHLIST_PAGE_SIZE = 12;
+const WISHLIST_PAGE_SIZE = 10;
 
 export default function WishlistPage() {
   const { items, clear } = useWishlist();

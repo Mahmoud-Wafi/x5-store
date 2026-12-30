@@ -12,7 +12,7 @@ export function Listing({ data, facets, searchParams, basePath }: {
   data: Paginated<ProductListItem>; facets: Facets; searchParams: Record<string, string>; basePath: string;
 }) {
   const page = Math.max(1, Number(searchParams.page) || 1);
-  const pageSize = Math.min(48, Math.max(1, Number(searchParams.page_size) || 24));
+  const pageSize = Math.min(48, Math.max(1, Number(searchParams.page_size) || 10));
   const hrefFor = (p: number) => {
     const q = new URLSearchParams(searchParams);
     p > 1 ? q.set("page", String(p)) : q.delete("page");

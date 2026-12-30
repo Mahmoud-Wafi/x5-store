@@ -17,8 +17,17 @@ export default function Promotions() {
   const toast = useToast();
   const { confirm } = useDialogs();
   const now = Date.now();
+  async function toggleActive(p: any) {
+    try {
+      await send(`/admin/api/promotions/${p.id}/`, "PATCH", { is_active: !p.is_active });
+      toast.success(p.is_active ? "تم إيقاف العرض" : "تم تفعيل العرض");
+      list.reload();
+    } catch (e: any) {
+      toast.error(e.message);
+    }
+  }
   async function del(p: any) {
-    if (!(await confirm({ title: "حذف العرض؟", message: `هيتحذف «${p.name}». الأوردرات اللي اتعملت بيه مش هتتأثر.`, confirmLabel: "حذف", danger: true }))) return;
+    if (!(await confirm({ title: "حذف العرض؟", message: `هيتحذف «${p.name}». لو العرض مستخدم في طلبات سابقة الأفضل إيقافه بدل حذفه.`, confirmLabel: "حذف", danger: true }))) return;
     try { await send(`/admin/api/promotions/${p.id}/`, "DELETE"); toast.success("اتحذف العرض"); list.reload(); } catch (e: any) { toast.error(e.message); }
   }
   return (
@@ -35,7 +44,13 @@ export default function Promotions() {
           { key: "used", label: "استخدامات", render: (p) => `${p.used_count}${p.max_uses ? `/${p.max_uses}` : ""}` },
           { key: "live", label: "حالة", render: (p) => (p.is_active && new Date(p.start_at).getTime() <= now && new Date(p.end_at).getTime() >= now ? <Badge tone="green">شغّال</Badge> : <Badge>متوقف/منتهي</Badge>) },
         ]}
-        actions={(p) => <><Link className="inline-flex min-h-11 items-center px-2 text-sm font-bold text-navy-900 underline underline-offset-4 hover:text-navy-600" href={`/admin/promotions/${p.id}`}>تعديل</Link> <Btn kind="danger" onClick={() => del(p)}>حذف</Btn></>} />
+        actions={(p) => (
+          <>
+            <Link className="inline-flex min-h-11 items-center px-2 text-sm font-bold text-navy-900 underline underline-offset-4 hover:text-navy-600" href={`/admin/promotions/${p.id}`}>تعديل</Link>{" "}
+            <Btn kind="ghost" onClick={() => toggleActive(p)}>{p.is_active ? "إيقاف" : "تفعيل"}</Btn>{" "}
+            <Btn kind="danger" onClick={() => del(p)}>حذف</Btn>
+          </>
+        )} />
       <PaginationBar
         page={page}
         total={list.data?.count}
