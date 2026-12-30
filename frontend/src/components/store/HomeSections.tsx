@@ -14,7 +14,7 @@ export async function Hero() {
   const banners = await api<Banner[]>("/api/banners", { revalidate: 60 }).catch(() => []);
   return <HeroCarousel banners={banners} />;
 }
-export const HeroSkeleton = () => <div className="h-[35rem] bg-navy-900 md:h-[40rem]" aria-hidden />;
+export const HeroSkeleton = () => <div className="h-[34rem] w-full bg-navy-900 sm:h-[38rem] md:h-[42rem] lg:h-[45rem]" aria-hidden />;
 
 /** بانر عروض ديناميكي في الرئيسية: بيظهر لوحده لو فيه خصم شغّال ويختفي لما يخلص. */
 export async function PromoBanner() {
