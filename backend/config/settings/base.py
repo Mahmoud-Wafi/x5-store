@@ -159,3 +159,45 @@ OTP_TTL_SECONDS = 300
 OTP_MAX_REQUESTS_PER_HOUR = 5
 OTP_MAX_ATTEMPTS = 5
 CRON_SECRET = env("CRON_SECRET", default="")
+
+
+
+
+import os
+import dj_database_url
+
+SECRET_KEY = os.environ["SECRET_KEY"]
+DEBUG = os.environ.get("DEBUG", "0") == "1"
+ALLOWED_HOSTS = os.environ.get("ALLOWED_HOSTS", "localhost").split(",")
+CSRF_TRUSTED_ORIGINS = [
+    o for o in os.environ.get("CSRF_TRUSTED_ORIGINS", "").split(",") if o
+]
+
+DATABASES = {
+    "default": dj_database_url.config(conn_max_age=0, conn_health_checks=True)
+}
+
+CACHES = {
+    "default": {
+        "BACKEND": "django.core.cache.backends.redis.RedisCache",
+        "LOCATION": os.environ["REDIS_URL"],
+    }
+}
+
+CELERY_TASK_ALWAYS_EAGER = os.environ.get("CELERY_ALWAYS_EAGER") == "1"
+
+# Put WhiteNoise directly after SecurityMiddleware in MIDDLEWARE:
+# "whitenoise.middleware.WhiteNoiseMiddleware",
+
+STATIC_ROOT = BASE_DIR / "staticfiles"
+
+INSTALLED_APPS += ["cloudinary_storage", "cloudinary"]
+
+STORAGES = {
+    "default": {"BACKEND": "cloudinary_storage.storage.MediaCloudinaryStorage"},
+    "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
+}
+
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+SESSION_COOKIE_SECURE = not DEBUG
+CSRF_COOKIE_SECURE = not DEBUG
