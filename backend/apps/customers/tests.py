@@ -47,3 +47,22 @@ class AccountApiTests(TestCase):
         self.assertEqual(r[0]["items_count"], 2)
         self.assertEqual(r[0]["lines_count"], 1)
         self.assertEqual(self.login(self.other).get("/api/me/orders").json(), [])
+
+
+class SavedCartTests(AccountApiTests):
+    def test_cart_roundtrip_and_validation(self):
+        c = self.login(self.me)
+        body = {"items": [
+            {"variant_id": self.v1.id, "qty": 2, "name": "x", "label": "بيج / L", "slug": "p1", "image": ""},
+            {"variant_id": 999999, "qty": 1},
+            {"variant_id": self.v1.id, "qty": 0},
+        ], "coupon": "ABC"}
+        r = c.put("/api/me/cart", body, format="json").json()
+        self.assertEqual([i["variant_id"] for i in r["items"]], [self.v1.id])
+        self.assertEqual(c.get("/api/me/cart").json()["coupon"], "ABC")
+        self.assertEqual(self.login(self.other).get("/api/me/cart").json()["items"], [])
+        self.assertEqual(APIClient().get("/api/me/cart").status_code, 401)
+
+    def test_price_lines_report_available(self):
+        r = APIClient().post("/api/cart/price", {"items": [{"variant_id": self.v1.id, "qty": 2}]}, format="json").json()
+        self.assertEqual(r["lines"][0]["available"], 5)

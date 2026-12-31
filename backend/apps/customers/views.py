@@ -5,7 +5,9 @@ from apps.catalog.models import Product
 from apps.core.pagination import paginate_qs
 from apps.orders.models import Order
 
-from .models import Address, Customer, WishlistItem
+from apps.catalog.models import Variant
+
+from .models import Address, Customer, SavedCart, WishlistItem
 
 
 def _customer(request):
@@ -92,3 +94,40 @@ class MyAddressDetail(APIView):
     def delete(self, request, c, pk):
         Address.objects.filter(pk=pk, customer=c).delete()
         return Response(status=204)
+
+
+class MyCart(APIView):
+    """GET: السلة المحفوظة. PUT {items:[{variant_id,qty,name,label,slug,image}], coupon}: بيستبدلها. بنتحقق من المتغيّرات الموجودة بس."""
+
+    @_guard
+    def get(self, request, c):
+        cart = SavedCart.objects.filter(customer=c).first()
+        return Response({"items": cart.items if cart else [], "coupon": cart.coupon if cart else ""})
+
+    @_guard
+    def put(self, request, c):
+        raw = request.data.get("items")
+        if not isinstance(raw, list):
+            return Response({"detail": "items مطلوبة"}, status=400)
+        ids = set()
+        for i in raw[:50]:
+            try:
+                ids.add(int(i.get("variant_id")))
+            except (TypeError, ValueError, AttributeError):
+                continue
+        valid = set(Variant.objects.filter(id__in=ids, is_active=True, product__is_active=True).values_list("id", flat=True))
+        clean = []
+        for i in raw[:50]:
+            try:
+                vid, qty = int(i.get("variant_id")), int(i.get("qty"))
+            except (TypeError, ValueError, AttributeError):
+                continue
+            if vid in valid and 1 <= qty <= 99:
+                clean.append({
+                    "variant_id": vid, "qty": qty,
+                    "name": str(i.get("name", ""))[:200], "label": str(i.get("label", ""))[:80],
+                    "slug": str(i.get("slug", ""))[:200], "image": str(i.get("image", ""))[:500],
+                })
+        coupon = str(request.data.get("coupon", ""))[:40]
+        SavedCart.objects.update_or_create(customer=c, defaults={"items": clean, "coupon": coupon})
+        return Response({"items": clean, "coupon": coupon})

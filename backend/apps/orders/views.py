@@ -40,6 +40,7 @@ class CartPrice(APIView):
                 "variant_id": l.variant.id, "qty": l.qty, "unit_price": l.unit_price,
                 "original_unit_price": l.original_unit_price, "discount_amount": l.discount_amount,
                 "is_gift": l.is_gift, "line_total": l.line_total,
+                "available": max(l.variant.available, 0),
             } for l in res.lines],
         })
 

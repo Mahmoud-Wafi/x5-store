@@ -22,7 +22,7 @@ router.register("banners", adm.BannerVS, basename="adm-banners")
 router.register("shipping-rates", adm.ShippingVS, basename="adm-shipping")
 router.register("promotions", adm.PromotionVS, basename="adm-promotions")
 
-from apps.customers.views import MyAddressDetail, MyAddresses, MyOrders, WishlistItemView, WishlistView  # noqa: E402
+from apps.customers.views import MyAddressDetail, MyAddresses, MyCart, MyOrders, WishlistItemView, WishlistView  # noqa: E402
 
 urlpatterns = [
     path("django-admin/", admin.site.urls),
@@ -45,6 +45,7 @@ urlpatterns = [
     path("api/auth/logout", AuthLogout.as_view()),
     path("api/me/wishlist", WishlistView.as_view()),
     path("api/me/wishlist/<str:slug>", WishlistItemView.as_view()),
+    path("api/me/cart", MyCart.as_view()),
     path("api/me/orders", MyOrders.as_view()),
     path("api/me/addresses", MyAddresses.as_view()),
     path("api/me/addresses/<int:pk>", MyAddressDetail.as_view()),

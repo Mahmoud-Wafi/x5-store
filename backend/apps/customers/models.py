@@ -39,3 +39,12 @@ class WishlistItem(models.Model):
     class Meta:
         constraints = [models.UniqueConstraint(fields=["customer", "product"], name="uniq_wishlist_customer_product")]
         ordering = ["-created_at", "-id"]
+
+
+class SavedCart(models.Model):
+    """سلة العميل المسجّل (لنفس السلة من أي جهاز). بنخزّن المتغيّر والكمية وبيانات العرض بس، والسعر بيتحسب في الباك."""
+
+    customer = models.OneToOneField(Customer, on_delete=models.CASCADE, related_name="saved_cart")
+    items = models.JSONField(default=list)
+    coupon = models.CharField(max_length=40, blank=True)
+    updated_at = models.DateTimeField(auto_now=True)

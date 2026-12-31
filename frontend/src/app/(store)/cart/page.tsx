@@ -25,6 +25,7 @@ export default function CartPage() {
   }
   const line = (id: number) => price?.lines.find((l) => l.variant_id === id && !l.is_gift);
   const gifts = price?.lines.filter((l) => l.is_gift) ?? [];
+  const blocked = items.some((i) => { const a = line(i.variant_id)?.available; return a !== undefined && i.qty > a; });
 
   return (
     <PageEnter>
@@ -37,6 +38,9 @@ export default function CartPage() {
               {items.map((i) => {
                 const l = line(i.variant_id);
                 const off = l && Number(l.discount_amount) > 0;
+                const avail = l?.available;
+                const out = avail === 0;
+                const low = avail !== undefined && avail > 0 && i.qty > avail;
                 return (
                   <motion.li key={i.variant_id} layout exit={{ opacity: 0, x: -24 }} transition={{ duration: dur.base, ease: ease.out }} className="flex gap-3 bg-surface p-3 sm:gap-4 sm:p-4">
                     <Link href={i.slug ? `/products/${i.slug}` : "#"} className="block h-24 w-20 shrink-0 overflow-hidden rounded-lg bg-surface-sunken sm:h-28 sm:w-[5.25rem]">
@@ -50,7 +54,15 @@ export default function CartPage() {
                         <IconButton aria-label={`حذف ${i.name}`} className="shrink-0 rounded-full text-ink-muted hover:text-danger" onClick={() => remove(i.variant_id)}><IconTrash size={18} /></IconButton>
                       </div>
                       <div className="mt-auto flex flex-wrap items-end justify-between gap-2 pt-3">
-                        <QuantityStepper size="sm" value={i.qty} onChange={(q) => setQty(i.variant_id, q)} />
+                        <div className="flex flex-col gap-1.5">
+                          <QuantityStepper size="sm" value={i.qty} onChange={(q) => setQty(i.variant_id, avail ? Math.min(q, Math.max(avail, 1)) : q)} />
+                          {out && <p role="alert" className="text-caption font-bold text-danger">المقاس ده خلص. احذفه أو اختار مقاس تاني.</p>}
+                          {low && (
+                            <p role="alert" className="text-caption font-bold text-danger">
+                              المتاح {avail} بس. <button type="button" className="underline" onClick={() => setQty(i.variant_id, avail!)}>خليها {avail}</button>
+                            </p>
+                          )}
+                        </div>
                         <div className="price text-end">
                           {l ? <>
                             {off && <del className="block text-caption text-neutral-500">{egp(Number(l.original_unit_price) * l.qty)}</del>}
@@ -79,7 +91,9 @@ export default function CartPage() {
               {price ? <OrderSummary price={price} /> : <div className="space-y-3"><Skeleton className="h-5" /><Skeleton className="h-5" /><Skeleton className="h-8" /></div>}
             </div>
             <p className="text-caption text-ink-muted">الشحن بيتحسب في الخطوة الجاية حسب المحافظة.</p>
-            <Link href="/checkout" className={buttonClasses({ size: "lg", fullWidth: true })}>إتمام الشراء</Link>
+            {blocked
+              ? <><Button size="lg" fullWidth disabled>إتمام الشراء</Button><p role="alert" className="text-caption font-bold text-danger">عدّل المنتجات اللي مقاسها خلص أو كميتها أكبر من المتاح.</p></>
+              : <Link href="/checkout" className={buttonClasses({ size: "lg", fullWidth: true })}>إتمام الشراء</Link>}
           </aside>
         </div>
       </Container>

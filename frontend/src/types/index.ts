@@ -26,6 +26,7 @@ export type Paginated<T> = { count: number; next: string | null; previous: strin
 export type PricedLine = {
   variant_id: number; qty: number; unit_price: string; original_unit_price: string;
   discount_amount: string; is_gift: boolean; line_total: string;
+  available?: number; // المتاح فعليًا في المخزون (من الباك)
 };
 export type CartPrice = {
   subtotal: string; discount_total: string; applied: string[]; warnings: string[]; lines: PricedLine[];
