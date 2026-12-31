@@ -361,7 +361,7 @@ class OrderAdminDetail(APIView):
         if not o:
             return Response({"detail": "الأوردر غير موجود"}, status=404)
         return Response({
-            "id": o.id, "number": o.number, "status": o.status, "phone": o.customer.phone,
+            "id": o.id, "number": o.number, "status": o.status, "phone": o.contact_phone,
             "customer_name": o.customer.name,
             "address": o.address_snapshot, "subtotal": o.subtotal, "discount_total": o.discount_total,
             "shipping": o.shipping, "deposit_amount": o.deposit_amount, "total": o.total,
@@ -377,7 +377,7 @@ class OrderAdminDetail(APIView):
             "events": [{"from": e.from_status, "to": e.to_status, "actor": e.actor, "note": e.note, "at": e.created_at} for e in o.events.all()],
             "proofs": [{
                 "id": p.id, "order_id": o.id, "order_number": o.number, "order_status": o.status,
-                "payment_method": o.payment_method, "phone": o.customer.phone,
+                "payment_method": o.payment_method, "phone": o.contact_phone,
                 "total": o.total, "deposit": o.deposit_amount,
                 "status": p.status, "amount_claimed": p.amount_claimed, "reference": p.reference_no,
                 "sender_phone": p.sender_phone, "uploaded_at": p.uploaded_at,
@@ -449,7 +449,7 @@ class OrderExportCSV(APIView):
             w.writerow([
                 o.number, o.get_status_display(), o.payment_method,
                 o.customer.name or a.get("recipient_name", ""),
-                o.customer.phone, a.get("governorate", ""), addr, items_txt,
+                o.contact_phone, a.get("governorate", ""), addr, items_txt,
                 o.total, o.deposit_amount, o.amount_due_on_delivery,
                 o.tracking_no, o.created_at.strftime("%Y-%m-%d %H:%M"),
             ])
@@ -500,7 +500,7 @@ class PaymentQueueFull(APIView):
             serialized = [{
                 "id": p.id, "order_id": p.order_id, "order_number": p.order.number,
                 "order_status": p.order.status, "payment_method": p.order.payment_method,
-                "phone": p.order.customer.phone, "customer_name": p.order.customer.name,
+                "phone": p.order.contact_phone, "customer_name": p.order.customer.name,
                 "total": p.order.total, "deposit": p.order.deposit_amount,
                 "amount_claimed": p.amount_claimed, "reference": p.reference_no, "sender_phone": p.sender_phone,
                 "uploaded_at": p.uploaded_at, "status": p.status,
@@ -515,7 +515,7 @@ class PaymentQueueFull(APIView):
         items = [{
             "id": p.id, "order_id": p.order_id, "order_number": p.order.number,
             "order_status": p.order.status, "payment_method": p.order.payment_method,
-            "phone": p.order.customer.phone, "customer_name": p.order.customer.name,
+            "phone": p.order.contact_phone, "customer_name": p.order.customer.name,
             "total": p.order.total, "deposit": p.order.deposit_amount,
             "amount_claimed": p.amount_claimed, "reference": p.reference_no, "sender_phone": p.sender_phone,
             "uploaded_at": p.uploaded_at, "status": p.status,
@@ -581,7 +581,7 @@ class AdminOverview(APIView):
             "pending_proofs": [{
                 "id": p.id, "order_id": p.order_id, "order_number": p.order.number,
                 "order_status": p.order.status, "payment_method": p.order.payment_method,
-                "phone": p.order.customer.phone, "customer_name": p.order.customer.name,
+                "phone": p.order.contact_phone, "customer_name": p.order.customer.name,
                 "total": p.order.total, "deposit": p.order.deposit_amount,
                 "amount_claimed": p.amount_claimed, "reference": p.reference_no,
                 "sender_phone": p.sender_phone, "uploaded_at": p.uploaded_at,

@@ -20,7 +20,7 @@ import { cn } from "@/lib/cn";
 import { dur, ease } from "@/lib/motion";
 import type { Collection } from "@/types";
 
-type CustomerMe = { logged_in: boolean; name?: string | null; phone?: string | null } | null;
+type CustomerMe = { logged_in: boolean; name?: string | null; email?: string | null; phone?: string | null } | null;
 
 type Props = {
   open: boolean;
@@ -346,7 +346,7 @@ export function MobileMenuDrawer({
                         <Badge tone="success" className="!px-1.5 !py-0 !text-[10px]">متصل</Badge>
                       </div>
                       <div dir="ltr" className="num truncate text-[11px] text-ink-muted">
-                        {me?.phone}
+                        {me?.email}
                       </div>
                     </div>
                   </Link>

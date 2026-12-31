@@ -28,7 +28,7 @@ def send_order_whatsapp(order_id: int, event: str):
         headers={"Authorization": f"Bearer {settings.WHATSAPP_TOKEN}"},
         json={
             "messaging_product": "whatsapp",
-            "to": order.customer.phone.lstrip("+"),
+            "to": order.contact_phone.lstrip("+"),
             "type": "template",
             "template": {
                 "name": TEMPLATES[event],

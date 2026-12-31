@@ -13,9 +13,11 @@ class Address(models.Model):
 
 
 class Customer(models.Model):
-    """العميل = رقم الموبايل (E.164 +20). مفيش باسورد، الدخول OTP."""
+    """العميل = حساب جوجل (email + google_sub). الموبايل رقم تواصل بيتسجّل وقت الشراء (مش هوية)."""
 
-    phone = models.CharField(max_length=16, unique=True)
+    email = models.EmailField(unique=True, null=True, blank=True)
+    google_sub = models.CharField(max_length=64, unique=True, null=True, blank=True)
+    phone = models.CharField(max_length=16, blank=True, default="", db_index=True)
     name = models.CharField(max_length=120, blank=True)
     default_address = models.ForeignKey(
         Address, on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
@@ -26,7 +28,7 @@ class Customer(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
-        return self.phone
+        return self.email or self.phone or f"customer#{self.pk}"
 
 
 class WishlistItem(models.Model):

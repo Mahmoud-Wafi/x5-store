@@ -19,3 +19,4 @@ psycopg[binary]
 redis
 cloudinary
 django-cloudinary-storage
+google-auth>=2.30

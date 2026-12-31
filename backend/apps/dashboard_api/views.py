@@ -23,7 +23,7 @@ def _order_summary(o: Order) -> dict:
         "shipping": o.shipping,
         "deposit_amount": o.deposit_amount,
         "amount_due_on_delivery": o.amount_due_on_delivery,
-        "phone": o.customer.phone,
+        "phone": o.contact_phone,
         "customer_name": o.customer.name or addr.get("recipient_name", ""),
         "governorate": addr.get("governorate", ""),
         "items_count": getattr(o, "items_count", 0) or 0,

@@ -160,6 +160,9 @@ OTP_MAX_REQUESTS_PER_HOUR = 5
 OTP_MAX_ATTEMPTS = 5
 CRON_SECRET = env("CRON_SECRET", default="")
 
+# تسجيل الدخول بجوجل: الـ Web Client ID من Google Cloud Console
+GOOGLE_CLIENT_ID = env("GOOGLE_CLIENT_ID", default="")
+
 
 
 

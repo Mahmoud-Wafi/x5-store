@@ -26,7 +26,7 @@ def create_bosta_delivery(order_id: int):
                                       "description": f"Arabia Store #{o.number}"}},
         "dropOffAddress": {"city": a.get("governorate", ""), "firstLine": f"{a.get('street', '')} {a.get('building', '')}".strip(),
                            "secondLine": a.get("landmark", "")},
-        "receiver": {"firstName": o.customer.name or "عميل", "lastName": "Arabia Store", "phone": o.customer.phone},
+        "receiver": {"firstName": o.customer.name or "عميل", "lastName": "Arabia Store", "phone": o.contact_phone},
         "cod": float(o.amount_due_on_delivery),
         "businessReference": str(o.number),
     }

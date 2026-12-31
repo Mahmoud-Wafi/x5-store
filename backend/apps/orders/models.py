@@ -38,6 +38,15 @@ class Order(models.Model):
     closed_at = models.DateTimeField(null=True, blank=True)
     tracking_no = models.CharField(max_length=80, blank=True)
 
+    @property
+    def contact_phone(self) -> str:
+        """رقم التواصل للأوردر: اللي اتكتب وقت الشراء، وإلا رقم العميل المحفوظ."""
+        from apps.accounts.views import normalize_phone
+
+        snap = self.address_snapshot or {}
+        raw = str(snap.get("recipient_phone") or "").strip() or self.customer.phone
+        return normalize_phone(raw) if raw else ""
+
     class Meta:
         indexes = [
             models.Index(fields=["customer", "created_at"]),

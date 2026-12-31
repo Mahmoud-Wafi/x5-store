@@ -22,7 +22,7 @@ import {
 import { MegaMenu } from "@/components/store/MegaMenu";
 import { MobileMenuDrawer } from "@/components/store/MobileMenuDrawer";
 import { SearchBox } from "@/components/store/SearchBox";
-import { shortPhone, useCustomer } from "@/hooks/useAuth";
+import { accountLabel, useCustomer } from "@/hooks/useAuth";
 import { useCart } from "@/store/cart";
 import { useWishlist } from "@/store/wishlist";
 import { cn } from "@/lib/cn";
@@ -225,7 +225,7 @@ export function Header({ collections, promotions = [] }: { collections: Collecti
   }, [acctOpen]);
 
   const loggedIn = !!me?.logged_in;
-  const userLabel = me?.name?.trim() || shortPhone(me?.phone);
+  const userLabel = accountLabel(me);
 
   const navLinkCls = (active: boolean) =>
     cn(
@@ -422,7 +422,7 @@ export function Header({ collections, promotions = [] }: { collections: Collecti
                         <div className="mb-1 rounded-lg bg-surface-muted px-3 py-2.5">
                           <Badge tone="success" className="mb-1">مسجل الدخول</Badge>
                           {me?.name && <div className="text-sm font-bold text-ink">{me.name}</div>}
-                          <div dir="ltr" className="num text-caption text-ink-muted">{me?.phone}</div>
+                          <div dir="ltr" className="num text-caption text-ink-muted">{me?.email}</div>
                         </div>
                         <Link
                           href="/account"

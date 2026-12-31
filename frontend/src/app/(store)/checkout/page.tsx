@@ -8,6 +8,7 @@ import { Breadcrumbs, Button, Container, EmptyState, Field, IconCart, Input, Sel
 import { CopyButton } from "@/components/ui/CopyButton";
 import { buttonClasses } from "@/components/ui/buttonStyles";
 import { useCartPrice } from "@/hooks/useCartPrice";
+import { useCustomer } from "@/hooks/useAuth";
 import { api } from "@/lib/api";
 import type { ShippingRate } from "@/lib/data";
 import { egp } from "@/lib/format";
@@ -26,6 +27,7 @@ export default function Checkout() {
   const router = useRouter();
   const toast = useToast();
   const { items, clear, coupon } = useCart();
+  const { me } = useCustomer();
   const [mounted, setMounted] = useState(false);
   const [rates, setRates] = useState<ShippingRate[] | null>(null);
   const [f, setF] = useState({ recipient_name: "", recipient_phone: "", governorate: "", city: "", area: "", street: "", building: "", landmark: "", notes: "", payment_method: "cod" as Pay });
@@ -45,6 +47,9 @@ export default function Checkout() {
     if (!mounted) return;
     try { sessionStorage.setItem("x5:checkout-draft", JSON.stringify(f)); } catch { /* ignore */ }
   }, [f, mounted]);
+  useEffect(() => { // رقم محفوظ من طلب قبل كده
+    if (me?.logged_in && me.phone) setF((x) => (x.recipient_phone ? x : { ...x, recipient_phone: me.phone!.replace(/^\+20/, "0") }));
+  }, [me]);
   const { price, loading } = useCartPrice({ coupon, governorate: f.governorate });
   const set = (k: keyof typeof f) => (e: { target: { value: string } }) => { setF((x) => ({ ...x, [k]: e.target.value })); setErrs((x) => ({ ...x, [k]: "" })); };
 
@@ -53,7 +58,8 @@ export default function Checkout() {
     if (!f.governorate) e.governorate = "اختار المحافظة";
     if (f.city.trim().length < 2) e.city = "اكتب المدينة أو المنطقة";
     if (f.street.trim().length < 3) e.street = "اكتب اسم الشارع";
-    if (f.recipient_phone && !PHONE.test(f.recipient_phone.replace(/[\s-]/g, ""))) e.recipient_phone = "رقم موبايل مصري غير صحيح";
+    if (!f.recipient_phone.trim()) e.recipient_phone = "اكتب رقم موبايل للتواصل والتوصيل";
+    else if (!PHONE.test(f.recipient_phone.replace(/[\s-]/g, ""))) e.recipient_phone = "رقم موبايل مصري غير صحيح";
     setErrs(e);
     return !Object.keys(e).length;
   };
@@ -104,8 +110,8 @@ export default function Checkout() {
             <section aria-labelledby="addr" className="space-y-4">
               <h2 id="addr" className="text-xl">عنوان التوصيل</h2>
               <div className="grid gap-4 sm:grid-cols-2">
-                <Field label="اسم المستلم" hint="لو مختلف عن صاحب الحساب (اختياري)"><Input value={f.recipient_name} onChange={set("recipient_name")} autoComplete="name" /></Field>
-                <Field label="موبايل المستلم" hint="اختياري" error={errs.recipient_phone}><Input value={f.recipient_phone} onChange={set("recipient_phone")} inputMode="tel" dir="ltr" className="text-start" placeholder="01XXXXXXXXX" autoComplete="tel" /></Field>
+                <Field label="اسم المستلم" hint="لو مختلف عنك (اختياري)"><Input value={f.recipient_name} onChange={set("recipient_name")} autoComplete="name" /></Field>
+                <Field label="موبايل للتواصل والتوصيل" required hint="المندوب هيكلمك عليه" error={errs.recipient_phone}><Input value={f.recipient_phone} onChange={set("recipient_phone")} inputMode="tel" dir="ltr" className="text-start" placeholder="01XXXXXXXXX" autoComplete="tel" /></Field>
                 <Field label="المحافظة" required error={errs.governorate}>
                   <Select value={f.governorate} onChange={set("governorate")} disabled={!rates}>
                     <option value="">{rates ? "اختار المحافظة" : "جاري التحميل…"}</option>

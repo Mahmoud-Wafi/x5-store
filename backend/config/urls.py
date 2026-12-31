@@ -4,7 +4,7 @@ from django.conf.urls.static import static
 from django.urls import include, path
 from rest_framework.routers import DefaultRouter
 
-from apps.accounts.views import AuthLogout, AuthMe, OTPRequest, OTPVerify
+from apps.accounts.views import AuthLogout, AuthMe, GoogleLogin, LinkOldOrder
 from apps.catalog.views import BannerList, CollectionDetail, CollectionList, Filters, OffersPageAPI, ProductDetail, ProductList, PromotionList, SearchView
 from apps.dashboard_api import admin_views as adm
 from apps.dashboard_api import views as dash
@@ -39,8 +39,8 @@ urlpatterns = [
     path("api/cart/price", CartPrice.as_view()),
     path("api/shipping-rates", ShippingRates.as_view()),
     path("api/payment-info", PaymentInfo.as_view()),
-    path("api/auth/otp/request", OTPRequest.as_view()),
-    path("api/auth/otp/verify", OTPVerify.as_view()),
+    path("api/auth/google", GoogleLogin.as_view()),
+    path("api/auth/link-order", LinkOldOrder.as_view()),
     path("api/auth/me", AuthMe.as_view()),
     path("api/auth/logout", AuthLogout.as_view()),
     path("api/me/wishlist", WishlistView.as_view()),

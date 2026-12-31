@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { PageEnter } from "@/components/motion";
 import { Badge, Breadcrumbs, Button, Container, EmptyState, IconTrash, PaginationBar, Skeleton, useToast } from "@/components/ui";
 import { buttonClasses } from "@/components/ui/buttonStyles";
-import { shortPhone, useCustomer } from "@/hooks/useAuth";
+import { useCustomer } from "@/hooks/useAuth";
 import { api } from "@/lib/api";
 import { dateAr, egp } from "@/lib/format";
 
@@ -57,7 +57,7 @@ export default function AccountPage() {
   if (!me.logged_in) {
     return (
       <Container className="py-10">
-        <EmptyState title="سجّل دخولك عشان تشوف طلباتك" description="الدخول برقم الموبايل وكود يوصلك، من غير باسورد."
+        <EmptyState title="سجّل دخولك عشان تشوف طلباتك" description="الدخول بحساب جوجل بضغطة واحدة، من غير باسورد."
           action={<Link href="/login" className={buttonClasses()}>تسجيل الدخول</Link>} />
       </Container>
     );
@@ -70,7 +70,7 @@ export default function AccountPage() {
         <div className="mb-8 flex flex-wrap items-center justify-between gap-4 border-b border-line pb-5">
           <div>
             <h1 className="font-display text-3xl font-black md:text-4xl">حسابي</h1>
-            <p className="mt-1 text-sm text-ink-muted">{me.name || "عميل Arabia Store"} · <span dir="ltr" className="num">{shortPhone(me.phone)}</span></p>
+            <p className="mt-1 text-sm text-ink-muted">{me.name || "عميل Arabia Store"} · <span dir="ltr">{me.email}</span></p>
           </div>
           <div className="flex gap-2">
             <Link href="/wishlist" className={buttonClasses({ variant: "secondary", size: "sm" })}>المفضلة</Link>

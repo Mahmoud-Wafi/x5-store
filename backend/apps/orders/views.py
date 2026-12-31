@@ -1,5 +1,7 @@
 from decimal import Decimal
 
+from django.db.models import Q
+
 from rest_framework import status
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -71,7 +73,7 @@ class OrderCreate(APIView):
     def get(self, request):
         customer = _session_customer(request)
         if customer is None:
-            return Response({"detail": "سجّل دخول بالـOTP الأول"}, status=401)
+            return Response({"detail": "سجّل دخول بحساب جوجل الأول"}, status=401)
         qs = (
             Order.objects.filter(customer=customer)
             .prefetch_related("items", "proofs")
@@ -99,12 +101,22 @@ class OrderCreate(APIView):
     def post(self, request):
         customer = _session_customer(request)
         if customer is None:
-            return Response({"detail": "سجّل دخول بالـOTP الأول"}, status=401)
+            return Response({"detail": "سجّل دخول بحساب جوجل الأول"}, status=401)
         addr = AddressInput(data=request.data.get("address", {}))
         addr.is_valid(raise_exception=True)
+        address = dict(addr.validated_data)
+        from apps.accounts.views import normalize_phone
+        raw_phone = str(address.get("recipient_phone") or customer.phone or "").strip()
+        if sum(ch.isdigit() for ch in raw_phone) < 10:
+            return Response({"detail": "اكتب رقم موبايل للتواصل والتوصيل"}, status=400)
+        phone = normalize_phone(raw_phone)
+        address["recipient_phone"] = phone
+        if customer.phone != phone:
+            customer.phone = phone
+            customer.save(update_fields=["phone"])
         try:
             order = create_order(
-                customer, _items(request.data), addr.validated_data,
+                customer, _items(request.data), address,
                 request.data.get("payment_method", "cod"), request.data.get("note", ""),
                 request.data.get("coupon_code"), request.headers.get("Idempotency-Key"),
             )
@@ -161,7 +173,8 @@ class TrackOrder(APIView):
             return Response({"detail": "اكتب رقم الطلب ورقم الموبايل"}, status=400)
         phone = normalize_phone(raw_phone)
         order = (
-            Order.objects.filter(number=int(raw_num), customer__phone=phone)
+            Order.objects.filter(number=int(raw_num))
+            .filter(Q(customer__phone=phone) | Q(address_snapshot__recipient_phone=phone))
             .prefetch_related("items", "events")
             .first()
         )
