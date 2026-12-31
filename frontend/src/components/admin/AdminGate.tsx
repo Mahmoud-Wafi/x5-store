@@ -3,6 +3,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { Button, Field, IconButton, IconCash, IconGrid, IconHome, IconLogout, IconMenu, IconShield, Input, Sheet } from "@/components/ui";
+import { Logo } from "@/components/ui/Logo";
 import { DialogProvider } from "@/components/admin/ui";
 import { api, ensureCsrf } from "@/lib/api";
 import { cn } from "@/lib/cn";
@@ -138,8 +139,8 @@ export function AdminGate({ children }: { children: React.ReactNode }) {
           api("/admin/api/auth/login", { method: "POST", body: JSON.stringify(f) }).then(() => location.reload()).catch((x) => { setErr(x.message); setBusy(false); });
         }}>
           <div className="text-center">
-            <div dir="ltr" className="font-display text-3xl font-black text-navy-900">X<span className="text-yellow-400">5</span></div>
-            <h1 className="mt-1 font-display text-xl font-bold">دخول الأدمن</h1>
+            <Logo tone="dark" className="mx-auto h-7" />
+            <h1 className="mt-3 font-display text-xl font-bold">دخول الأدمن</h1>
           </div>
           <Field label="اسم المستخدم"><Input value={f.username} onChange={(e) => setF({ ...f, username: e.target.value })} dir="ltr" className="text-start" autoComplete="username" /></Field>
           <Field label="الباسورد" error={err}><Input type="password" value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} dir="ltr" className="text-start" autoComplete="current-password" /></Field>
@@ -154,7 +155,7 @@ export function AdminGate({ children }: { children: React.ReactNode }) {
         <header className="sticky top-0 z-header flex h-14 items-center justify-between gap-2 bg-navy-900 px-3 text-white shadow-sm md:hidden">
           <div className="flex items-center gap-2">
             <IconButton aria-label="القائمة" variant="ghost" className="rounded-full !text-white hover:!bg-white/10" onClick={() => setMenu(true)}><IconMenu /></IconButton>
-            <span dir="ltr" className="font-display text-xl font-black text-white">X<span className="text-yellow-400">5</span></span>
+            <Logo tone="light" className="h-5" />
           </div>
           {counts.pending_payments > 0 && (
             <Link href="/admin/payments" className="num inline-flex items-center gap-1.5 rounded-full bg-yellow-400 px-3 py-1 text-xs font-black text-navy-900">
@@ -163,8 +164,8 @@ export function AdminGate({ children }: { children: React.ReactNode }) {
           )}
         </header>
         <aside className="on-dark fixed inset-y-0 start-0 z-30 hidden h-dvh w-64 overflow-y-auto bg-navy-900 p-5 text-white shadow-md md:flex md:flex-col">
-          <div dir="ltr" className="mb-6 flex items-baseline gap-2 border-b border-white/10 pb-4 text-start">
-            <span className="font-display text-2xl font-black text-white">X<span className="text-yellow-400">5</span></span>
+          <div dir="ltr" className="mb-6 flex flex-col gap-1.5 border-b border-white/10 pb-4 text-start">
+            <Logo tone="light" className="h-6" />
             <span className="text-xs text-white/65">لوحة التحكم</span>
           </div>
           <Nav path={path} user={user} counts={counts} />

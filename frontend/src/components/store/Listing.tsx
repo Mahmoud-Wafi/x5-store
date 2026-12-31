@@ -18,6 +18,7 @@ export function Listing({ data, facets, searchParams, basePath }: {
     p > 1 ? q.set("page", String(p)) : q.delete("page");
     return `${basePath}${q.size ? `?${q}` : ""}`;
   };
+  const listKey = `${basePath}?${new URLSearchParams(searchParams).toString()}`;
   return (
     <Container className="py-8 md:py-12">
       <QuickChips facets={facets} searchParams={searchParams} basePath={basePath} />
@@ -30,7 +31,7 @@ export function Listing({ data, facets, searchParams, basePath }: {
         <div className="min-w-0">
           {data.results.length ? (
             <>
-              <ProductGrid products={data.results} className="lg:grid-cols-3 xl:grid-cols-4" />
+              <ProductGrid key={listKey} products={data.results} immediate className="lg:grid-cols-3 xl:grid-cols-4" />
               <Pagination
                 page={page}
                 hasNext={!!data.next}

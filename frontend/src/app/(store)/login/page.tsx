@@ -90,7 +90,7 @@ function LoginForm() {
           <Container narrow className="grid min-h-[70dvh] place-items-center py-10">
             <div className="w-full max-w-sm rounded-lg border border-line bg-surface p-6 md:p-8">
               <h1 className="mb-1 text-3xl">{step === "phone" ? "تسجيل الدخول" : "اكتب الكود"}</h1>
-              <p className="mb-6 text-ink-muted">{step === "phone" ? "هنبعتلك كود تحقق على رقم الموبايل." : <>بعتنا كود على <b dir="ltr" className="num">+20 {local}</b></>}</p>
+              <p className="mb-6 text-ink-muted">{step === "phone" ? "هنبعتلك كود تحقق على واتساب." : <>بعتنا كود على واتساب <b dir="ltr" className="num">+20 {local}</b></>}</p>
               {step === "phone" ? (
                 <form onSubmit={send} className="space-y-4" noValidate>
                   <Field label="رقم الموبايل" error={err} hint="بدون صفر في الأول أو معاه، الاتنين تمام">

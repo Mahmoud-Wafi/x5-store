@@ -139,8 +139,8 @@ class Command(BaseCommand):
             base_price = Decimal(str(rng.randrange(base_lo, base_hi + 1, 20)))
             cost_price = (base_price * Decimal("0.5")).quantize(Decimal("1"))
 
-            on_sale = i % 4 == 1
-            sale_price = (base_price * Decimal("0.8")).quantize(Decimal("1")) if on_sale else None
+            on_sale = False
+            sale_price = None
 
             prod, made = Product.objects.get_or_create(
                 slug=slug,
