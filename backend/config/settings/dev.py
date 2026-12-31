@@ -1,8 +1,8 @@
 from .base import *  # noqa
 
 DEBUG = True
-# أثناء التطوير: الـ OTP بيتطبع في التيرمنال بدل ما يتبعت واتساب
-OTP_CONSOLE_ONLY = True
+# أثناء التطوير: الـ OTP بيتطبع في التيرمنال. حط OTP_CONSOLE_ONLY=False في .env عشان تبعت واتساب حقيقي.
+OTP_CONSOLE_ONLY = env.bool("OTP_CONSOLE_ONLY", default=True)
 # بدون Redis: Celery بينفذ التاسكات فورًا لو CELERY_ALWAYS_EAGER=1
 CELERY_TASK_ALWAYS_EAGER = env.bool("CELERY_ALWAYS_EAGER", default=False)
 

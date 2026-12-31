@@ -4,9 +4,19 @@ import type { ProductListItem } from "@/types";
 import { ProductCard, ProductCardSkeleton } from "./ProductCard";
 import { RailScroller } from "./RailScroller";
 
-export function ProductGrid({ products, className, priorityCount = 4 }: { products: ProductListItem[]; className?: string; priorityCount?: number }) {
+export function ProductGrid({
+  products,
+  className,
+  priorityCount = 4,
+  immediate = true,
+}: {
+  products: ProductListItem[];
+  className?: string;
+  priorityCount?: number;
+  immediate?: boolean;
+}) {
   return (
-    <Stagger className={cn("grid grid-cols-2 gap-x-3 gap-y-8 md:grid-cols-3 md:gap-x-4 lg:grid-cols-4 lg:gap-x-5", className)}>
+    <Stagger immediate={immediate} className={cn("grid grid-cols-2 gap-x-3 gap-y-8 md:grid-cols-3 md:gap-x-4 lg:grid-cols-4 lg:gap-x-5", className)}>
       {products.map((p, i) => (
         <StaggerItem key={p.id} index={i}><ProductCard p={p} priority={i < priorityCount} /></StaggerItem>
       ))}

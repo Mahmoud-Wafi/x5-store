@@ -31,6 +31,7 @@ def _send_whatsapp_otp(phone: str, code: str) -> bool:
         logger.warning("WHATSAPP_TOKEN/PHONE_NUMBER_ID not set; OTP was not sent to %s", phone)
         return False
     template_name = getattr(settings, "WHATSAPP_OTP_TEMPLATE", "otp_verification")
+    language_code = getattr(settings, "WHATSAPP_OTP_LANGUAGE", "ar")
     try:
         resp = requests.post(
             f"https://graph.facebook.com/v20.0/{phone_id}/messages",
@@ -41,7 +42,7 @@ def _send_whatsapp_otp(phone: str, code: str) -> bool:
                 "type": "template",
                 "template": {
                     "name": template_name,
-                    "language": {"code": "ar"},
+                    "language": {"code": language_code},
                     "components": [
                         {"type": "body", "parameters": [{"type": "text", "text": code}]},
                         {"type": "button", "sub_type": "url", "index": "0", "parameters": [{"type": "text", "text": code}]},

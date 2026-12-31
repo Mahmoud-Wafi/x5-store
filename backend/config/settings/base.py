@@ -148,9 +148,11 @@ PUBLIC_BASE_URL = env("PUBLIC_BASE_URL", default="")
 # بوسطا (شحن)
 BOSTA_API_KEY = env("BOSTA_API_KEY", default="")
 
-# WhatsApp Cloud API
+# WhatsApp Cloud API (sender: 01284036110 / +201284036110)
 WHATSAPP_TOKEN = env("WHATSAPP_TOKEN", default="")
 WHATSAPP_PHONE_NUMBER_ID = env("WHATSAPP_PHONE_NUMBER_ID", default="")
+WHATSAPP_OTP_TEMPLATE = env("WHATSAPP_OTP_TEMPLATE", default="otp_verification")
+WHATSAPP_OTP_LANGUAGE = env("WHATSAPP_OTP_LANGUAGE", default="ar")
 
 # OTP
 OTP_TTL_SECONDS = 300

@@ -18,11 +18,19 @@ export function Reveal({ children, className, delay = 0 }: { children: ReactNode
   );
 }
 
-/** جريد/ريل بـstagger 40ms (بحد أقصى 12 عنصر). كل ابن لازم يكون <StaggerItem>. */
-export function Stagger({ children, className, as = "div" }: { children: ReactNode; className?: string; as?: "div" | "ul" }) {
+/** جريد/ريل بـstagger 40ms (بحد أقصى 12 عنصر). كل ابن لازم يكون <StaggerItem>.
+ * استخدم immediate في قوائم البحث/الأقسام/الترقيم عشان المنتجات الجديدة تظهر فوراً بدون whileInView stale state. */
+export function Stagger({ children, className, as = "div", immediate = false }: { children: ReactNode; className?: string; as?: "div" | "ul"; immediate?: boolean }) {
   const C = as === "ul" ? motion.ul : motion.div;
+  if (immediate) {
+    return (
+      <C className={className} variants={stagger} initial="hidden" animate="show">
+        {children}
+      </C>
+    );
+  }
   return (
-    <C className={className} variants={stagger} initial="hidden" whileInView="show" viewport={{ once: true, margin: "0px 0px -10% 0px" }}>
+    <C className={className} variants={stagger} initial="hidden" whileInView="show" viewport={{ once: true, amount: "some" }}>
       {children}
     </C>
   );
