@@ -14,7 +14,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const c = await getCollection(params.slug);
   if (!c) return {};
   return {
-    title: `${c.name_ar} | X5`, description: `تسوّق ${c.name_ar} من X5. توصيل لكل المحافظات والدفع عند الاستلام.`,
+    title: `${c.name_ar} | Arabia Store`, description: `تسوّق ${c.name_ar} من Arabia Store. توصيل لكل المحافظات والدفع عند الاستلام.`,
     alternates: { canonical: `${SITE_URL}/collections/${c.slug}` },
     openGraph: { title: c.name_ar, images: c.hero_image ? [c.hero_image] : undefined, locale: "ar_EG" },
   };

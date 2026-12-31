@@ -1,9 +1,10 @@
 /** بيانات البراند الثابتة (من صاحب البراند). غيّرها هنا بس. */
 export const BRAND = {
-  name: "X5",
+  name: "Arabia Store",
   phoneLocal: "01284036110",
   phoneIntl: "201284036110",
-  addressLine: "شارع الشعراوي، أبو المطامير",
-  governorate: "البحيرة",
+  street: "شارع 30",
+  locality: "المندرة",
+  governorate: "الإسكندرية",
 } as const;
-export const FULL_ADDRESS = `${BRAND.addressLine}، ${BRAND.governorate}`;
+export const FULL_ADDRESS = `${BRAND.governorate}، ${BRAND.locality}، ${BRAND.street}`;

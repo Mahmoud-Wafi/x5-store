@@ -1,4 +1,4 @@
-# X5 Store — خطة إعادة التصميم (للتنفيذ بسكيل `/senior-frontend`)
+# Arabia Store — خطة إعادة التصميم (للتنفيذ بسكيل `/senior-frontend`)
 
 الهدف: نقل الموقع من "متجر شغال" إلى **تجربة براند ملابس مودرن واحترافية** بمستوى المواقع المعروفة في نفس المجال (Defacto مصر، LC Waikiki مصر، Concrete، Zara، Noon Fashion، Ounass).
 
@@ -117,7 +117,7 @@
 ## 7. برومبت جاهز تلصقه مع `/senior-frontend`
 
 ```
-/senior-frontend نفّذ المرحلة A من docs/REDESIGN-BRIEF.md على مشروع X5 Store.
+/senior-frontend نفّذ المرحلة A من docs/REDESIGN-BRIEF.md على مشروع Arabia Store.
 اقرأ DESIGN.md و docs/UI-UX-GUIDE.md الأول، وإلتزم بالقواعد الثابتة (القسم 0).
 اشتغل بند بند (1 → 5)، بعد كل بند: tsc + build + لقطات شاشة 360/1280 + بوش.
 لو في endpoint ناقص في الباك ضيفه بشكل additive مع اختبار.

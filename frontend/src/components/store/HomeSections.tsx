@@ -66,7 +66,7 @@ export function TrustStrip() {
     { Icon: IconTruck, t: "توصيل لكل المحافظات", d: "السعر حسب المحافظة" },
     { Icon: IconCash, t: "الدفع عند الاستلام", d: "أو إنستا باي وفودافون كاش" },
     { Icon: IconReturn, t: "استبدال سهل", d: "كلمنا على واتساب" },
-    { Icon: IconWhatsapp, t: "واتساب", d: BRAND.phoneLocal, href: waLink("أهلاً X5، محتاج مساعدة") },
+    { Icon: IconWhatsapp, t: "واتساب", d: BRAND.phoneLocal, href: waLink("أهلاً Arabia Store، محتاج مساعدة") },
   ];
   return (
     <section aria-label="مميزات المتجر" className="border-b border-line bg-white">

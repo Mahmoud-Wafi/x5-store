@@ -19,9 +19,9 @@ const getProduct = (slug: string) => api<ProductDetail>(`/api/products/${slug}`)
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const p = await getProduct(params.slug);
   if (!p) return {};
-  const desc = (p.description || `${p.name_ar} من X5. توصيل لكل المحافظات والدفع عند الاستلام.`).slice(0, 160);
+  const desc = (p.description || `${p.name_ar} من Arabia Store. توصيل لكل المحافظات والدفع عند الاستلام.`).slice(0, 160);
   return {
-    title: `${p.name_ar} | X5`, description: desc,
+    title: `${p.name_ar} | Arabia Store`, description: desc,
     alternates: { canonical: `${SITE_URL}/products/${p.slug}` },
     openGraph: { title: p.name_ar, description: desc, type: "website", locale: "ar_EG", images: p.images[0] ? [{ url: p.images[0].url_800, width: p.images[0].width || undefined, height: p.images[0].height || undefined }] : undefined },
   };
@@ -46,7 +46,7 @@ export default async function ProductPage({ params }: Props) {
   const ld = {
     "@context": "https://schema.org", "@type": "Product", name: p.name_ar, description: p.description || undefined,
     image: p.images.map((i) => i.url_1600 || i.url), sku: p.variants[0]?.sku, url: `${SITE_URL}/products/${p.slug}`,
-    brand: { "@type": "Brand", name: "X5" },
+    brand: { "@type": "Brand", name: "Arabia Store" },
     offers: { "@type": "Offer", priceCurrency: "EGP", price, availability: `https://schema.org/${inStock ? "InStock" : "OutOfStock"}`, url: `${SITE_URL}/products/${p.slug}` },
   };
   return (
@@ -70,7 +70,7 @@ export default async function ProductPage({ params }: Props) {
                 )}
                 <details className="group border-b border-line">
                   <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between py-3 text-lg font-bold [&::-webkit-details-marker]:hidden">المقاسات<Chevron /></summary>
-                  <p className="pb-4 text-ink-muted">مش متأكد من مقاسك؟ شوف <Link href="/size-guide" className="font-bold text-navy-900 underline underline-offset-4">دليل المقاسات</Link> أو كلمنا على <a href={waLink(`أهلاً X5، عايز مساعدة في مقاس: ${p.name_ar}`)} target="_blank" rel="noopener" className="font-bold text-navy-900 underline underline-offset-4">واتساب</a>.</p>
+                  <p className="pb-4 text-ink-muted">مش متأكد من مقاسك؟ شوف <Link href="/size-guide" className="font-bold text-navy-900 underline underline-offset-4">دليل المقاسات</Link> أو كلمنا على <a href={waLink(`أهلاً Arabia Store، عايز مساعدة في مقاس: ${p.name_ar}`)} target="_blank" rel="noopener" className="font-bold text-navy-900 underline underline-offset-4">واتساب</a>.</p>
                 </details>
                 <details className="group border-b border-line">
                   <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between py-3 text-lg font-bold [&::-webkit-details-marker]:hidden">التوصيل والاستبدال<Chevron /></summary>

@@ -5,7 +5,7 @@ import { Listing } from "@/components/store/Listing";
 import { SearchPageBar } from "@/components/store/SearchPageBar";
 import { getFacets, getProducts, searchCatalog } from "@/lib/data";
 
-export const metadata: Metadata = { title: "البحث | X5", robots: { index: false } };
+export const metadata: Metadata = { title: "البحث | Arabia Store", robots: { index: false } };
 
 export default async function Search({ searchParams }: { searchParams: Record<string, string> }) {
   const q = (searchParams.q || "").trim();
@@ -21,7 +21,7 @@ export default async function Search({ searchParams }: { searchParams: Record<st
       ? "عروض وتخفيضات"
       : searchParams.sort === "new"
         ? "وصل حديثًا"
-        : "ابحث في X5";
+        : "ابحث في Arabia Store";
 
   return (
     <>
@@ -58,7 +58,7 @@ export default async function Search({ searchParams }: { searchParams: Record<st
                   <div className="h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-navy-900">
                     {c.hero_image
                       ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={c.hero_image} alt="" className="card-img h-full w-full object-cover transition-transform duration-500" />
-                      : <div className="grid h-full w-full place-items-center font-display text-lg font-black text-accent-300">X5</div>}
+                      : <div className="grid h-full w-full place-items-center font-display text-lg font-black text-accent-300">AS</div>}
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="truncate font-display text-lg font-black text-navy-900">{c.name_ar}</div>

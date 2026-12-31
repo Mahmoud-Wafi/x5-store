@@ -66,7 +66,7 @@ function LoginForm() {
             <Container narrow className="grid min-h-[70dvh] place-items-center py-10">
               <div className="w-full max-w-sm space-y-5 rounded-2xl border border-line bg-surface p-6 text-center shadow-card md:p-8">
                 <div className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-success-bg text-success-fg ring-8 ring-success-bg/50">
-                  <span className="font-display text-2xl font-black">X5</span>
+                  <span className="font-display text-2xl font-black">AS</span>
                 </div>
                 <div>
                   <Badge tone="success" className="mb-2">مسجل الدخول</Badge>

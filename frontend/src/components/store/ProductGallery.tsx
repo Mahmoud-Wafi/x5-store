@@ -58,7 +58,7 @@ export const ProductGallery = forwardRef<HTMLDivElement, { images: Img[]; name: 
   if (!n) {
     return (
       <div ref={ref} className="grid aspect-[3/4] place-items-center rounded-2xl bg-gradient-to-br from-neutral-100 to-neutral-200 ring-1 ring-inset ring-line">
-        <span className="font-display text-8xl font-black text-navy-600/20">X5</span>
+        <span className="font-display text-8xl font-black text-navy-600/20">AS</span>
       </div>
     );
   }

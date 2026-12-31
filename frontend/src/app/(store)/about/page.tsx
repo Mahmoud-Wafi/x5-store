@@ -7,16 +7,16 @@ import { BRAND, FULL_ADDRESS } from "@/lib/brand";
 import { waLink } from "@/lib/data";
 
 export const metadata: Metadata = {
-  title: "من نحن | X5",
-  description: `X5 براند ملابس من ${BRAND.governorate}. بنوصّل لكل محافظات مصر وبنرد عليك على واتساب.`,
+  title: "من نحن | Arabia Store",
+  description: `Arabia Store براند ملابس من ${BRAND.governorate}. بنوصّل لكل محافظات مصر وبنرد عليك على واتساب.`,
 };
 
 export default function About() {
   return (
-    <PolicyPage title="من نحن" intro="X5 براند ملابس مصري، موجودين في البحيرة وبنوصّل لحد بيتك.">
+    <PolicyPage title="من نحن" intro="Arabia Store براند ملابس مصري، موجودين في الإسكندرية وبنوصّل لحد بيتك.">
       <section>
         <h2>إحنا مين</h2>
-        <p>X5 مكان بتلاقي فيه ملابس للكبار والأطفال بتتلبس كل يوم. بنختار القطع بنفسنا وبنعرضها بصورها الحقيقية، عشان اللي بتشوفه هو اللي بيوصلك.</p>
+        <p>Arabia Store مكان بتلاقي فيه ملابس للكبار والأطفال بتتلبس كل يوم. بنختار القطع بنفسنا وبنعرضها بصورها الحقيقية، عشان اللي بتشوفه هو اللي بيوصلك.</p>
       </section>
       <section>
         <h2>إزاي بنشتغل</h2>
@@ -33,7 +33,7 @@ export default function About() {
         <p dir="ltr" className="text-start">{BRAND.phoneLocal}</p>
       </section>
       <div className="flex flex-wrap gap-3">
-        <a href={waLink("أهلاً X5، عندي استفسار")} target="_blank" rel="noopener" className={buttonClasses({ size: "lg" })}><IconWhatsapp size={20} /> كلمنا على واتساب</a>
+        <a href={waLink("أهلاً Arabia Store، عندي استفسار")} target="_blank" rel="noopener" className={buttonClasses({ size: "lg" })}><IconWhatsapp size={20} /> كلمنا على واتساب</a>
         <Link href="/collections" className={buttonClasses({ size: "lg", variant: "secondary" })}>تسوّق الأقسام</Link>
       </div>
     </PolicyPage>

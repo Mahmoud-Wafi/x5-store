@@ -74,7 +74,7 @@ function OrderDetailPanel({
     ? adminWaLink(d.phone, shippedWaMsg(d.number, d.tracking_no))
     : d.status === "paid"
       ? adminWaLink(d.phone, approvedWaMsg(d.number))
-      : adminWaLink(d.phone, `أهلاً بيك 👋 بخصوص أوردر #${d.number} من X5`);
+      : adminWaLink(d.phone, `أهلاً بيك 👋 بخصوص أوردر #${d.number} من Arabia Store`);
 
   return (
     <div className="space-y-5 text-sm">
@@ -176,7 +176,7 @@ function OrderDetailPanel({
             </a>
           </div>
         </div>
-        <div className="font-bold text-ink">{d.customer_name || a.recipient_name || "عميل X5"} · <span dir="ltr" className="num font-normal">{d.phone}</span></div>
+        <div className="font-bold text-ink">{d.customer_name || a.recipient_name || "عميل Arabia Store"} · <span dir="ltr" className="num font-normal">{d.phone}</span></div>
         {(a.recipient_name || a.recipient_phone) && (
           <div className="text-xs text-ink-muted">
             المستلم: <b className="text-ink">{a.recipient_name || "—"}</b>{" "}
@@ -464,7 +464,7 @@ function OrdersContent() {
                             <div className="num text-[11px] text-ink-muted">{dateTimeAr(o.created_at)}</div>
                           </td>
                           <td className="px-4 py-3">
-                            <div className="font-semibold text-ink">{o.customer_name || "عميل X5"}</div>
+                            <div className="font-semibold text-ink">{o.customer_name || "عميل Arabia Store"}</div>
                             <div className="flex flex-wrap items-center gap-1.5 text-xs text-ink-muted">
                               <span dir="ltr" className="num">{o.phone}</span>
                               {o.governorate && <span>· {o.governorate}</span>}

@@ -11,7 +11,7 @@ export default async function StoreLayout({ children }: { children: React.ReactN
   const [collections, promotions] = await Promise.all([getCollections(), getActivePromotions()]);
   const org = {
     "@context": "https://schema.org", "@type": "ClothingStore", name: BRAND.name, url: SITE_URL, telephone: `+${BRAND.phoneIntl}`,
-    address: { "@type": "PostalAddress", streetAddress: BRAND.addressLine, addressLocality: "أبو المطامير", addressRegion: BRAND.governorate, addressCountry: "EG" },
+    address: { "@type": "PostalAddress", streetAddress: BRAND.street, addressLocality: BRAND.locality, addressRegion: BRAND.governorate, addressCountry: "EG" },
     contactPoint: { "@type": "ContactPoint", telephone: `+${BRAND.phoneIntl}`, contactType: "customer service", availableLanguage: "Arabic", url: waLink() },
   };
   return (

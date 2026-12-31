@@ -13,9 +13,9 @@ const plex = IBM_Plex_Sans_Arabic({
 const SITE = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),
-  title: { default: "X5 | ملابس بتتلبس كل يوم", template: "%s" },
-  description: "متجر X5 للملابس. توصيل لكل محافظات مصر والدفع عند الاستلام.",
-  openGraph: { siteName: "X5", locale: "ar_EG", type: "website" },
+  title: { default: "Arabia Store | ملابس بتتلبس كل يوم", template: "%s" },
+  description: "متجر Arabia Store للملابس. توصيل لكل محافظات مصر والدفع عند الاستلام.",
+  openGraph: { siteName: "Arabia Store", locale: "ar_EG", type: "website" },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

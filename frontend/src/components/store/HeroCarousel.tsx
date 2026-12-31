@@ -116,7 +116,7 @@ export function HeroCarousel({ banners }: { banners: Banner[] }) {
                 {/* شارة الحالة + عداد السلايد */}
                 <div className="mb-3.5 flex flex-wrap items-center gap-2 sm:mb-4">
                   <span className="inline-flex items-center rounded-xs border border-white/45 px-2 py-0.5 text-caption font-bold text-white">
-                    {isPromo ? "عرض لفترة محدودة" : "تشكيلة X5"}
+                    {isPromo ? "عرض لفترة محدودة" : "تشكيلة Arabia Store"}
                   </span>
                   {n > 1 && (
                     <span className="num text-caption font-medium text-white/80">

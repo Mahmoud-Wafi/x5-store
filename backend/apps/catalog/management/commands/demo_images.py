@@ -82,7 +82,7 @@ def draw(kind: str, color_hex: str) -> Image.Image:
      "shirt": lambda: _shirt(d, color_hex), "pants": lambda: _pants(d, color_hex),
      "shorts": lambda: _pants(d, color_hex, short=True),
      "sweat": lambda: _tee(d, color_hex, long_sleeve=True)}[kind]()
-    d.text((W - 90, H - 50), "X5", fill=(70, 71, 99))
+    d.text((W - 90, H - 50), "AS", fill=(70, 71, 99))
     # نقص الفراغ: قصّ حول الرسمة وكبّر
     box = {"pants": (60, 120, 840, 1160), "shorts": (60, 120, 840, 880)}.get(kind, (60, 100, 840, 920))
     img = img.crop(box)

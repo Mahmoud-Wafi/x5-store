@@ -21,7 +21,7 @@ export function ProductCard({ p, priority, sizes = "(min-width:1024px) 25vw, 50v
               className="card-img h-full w-full object-cover transition-transform duration-500 ease-out" />
           ) : (
             <div className="grid h-full w-full place-items-center bg-neutral-100">
-              <span className="font-display text-5xl font-black text-navy-600/20">X5</span>
+              <span className="font-display text-5xl font-black text-navy-600/20">AS</span>
             </div>
           )}
           {/* الصورة التانية على الماوس بس (الموبايل مفيش hover) */}

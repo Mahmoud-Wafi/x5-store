@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Container } from "@/components/ui";
 import { CollectionCards } from "@/components/store/HomeSections";
 
-export const metadata: Metadata = { title: "الأقسام | X5" };
+export const metadata: Metadata = { title: "الأقسام | Arabia Store" };
 
 export default function Collections() {
   return (

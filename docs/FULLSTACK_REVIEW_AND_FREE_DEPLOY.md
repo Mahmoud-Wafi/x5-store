@@ -1,6 +1,6 @@
-# X5 Store — Senior Fullstack Review, Improvements & Free Deployment Guide
+# Arabia Store — Senior Fullstack Review, Improvements & Free Deployment Guide
 
-> **Scope:** Comprehensive audit of the current X5 Store codebase (Next.js 14 App Router + Django 5.2 DRF + PostgreSQL + Redis/Celery + Cloudflare R2) covering **features, UI/UX design, security/bugs, performance/SEO**, and a **step-by-step $0/month deployment plan** for Frontend, Backend, Database, Redis, and Media.
+> **Scope:** Comprehensive audit of the current Arabia Store codebase (Next.js 14 App Router + Django 5.2 DRF + PostgreSQL + Redis/Celery + Cloudflare R2) covering **features, UI/UX design, security/bugs, performance/SEO**, and a **step-by-step $0/month deployment plan** for Frontend, Backend, Database, Redis, and Media.
 >
 > **No code was modified** — this document is a roadmap you can execute phase by phase.
 
@@ -98,7 +98,7 @@ These were spotted directly in the codebase and will cause real failures in prod
    - Paginate Orders, Customers, Products, and Inventory.
    - Bulk select orders to mark `جاهز للشحن`, print packing slips, or export CSV for the courier.
 2. **Printable Invoice / Packing Slip (RTL A4 & Thermal 80mm)**
-   - One-click `طباعة الفاتورة` button inside each order showing X5 logo, order `#`, QR code to track URL, items, sizes/colors, COD amount due on delivery, and address.
+   - One-click `طباعة الفاتورة` button inside each order showing Arabia Store logo, order `#`, QR code to track URL, items, sizes/colors, COD amount due on delivery, and address.
 3. **Inline Order Editing & Internal Notes**
    - Ability to edit customer address/phone/tracking number while `pending`/`paid`/`ready` (logged in `OrderEvent`).
    - Add an **internal admin note** form (visible only to staff, separate from customer note).
@@ -150,7 +150,7 @@ These were spotted directly in the codebase and will cause real failures in prod
    - Add keyboard shortcut `/` or `Ctrl+K` to open the search modal immediately on desktop.
    - Ensure consistent empty states, error states (with "Retry" button), and skeleton loaders matching final card shapes (zero CLS).
 6. **PWA (Progressive Web App)**
-   - Add `manifest.json`, icons, and theme color (`#232438`) so mobile shoppers can "Add X5 to Home Screen" with an app-like experience.
+   - Add `manifest.json`, icons, and theme color (`#232438`) so mobile shoppers can "Add Arabia Store to Home Screen" with an app-like experience.
 
 ### Admin Dashboard Visual Polish
 1. **Unified Modern Design Language**
@@ -240,7 +240,7 @@ This is the most reliable **100% free (no credit card required on most tiers)** 
 └─────────────────────┘   └─────────────────────┘   └─────────────────────────┘
 ```
 
-### Why this exact combination works so well for X5 Store:
+### Why this exact combination works so well for Arabia Store:
 | Layer | Provider | Free Tier Highlights | Alternative Free Option |
 |---|---|---|---|
 | **Frontend** | **Vercel** (Hobby) | Best-in-class Next.js 14 support, automatic HTTPS, instant deploys from GitHub, built-in `rewrites()`. | Netlify Free / Cloudflare Pages |

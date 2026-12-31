@@ -65,7 +65,7 @@ export const adminWaLink = (phone: string, text: string) =>
   `https://wa.me/${phone.replace(/[^\d]/g, "")}?text=${encodeURIComponent(text)}`;
 
 export const approvedWaMsg = (orderNumber: number) =>
-  `أهلاً بيك 👋 تم تأكيد دفع أوردر #${orderNumber} ✅ هنجهزه ونبلغك أول ما يتشحن. شكرًا لثقتك في X5.`;
+  `أهلاً بيك 👋 تم تأكيد دفع أوردر #${orderNumber} ✅ هنجهزه ونبلغك أول ما يتشحن. شكرًا لثقتك في Arabia Store.`;
 
 export const rejectedWaMsg = (orderNumber: number, reason: string) =>
   `بخصوص أوردر #${orderNumber}: مقدرناش نأكد التحويل. السبب: ${reason}. ممكن تبعت صورة تانية من صفحة الأوردر؟`;

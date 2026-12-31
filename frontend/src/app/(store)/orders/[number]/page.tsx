@@ -194,7 +194,7 @@ export default function OrderPage({ params }: { params: { number: string } }) {
                 </div>
               )}
             </div>
-            <a href={waLink(`أهلاً X5، بخصوص طلب رقم ${o.number}`)} target="_blank" rel="noopener" className={buttonClasses({ variant: "secondary", fullWidth: true })}><IconWhatsapp size={18} /> كلمنا على واتساب</a>
+            <a href={waLink(`أهلاً Arabia Store، بخصوص طلب رقم ${o.number}`)} target="_blank" rel="noopener" className={buttonClasses({ variant: "secondary", fullWidth: true })}><IconWhatsapp size={18} /> كلمنا على واتساب</a>
           </aside>
         </div>
       </Container>

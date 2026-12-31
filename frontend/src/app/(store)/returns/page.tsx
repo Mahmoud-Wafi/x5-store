@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { PolicyPage } from "@/components/store/Prose";
 
-export const metadata: Metadata = { title: "الاستبدال والاسترجاع | X5", description: "سياسة الاستبدال والاسترجاع في X5." };
+export const metadata: Metadata = { title: "الاستبدال والاسترجاع | Arabia Store", description: "سياسة الاستبدال والاسترجاع في Arabia Store." };
 
 export default function Returns() {
   return (

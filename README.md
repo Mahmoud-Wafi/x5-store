@@ -1,4 +1,4 @@
-# X5 Store
+# Arabia Store
 
 Monorepo: `backend/` (Django 5 + DRF) و`frontend/` (Next.js 14). تشغيل عادي من غير دوكر.
 

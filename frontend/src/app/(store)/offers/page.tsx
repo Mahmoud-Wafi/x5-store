@@ -9,8 +9,8 @@ import { dateAr } from "@/lib/format";
 import type { ProductListItem } from "@/types";
 
 export const metadata: Metadata = {
-  title: "العروض والتخفيضات | X5",
-  description: "تصفّح جميع العروض والخصومات الحالية في متجر X5 — بتتطبق تلقائيًا في السلة.",
+  title: "العروض والتخفيضات | Arabia Store",
+  description: "تصفّح جميع العروض والخصومات الحالية في متجر Arabia Store — بتتطبق تلقائيًا في السلة.",
 };
 
 type OfferItem = {

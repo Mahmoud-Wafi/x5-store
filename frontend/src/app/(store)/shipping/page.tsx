@@ -3,7 +3,7 @@ import { PolicyPage } from "@/components/store/Prose";
 import { getShippingRates } from "@/lib/data";
 import { egp } from "@/lib/format";
 
-export const metadata: Metadata = { title: "الشحن والتوصيل | X5", description: "أسعار الشحن لكل محافظات مصر ومدة التوصيل." };
+export const metadata: Metadata = { title: "الشحن والتوصيل | Arabia Store", description: "أسعار الشحن لكل محافظات مصر ومدة التوصيل." };
 
 export default async function Shipping() {
   const rates = await getShippingRates();

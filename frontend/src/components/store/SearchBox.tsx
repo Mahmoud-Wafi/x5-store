@@ -137,7 +137,7 @@ export function SearchBox({ onDone }: { onDone: () => void }) {
                     <div className="h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-navy-900">
                       {c.hero_image
                         ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={c.hero_image} alt="" className="h-full w-full object-cover" />
-                        : <div className="grid h-full w-full place-items-center font-display text-sm font-black text-accent-300">X5</div>}
+                        : <div className="grid h-full w-full place-items-center font-display text-sm font-black text-accent-300">AS</div>}
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="truncate text-sm font-bold text-ink">{c.name_ar}</div>

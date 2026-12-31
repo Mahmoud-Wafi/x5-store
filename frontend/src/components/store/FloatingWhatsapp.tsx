@@ -10,7 +10,7 @@ export function FloatingWhatsapp() {
   const bottomCls = path.startsWith("/products/") ? "bottom-24 md:bottom-6" : "bottom-20 md:bottom-6";
   return (
     <a
-      href={waLink("أهلاً X5، محتاج مساعدة")}
+      href={waLink("أهلاً Arabia Store، محتاج مساعدة")}
       target="_blank"
       rel="noopener noreferrer"
       aria-label="تواصل معنا على واتساب"

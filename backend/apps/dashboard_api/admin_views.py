@@ -454,7 +454,7 @@ class OrderExportCSV(APIView):
                 o.tracking_no, o.created_at.strftime("%Y-%m-%d %H:%M"),
             ])
         resp = HttpResponse("\ufeff" + buf.getvalue(), content_type="text/csv; charset=utf-8")
-        resp["Content-Disposition"] = 'attachment; filename="x5-orders.csv"'
+        resp["Content-Disposition"] = 'attachment; filename="arabia-store-orders.csv"'
         return resp
 
 

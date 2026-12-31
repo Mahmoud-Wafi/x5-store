@@ -3,7 +3,7 @@ import { PolicyPage } from "@/components/store/Prose";
 import { SizeRows } from "@/components/store/SizeGuideContent";
 import { getFacets } from "@/lib/data";
 
-export const metadata: Metadata = { title: "دليل المقاسات | X5", description: "المقاسات المتاحة في المتجر وإزاي تختار مقاسك." };
+export const metadata: Metadata = { title: "دليل المقاسات | Arabia Store", description: "المقاسات المتاحة في المتجر وإزاي تختار مقاسك." };
 
 export default async function SizeGuide() {
   const facets = await getFacets();

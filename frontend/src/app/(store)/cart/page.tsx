@@ -46,7 +46,7 @@ export default function CartPage() {
                     <Link href={i.slug ? `/products/${i.slug}` : "#"} className="block h-24 w-20 shrink-0 overflow-hidden rounded-lg bg-surface-sunken sm:h-28 sm:w-[5.25rem]">
                       {i.image
                         ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={i.image} alt="" className="h-full w-full object-cover" loading="lazy" />
-                        : <span className="grid h-full place-items-center font-display text-2xl font-black text-navy-600/15">X5</span>}
+                        : <span className="grid h-full place-items-center font-display text-2xl font-black text-navy-600/15">AS</span>}
                     </Link>
                     <div className="flex min-w-0 flex-1 flex-col">
                       <div className="flex items-start justify-between gap-2">

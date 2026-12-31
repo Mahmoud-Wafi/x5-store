@@ -70,7 +70,7 @@ export default function AccountPage() {
         <div className="mb-8 flex flex-wrap items-center justify-between gap-4 border-b border-line pb-5">
           <div>
             <h1 className="font-display text-3xl font-black md:text-4xl">حسابي</h1>
-            <p className="mt-1 text-sm text-ink-muted">{me.name || "عميل X5"} · <span dir="ltr" className="num">{shortPhone(me.phone)}</span></p>
+            <p className="mt-1 text-sm text-ink-muted">{me.name || "عميل Arabia Store"} · <span dir="ltr" className="num">{shortPhone(me.phone)}</span></p>
           </div>
           <div className="flex gap-2">
             <Link href="/wishlist" className={buttonClasses({ variant: "secondary", size: "sm" })}>المفضلة</Link>
