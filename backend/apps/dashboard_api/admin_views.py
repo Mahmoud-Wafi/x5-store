@@ -472,6 +472,9 @@ class ProofImage(APIView):
         proof = PaymentProof.objects.filter(pk=pk).first()
         if not proof:
             return Response({"detail": "الإثبات غير موجود"}, status=404)
+        if settings.CLOUDINARY_URL:
+            from apps.core.storage import cloudinary_private_url
+            return HttpResponseRedirect(cloudinary_private_url(proof.image_key))
         if settings.R2_ENDPOINT_URL:
             from apps.core.storage import _r2
             url = _r2().generate_presigned_url(
@@ -686,5 +689,8 @@ def cron_cleanup(request):
         return Response(status=403)
     from apps.orders.tasks import close_expired_orders
 
+    from apps.promotions.tasks import refresh_active_promotions
+
     close_expired_orders()
+    refresh_active_promotions()
     return Response({"ok": True})

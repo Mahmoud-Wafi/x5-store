@@ -30,13 +30,45 @@ def _r2():
     )
 
 
-def _put(key: str, data: bytes, content_type: str):
+def _cloudinary():
+    """إعداد Cloudinary من CLOUDINARY_URL (cloudinary://key:secret@cloud_name)."""
+    from urllib.parse import urlparse
+
+    import cloudinary
+
+    u = urlparse(settings.CLOUDINARY_URL)
+    cloudinary.config(cloud_name=u.hostname, api_key=u.username, api_secret=u.password, secure=True)
+    return cloudinary
+
+
+def _cloudinary_id(key: str) -> str:
+    return key.rsplit(".", 1)[0]
+
+
+def cloudinary_private_url(key: str) -> str:
+    """لينك موقّع لصور التحويل (type=authenticated)، للأدمن بس."""
+    c = _cloudinary()
+    fmt = key.rsplit(".", 1)[-1]
+    url, _ = c.utils.cloudinary_url(_cloudinary_id(key), type="authenticated", sign_url=True, secure=True, format=fmt)
+    return url
+
+
+def _put(key: str, data: bytes, content_type: str, private: bool = False) -> str | None:
+    """بيرجّع لينك الصورة العام لو Cloudinary، وإلا None (وبنحسبه من public_url)."""
+    if settings.CLOUDINARY_URL:
+        c = _cloudinary()
+        res = c.uploader.upload(
+            data, public_id=_cloudinary_id(key), resource_type="image", overwrite=True,
+            type="authenticated" if private else "upload",
+        )
+        return None if private else res["secure_url"]
     if settings.R2_ENDPOINT_URL:
         _r2().put_object(Bucket=settings.R2_BUCKET, Key=key, Body=data, ContentType=content_type)
     else:
         path = Path(settings.MEDIA_ROOT) / key
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(data)
+    return None
 
 
 def public_url(key: str) -> str:
@@ -60,8 +92,7 @@ def save_product_image(file) -> dict:
         buf = io.BytesIO()
         copy.save(buf, "WEBP", quality=82)
         key = f"products/{uid}-{w}.webp"
-        _put(key, buf.getvalue(), "image/webp")
-        urls[w] = public_url(key)
+        urls[w] = _put(key, buf.getvalue(), "image/webp") or public_url(key)
         if w == SIZES[-1]:
             width, height = copy.size
     return {"url": urls[800], "urls": urls, "width": width, "height": height,
@@ -75,5 +106,5 @@ def save_private_image(file, prefix="proofs") -> str:
     buf = io.BytesIO()
     img.save(buf, "JPEG", quality=85)
     key = f"{prefix}/{uuid.uuid4().hex}.jpg"
-    _put(key, buf.getvalue(), "image/jpeg")
+    _put(key, buf.getvalue(), "image/jpeg", private=True)
     return key

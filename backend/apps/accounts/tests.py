@@ -93,3 +93,34 @@ class GoogleLoginTests(TestCase):
     def test_link_requires_login(self):
         r = APIClient().post("/api/auth/link-order", {"number": 1, "phone": "0109"}, format="json")
         self.assertEqual(r.status_code, 401)
+
+
+class CloudinaryStorageTests(TestCase):
+    @override_settings(CLOUDINARY_URL="cloudinary://key:secret@demo")
+    def test_product_and_private_upload_use_cloudinary(self):
+        import io
+
+        from PIL import Image
+
+        from apps.core import storage
+
+        buf = io.BytesIO()
+        Image.new("RGB", (50, 50), "red").save(buf, "PNG")
+        buf.seek(0)
+        calls = []
+
+        def fake_upload(data, **kw):
+            calls.append(kw)
+            return {"secure_url": f"https://res.cloudinary.com/demo/{kw['public_id']}.webp"}
+
+        with mock.patch("cloudinary.uploader.upload", side_effect=fake_upload):
+            out = storage.save_product_image(buf)
+            buf2 = io.BytesIO()
+            Image.new("RGB", (50, 50)).save(buf2, "PNG")
+            buf2.seek(0)
+            key = storage.save_private_image(buf2)
+        self.assertTrue(out["url"].startswith("https://res.cloudinary.com/demo/products/"))
+        self.assertEqual({c["type"] for c in calls[:3]}, {"upload"})
+        self.assertEqual(calls[3]["type"], "authenticated")
+        self.assertTrue(key.startswith("proofs/") and key.endswith(".jpg"))
+        self.assertIn("/authenticated/", storage.cloudinary_private_url(key))

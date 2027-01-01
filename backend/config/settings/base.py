@@ -136,6 +136,9 @@ CELERY_BEAT_SCHEDULE = {
     },
 }
 
+# الصور: أولوية Cloudinary (مجاني) ثم Cloudflare R2 ثم الديسك المحلي
+CLOUDINARY_URL = env("CLOUDINARY_URL", default="")
+
 # الصور (Cloudflare R2 - S3 compatible)
 R2_ENDPOINT_URL = env("R2_ENDPOINT_URL", default="")
 R2_ACCESS_KEY_ID = env("R2_ACCESS_KEY_ID", default="")
@@ -162,45 +165,3 @@ CRON_SECRET = env("CRON_SECRET", default="")
 
 # تسجيل الدخول بجوجل: الـ Web Client ID من Google Cloud Console
 GOOGLE_CLIENT_ID = env("GOOGLE_CLIENT_ID", default="")
-
-
-
-
-import os
-import dj_database_url
-
-SECRET_KEY = os.environ["SECRET_KEY"]
-DEBUG = os.environ.get("DEBUG", "0") == "1"
-ALLOWED_HOSTS = os.environ.get("ALLOWED_HOSTS", "localhost").split(",")
-CSRF_TRUSTED_ORIGINS = [
-    o for o in os.environ.get("CSRF_TRUSTED_ORIGINS", "").split(",") if o
-]
-
-DATABASES = {
-    "default": dj_database_url.config(conn_max_age=0, conn_health_checks=True)
-}
-
-CACHES = {
-    "default": {
-        "BACKEND": "django.core.cache.backends.redis.RedisCache",
-        "LOCATION": os.environ["REDIS_URL"],
-    }
-}
-
-CELERY_TASK_ALWAYS_EAGER = os.environ.get("CELERY_ALWAYS_EAGER") == "1"
-
-# Put WhiteNoise directly after SecurityMiddleware in MIDDLEWARE:
-# "whitenoise.middleware.WhiteNoiseMiddleware",
-
-STATIC_ROOT = BASE_DIR / "staticfiles"
-
-INSTALLED_APPS += ["cloudinary_storage", "cloudinary"]
-
-STORAGES = {
-    "default": {"BACKEND": "cloudinary_storage.storage.MediaCloudinaryStorage"},
-    "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
-}
-
-SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
-SESSION_COOKIE_SECURE = not DEBUG
-CSRF_COOKIE_SECURE = not DEBUG

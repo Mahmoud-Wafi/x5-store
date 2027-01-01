@@ -12,11 +12,5 @@ requests>=2.32
 packaging>=24
 gunicorn>=22.0
 whitenoise>=6.7
-gunicorn
-whitenoise
-dj-database-url
-psycopg[binary]
-redis
-cloudinary
-django-cloudinary-storage
+cloudinary>=1.40
 google-auth>=2.30

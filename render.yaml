@@ -1,0 +1,43 @@
+# Render Blueprint: نشر الباك مجانًا (Web Service من النوع Free).
+# الأسرار (sync: false) بتتكتب في لوحة Render، مش هنا.
+services:
+  - type: web
+    name: arabia-store-api
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt && python manage.py collectstatic --noinput
+    startCommand: >-
+      python manage.py migrate --noinput &&
+      (python manage.py createsuperuser --noinput || true) &&
+      gunicorn config.wsgi:application --bind 0.0.0.0:$PORT --workers 2 --timeout 60
+    healthCheckPath: /healthz
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      - key: DJANGO_SETTINGS_MODULE
+        value: config.settings.prod
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL          # رابط Neon
+        sync: false
+      - key: REDIS_URL             # رابط Upstash
+        sync: false
+      - key: CLOUDINARY_URL
+        sync: false
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: ALLOWED_HOSTS         # دومين الفرونت على Vercel بدون https://
+        sync: false
+      - key: CSRF_TRUSTED_ORIGINS  # https://دومين-الفرونت
+        sync: false
+      - key: CORS_ALLOWED_ORIGINS
+        sync: false
+      - key: CRON_SECRET
+        generateValue: true
+      - key: DJANGO_SUPERUSER_USERNAME
+        sync: false
+      - key: DJANGO_SUPERUSER_EMAIL
+        sync: false
+      - key: DJANGO_SUPERUSER_PASSWORD
+        sync: false

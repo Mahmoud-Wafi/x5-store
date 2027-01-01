@@ -24,6 +24,12 @@ router.register("promotions", adm.PromotionVS, basename="adm-promotions")
 
 from apps.customers.views import MyAddressDetail, MyAddresses, MyCart, MyOrders, WishlistItemView, WishlistView  # noqa: E402
 
+def healthz(request):
+    from django.http import JsonResponse
+
+    return JsonResponse({"ok": True})
+
+
 urlpatterns = [
     path("django-admin/", admin.site.urls),
     # المتجر (عام)
@@ -54,6 +60,7 @@ urlpatterns = [
     path("api/orders/<int:number>/proof", ProofUpload.as_view()),
     path("api/track", TrackOrder.as_view()),
     path("internal/cron/cleanup", adm.cron_cleanup),
+    path("healthz", healthz),
     # الأدمن
     path("admin/api/orders", dash.OrderList.as_view()),
     path("admin/api/orders/export", adm.OrderExportCSV.as_view()),
