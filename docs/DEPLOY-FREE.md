@@ -1,7 +1,9 @@
-# النشر المجاني: Vercel + Render + Neon + Upstash + Cloudinary
+# النشر المجاني: Vercel (فرونت + باك) + Neon + Upstash + Cloudinary
+
+الباك بيتنشر على **Vercel كمان (مشروع تاني)** بدون Render وبدون بطاقة. لو عايز Render بدله شوف قسم "بديل: Render" في الآخر.
 
 ```
-المتصفح ─► Vercel (Next.js) ─rewrite /api,/admin/api─► Render (Django) ─► Neon (Postgres)
+المتصفح ─► Vercel (Next.js) ─rewrite /api,/admin/api─► Vercel مشروع الباك (Django) ─► Neon (Postgres)
                                                               ├─► Upstash (Redis: كاش وحد الطلبات)
                                                               └─► Cloudinary (الصور)
 ```
@@ -31,13 +33,15 @@ python manage.py seed_demo              # بيانات تجريبية (اختي�
 ```
 الأوامر دي بترفع الصور على Cloudinary لوحدها. أسعار الشحن اللي بيعملها `seed_demo` أرقام تجريبية، عدّلها من شاشة الأدمن بأرقام صاحب البراند قبل الإطلاق. بعد ما تخلّص امسح `DATABASE_URL` الإنتاج من `backend/.env` عشان مترجعش تمسح الداتا بالغلط.
 
-## 2) Render (الباك)
-1. ارفع الكود على GitHub (`git push`)، وادخل <https://render.com> بحساب GitHub.
-2. **New** ثم **Blueprint** واختار الريبو. هيقرا `render.yaml` ويعمل خدمة `arabia-store-api` على الخطة Free.
-3. املا المتغيرات (Environment):
+## 2) الباك على Vercel (مشروع تاني من نفس الريبو)
+1. في Vercel: **Add New → Project** واختار نفس الريبو `x5-store` مرة تانية.
+2. **Root Directory = `backend`**، والـ Framework Preset = Other. الاسم مثلًا `arabia-store-api`.
+3. في Environment Variables ضيف:
 
 | المتغير | القيمة |
 |---|---|
+| `DJANGO_SETTINGS_MODULE` | `config.settings.prod` |
+| `SECRET_KEY` | نص عشوائي طويل (`python -c "import secrets;print(secrets.token_urlsafe(50))"`) |
 | `DATABASE_URL` | رابط Neon |
 | `REDIS_URL` | رابط Upstash (لو `redis://` الكود بيحوّله `rediss://` لوحده) |
 | `CLOUDINARY_URL` | `cloudinary://KEY:SECRET@CLOUD_NAME` |
@@ -45,17 +49,18 @@ python manage.py seed_demo              # بيانات تجريبية (اختي�
 | `ALLOWED_HOSTS` | `arabiastore-nine.vercel.app` (دومين الفرونت بدون https) |
 | `CSRF_TRUSTED_ORIGINS` | `https://arabiastore-nine.vercel.app` |
 | `CORS_ALLOWED_ORIGINS` | `https://arabiastore-nine.vercel.app` |
-| `DJANGO_SUPERUSER_USERNAME/EMAIL/PASSWORD` | لو عايز الأدمن يتعمل أوتوماتيك (مش لازم لو عملته في الخطوة 1) |
+| `CRON_SECRET` | نص عشوائي |
 
-`SECRET_KEY` و`CRON_SECRET` بيتولّدوا لوحدهم. لو عايز واتساب أو Bosta ضيف `WHATSAPP_TOKEN` و`WHATSAPP_PHONE_NUMBER_ID` و`BOSTA_API_KEY`.
+ولو عايز واتساب أو Bosta ضيف `WHATSAPP_TOKEN` و`WHATSAPP_PHONE_NUMBER_ID` و`BOSTA_API_KEY`.
 
-4. بعد ما الـ deploy ينجح افتح `https://<اسم-الخدمة>.onrender.com/healthz` ولازم يرجّع `{"ok": true}`.
+4. **Deploy**، وبعدها افتح `https://<مشروع-الباك>.vercel.app/healthz` ولازم يرجّع `{"ok": true}`.
+5. لو الفرونت رجّع 401 من الباك: في مشروع الباك Settings ثم Deployment Protection، وقفل **Vercel Authentication** للـ Production.
 
-**ملاحظة:** الخطة المجانية بتنام بعد 15 دقيقة من غير زيارات، وأول طلب بعدها بياخد حوالي دقيقة. حل مجاني تحت في خطوة 4.
+حدود مهمة على Vercel: أقصى حجم للطلب 4.5MB (صور المنتجات وإثبات التحويل لازم تحت الحجم ده)، وأول طلب بعد فترة راحة بياخد ثواني (cold start)، ومفيش shell (الأوامر من جهازك كما في الخطوة 1).
 
 ## 3) Vercel (الفرونت)
-في المشروع، Settings ثم Environment Variables:
-- `API_ORIGIN` = `https://<اسم-الخدمة>.onrender.com` (من غير `/` في الآخر)
+في مشروع الفرونت، Settings ثم Environment Variables:
+- `API_ORIGIN` = `https://<مشروع-الباك>.vercel.app` (من غير `/` في الآخر)
 - `NEXT_PUBLIC_GOOGLE_CLIENT_ID` = الـ Client ID
 
 وبعدين **Redeploy** (القيم دي بتتقرا وقت الـ build، فلازم إعادة build). تأكد إن Root Directory = `frontend`.
@@ -63,8 +68,8 @@ python manage.py seed_demo              # بيانات تجريبية (اختي�
 ## 4) منع نوم الباك + مهام الخلفية (مجاني)
 Celery beat مش شغال على الخطة المجانية، فبنستبدله بـ cron خارجي:
 1. سجّل في <https://cron-job.org> (مجاني).
-2. اعمل Job: URL = `https://<اسم-الخدمة>.onrender.com/internal/cron/cleanup`، Method = **POST**، كل **10 دقايق**، وفي Headers: `X-Cron-Secret: <قيمة CRON_SECRET من Render>`.
-الـ job ده بيقفل الطلبات المنتهية، وبيجدّد كاش العروض، وبيمنع الخدمة من النوم.
+2. اعمل Job: URL = `https://<مشروع-الباك>.vercel.app/internal/cron/cleanup`، Method = **POST**، كل **10 دقايق**، وفي Headers: `X-Cron-Secret: <قيمة CRON_SECRET من Render>`.
+الـ job ده بيقفل الطلبات المنتهية، وبيجدّد كاش العروض، وبيخلّي الباك "دافي" (أقل cold start).
 المهام (Celery tasks) بتتنفّذ جوه الطلب نفسه (`CELERY_TASK_ALWAYS_EAGER`)، فمش محتاج worker.
 
 ## 5) جوجل
@@ -78,8 +83,11 @@ Celery beat مش شغال على الخطة المجانية، فبنستبدل�
 5. ارفع صورة إثبات تحويل من صفحة الأوردر، وافتحها من الأدمن (بتتفتح بلينك موقّع).
 
 ## حدود الخطط المجانية (اعرفها من الأول)
-- **Render Free:** ينام لما مفيش زيارات، والأداء بطيء شوية، وما فيش shell (الأوامر بتتعمل من جهازك كما فوق).
+- **Vercel Hobby:** حد لوقت تنفيذ الدالة وحجم الطلب 4.5MB، والاستخدام للمشاريع الشخصية وغير التجارية حسب شروطهم، فراجع الشروط لو المتجر تجاري.
 - **Neon Free:** الداتابيز بتنام وتصحى في ثانية، والمساحة محدودة.
 - **Upstash Free:** حد أقصى لعدد الأوامر في اليوم/الشهر. كل طلب بيستخدم أوامر قليلة لحد الطلبات والكاش.
 - **Cloudinary Free:** حد للتخزين والـ bandwidth الشهري.
 لو المتجر كبر، ترقية Render لأقل خطة مدفوعة بتحل مشكلة النوم والبطء مباشرة.
+
+## بديل: Render
+لو لوحة Render بتفتح عندك: `render.yaml` جاهز في جذر الريبو (New ثم Blueprint) بنفس المتغيرات. الخدمة المجانية بتنام بعد 15 دقيقة، وأول طلب بعدها بياخد حوالي دقيقة.

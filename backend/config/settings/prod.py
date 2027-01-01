@@ -48,7 +48,11 @@ if "upstash.io" in REDIS_URL and REDIS_URL.startswith("redis://"):
     CELERY_BROKER_URL = CELERY_RESULT_BACKEND = REDIS_URL
 
 # الـ hosts: دومين الباك (Render) + دومين الفرونت (Vercel بيبعت X-Forwarded-Host)
-ALLOWED_HOSTS = env.list("ALLOWED_HOSTS", default=[]) + [h for h in [env("RENDER_EXTERNAL_HOSTNAME", default="")] if h]
+ALLOWED_HOSTS = env.list("ALLOWED_HOSTS", default=[]) + [h for h in [
+    env("RENDER_EXTERNAL_HOSTNAME", default=""),
+    env("VERCEL_URL", default=""),
+    env("VERCEL_PROJECT_PRODUCTION_URL", default=""),
+] if h]
 
 # Single free-tier web instance fallback for background tasks
 CELERY_TASK_ALWAYS_EAGER = env.bool("CELERY_TASK_ALWAYS_EAGER", default=True)
