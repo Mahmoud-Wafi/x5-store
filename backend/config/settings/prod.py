@@ -56,3 +56,16 @@ ALLOWED_HOSTS = env.list("ALLOWED_HOSTS", default=[]) + [h for h in [
 
 # Single free-tier web instance fallback for background tasks
 CELERY_TASK_ALWAYS_EAGER = env.bool("CELERY_TASK_ALWAYS_EAGER", default=True)
+
+# الإنتاج بيرجّع JSON بس (من غير صفحة Browsable API اللي محتاجة ملفات static)
+REST_FRAMEWORK = {
+    **REST_FRAMEWORK,
+    "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"],
+}
+
+# على Vercel مفيش collectstatic: تخزين static عادي بدل الـ manifest عشان مفيش 500 لو صفحة طلبت ملف static
+if env("VERCEL", default=""):
+    STORAGES = {
+        **STORAGES,
+        "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
+    }
