@@ -35,6 +35,8 @@ def _cloudinary():
     from urllib.parse import urlparse
 
     import cloudinary
+    import cloudinary.uploader  # noqa: F401  (لازم يتعمله import صريح وإلا مش بيتحمّل)
+    import cloudinary.utils  # noqa: F401
 
     u = urlparse(settings.CLOUDINARY_URL)
     cloudinary.config(cloud_name=u.hostname, api_key=u.username, api_secret=u.password, secure=True)
