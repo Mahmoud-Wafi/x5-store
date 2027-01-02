@@ -58,12 +58,21 @@ def cloudinary_private_url(key: str) -> str:
 def _put(key: str, data: bytes, content_type: str, private: bool = False) -> str | None:
     """بيرجّع لينك الصورة العام لو Cloudinary، وإلا None (وبنحسبه من public_url)."""
     if settings.CLOUDINARY_URL:
+        import time
+
         c = _cloudinary()
-        res = c.uploader.upload(
-            data, public_id=_cloudinary_id(key), resource_type="image", overwrite=True,
-            type="authenticated" if private else "upload",
-        )
-        return None if private else res["secure_url"]
+        last = None
+        for attempt in range(4):  # 502/تايم أوت مؤقتين من Cloudinary: نعيد المحاولة
+            try:
+                res = c.uploader.upload(
+                    data, public_id=_cloudinary_id(key), resource_type="image", overwrite=True,
+                    type="authenticated" if private else "upload", timeout=60,
+                )
+                return None if private else res["secure_url"]
+            except Exception as exc:  # noqa: BLE001
+                last = exc
+                time.sleep(2 ** attempt)
+        raise last
     if settings.R2_ENDPOINT_URL:
         _r2().put_object(Bucket=settings.R2_BUCKET, Key=key, Body=data, ContentType=content_type)
     else:
