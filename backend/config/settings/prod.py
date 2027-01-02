@@ -69,3 +69,18 @@ if env("VERCEL", default=""):
         **STORAGES,
         "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
     }
+
+# Celery على rediss:// (TLS) لازم ssl_cert_reqs في اللينك، وإلا بيرمي ValueError
+def _with_ssl(url: str) -> str:
+    if url.startswith("rediss://") and "ssl_cert_reqs" not in url:
+        return url + ("&" if "?" in url else "?") + "ssl_cert_reqs=CERT_REQUIRED"
+    return url
+
+
+CELERY_BROKER_URL = _with_ssl(CELERY_BROKER_URL)
+if CELERY_TASK_ALWAYS_EAGER:
+    # المهام بتتنفذ جوه الطلب نفسه: مفيش داعي نخزّن النتايج في Redis
+    CELERY_RESULT_BACKEND = None
+    CELERY_TASK_IGNORE_RESULT = True
+else:
+    CELERY_RESULT_BACKEND = _with_ssl(CELERY_RESULT_BACKEND)
